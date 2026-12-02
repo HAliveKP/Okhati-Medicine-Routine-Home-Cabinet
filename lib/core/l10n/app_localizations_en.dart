@@ -75,6 +75,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medicineDetailsEdit => 'Edit';
 
   @override
+  String get medicineUpdateSuccess => 'Medicine updated';
+
+  @override
+  String get medicineUpdateFailed =>
+      'Could not update this medicine. Try again.';
+
+  @override
+  String get medicineDeleteTitle => 'Delete medicine?';
+
+  @override
+  String medicineDeleteMessage(String name) {
+    return 'Remove $name from your cabinet? Dose history will be kept.';
+  }
+
+  @override
+  String get medicineDeleteSuccess =>
+      'Medicine deleted. Dose history is still available.';
+
+  @override
+  String get medicineDeleteFailed =>
+      'Could not delete this medicine. Try again.';
+
+  @override
   String get medicineDetailsDoseOnLabel => 'DOSE ON LABEL';
 
   @override
@@ -97,6 +120,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addMedicineQuantity => 'Quantity';
+
+  @override
+  String get addMedicineType => 'Medicine type';
+
+  @override
+  String get addMedicineDoseInstructions => 'Dose instructions';
+
+  @override
+  String get addMedicineAlertAt => 'Low stock alert at';
+
+  @override
+  String get addMedicineNotes => 'Notes';
+
+  @override
+  String get medicineTypeTablet => 'Tablet';
+
+  @override
+  String get medicineTypeCapsule => 'Capsule';
+
+  @override
+  String get medicineTypeSyrup => 'Syrup';
+
+  @override
+  String get medicineTypeInhaler => 'Inhaler';
 
   @override
   String get addMedicineExpiryDate => 'Expiry date';

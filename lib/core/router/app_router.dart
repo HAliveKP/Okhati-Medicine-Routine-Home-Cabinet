@@ -104,7 +104,9 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.addMedicine,
-        builder: (context, state) => const AddMedicineView(),
+        builder: (context, state) => AddMedicineView(
+          medicineId: state.uri.queryParameters['medicineId'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.conditionTags,
@@ -209,8 +211,8 @@ class _Shell extends ConsumerWidget {
     final int activeIndex = location.startsWith('/medicine')
         ? 1
         : currentIndex < 0
-        ? 0
-        : currentIndex;
+            ? 0
+            : currentIndex;
     return Scaffold(
       body: child,
       bottomNavigationBar: AppBottomNav(

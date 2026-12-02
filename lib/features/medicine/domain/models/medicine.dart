@@ -11,6 +11,7 @@ class Medicine {
     required this.status,
     this.conditionTag,
     this.imageAsset,
+    this.notes,
     this.form,
     this.doseInstruction,
     this.alertAt = 10,
@@ -27,6 +28,9 @@ class Medicine {
   final MedicineStatus status;
   final String? conditionTag;
   final String? imageAsset;
+
+  /// User supplied reminder or storage notes. Never generated advice.
+  final String? notes;
 
   /// "Tablet", "Capsule", "Syrup", "Inhaler" — shown on the details screen.
   final String? form;
@@ -52,9 +56,13 @@ class Medicine {
     DateTime? expiryDate,
     MedicineStatus? status,
     String? conditionTag,
+    bool clearConditionTag = false,
     String? imageAsset,
+    String? notes,
+    bool clearNotes = false,
     String? form,
     String? doseInstruction,
+    bool clearDoseInstruction = false,
     int? alertAt,
     List<String>? reminderTimes,
     int? takenLast7Days,
@@ -67,10 +75,13 @@ class Medicine {
       quantity: quantity ?? this.quantity,
       expiryDate: expiryDate ?? this.expiryDate,
       status: status ?? this.status,
-      conditionTag: conditionTag ?? this.conditionTag,
+      conditionTag:
+          clearConditionTag ? null : conditionTag ?? this.conditionTag,
       imageAsset: imageAsset ?? this.imageAsset,
+      notes: clearNotes ? null : notes ?? this.notes,
       form: form ?? this.form,
-      doseInstruction: doseInstruction ?? this.doseInstruction,
+      doseInstruction:
+          clearDoseInstruction ? null : doseInstruction ?? this.doseInstruction,
       alertAt: alertAt ?? this.alertAt,
       reminderTimes: reminderTimes ?? this.reminderTimes,
       takenLast7Days: takenLast7Days ?? this.takenLast7Days,

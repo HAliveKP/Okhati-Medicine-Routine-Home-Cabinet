@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/sizes.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/date_format.dart';
@@ -12,9 +11,14 @@ import '../../domain/models/medicine.dart';
 import '../widgets/medicine_status_chip.dart';
 
 class MedicineDetailsHeader extends StatelessWidget {
-  const MedicineDetailsHeader({super.key, required this.title});
+  const MedicineDetailsHeader({
+    super.key,
+    required this.title,
+    required this.onEdit,
+  });
 
   final String title;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +49,7 @@ class MedicineDetailsHeader extends StatelessWidget {
               ),
             ),
             IconButton(
-              onPressed: () => context.push(AppRoutes.addMedicine),
+              onPressed: onEdit,
               tooltip: l10n.medicineDetailsEdit,
               icon: const Icon(Icons.edit_outlined, size: 22),
               color: AppColors.textPrimary,

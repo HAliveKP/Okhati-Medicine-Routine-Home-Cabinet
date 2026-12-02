@@ -75,6 +75,27 @@ class AppLocalizationsNe extends AppLocalizations {
   String get medicineDetailsEdit => 'सम्पादन गर्नुहोस्';
 
   @override
+  String get medicineUpdateSuccess => 'औषधि अद्यावधिक गरियो';
+
+  @override
+  String get medicineUpdateFailed =>
+      'औषधि अद्यावधिक गर्न सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get medicineDeleteTitle => 'औषधि हटाउने?';
+
+  @override
+  String medicineDeleteMessage(String name) {
+    return '$name लाई तपाईंको दराजबाट हटाउने? खुराक इतिहास रहनेछ।';
+  }
+
+  @override
+  String get medicineDeleteSuccess => 'औषधि हटाइयो। खुराक इतिहास उपलब्ध रहनेछ।';
+
+  @override
+  String get medicineDeleteFailed => 'औषधि हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
   String get medicineDetailsDoseOnLabel => 'लेबलमा खुराक';
 
   @override
@@ -97,6 +118,30 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get addMedicineQuantity => 'मात्रा';
+
+  @override
+  String get addMedicineType => 'औषधिको प्रकार';
+
+  @override
+  String get addMedicineDoseInstructions => 'खुराक निर्देशन';
+
+  @override
+  String get addMedicineAlertAt => 'कम मौज्दात चेतावनी';
+
+  @override
+  String get addMedicineNotes => 'टिप्पणी';
+
+  @override
+  String get medicineTypeTablet => 'ट्याब्लेट';
+
+  @override
+  String get medicineTypeCapsule => 'क्याप्सुल';
+
+  @override
+  String get medicineTypeSyrup => 'झोल औषधि';
+
+  @override
+  String get medicineTypeInhaler => 'इनहेलर';
 
   @override
   String get addMedicineExpiryDate => 'मिति सकिने';

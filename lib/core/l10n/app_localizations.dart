@@ -224,6 +224,42 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get medicineDetailsEdit;
 
+  /// No description provided for @medicineUpdateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine updated'**
+  String get medicineUpdateSuccess;
+
+  /// No description provided for @medicineUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update this medicine. Try again.'**
+  String get medicineUpdateFailed;
+
+  /// No description provided for @medicineDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete medicine?'**
+  String get medicineDeleteTitle;
+
+  /// No description provided for @medicineDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from your cabinet? Dose history will be kept.'**
+  String medicineDeleteMessage(String name);
+
+  /// No description provided for @medicineDeleteSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine deleted. Dose history is still available.'**
+  String get medicineDeleteSuccess;
+
+  /// No description provided for @medicineDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete this medicine. Try again.'**
+  String get medicineDeleteFailed;
+
   /// No description provided for @medicineDetailsDoseOnLabel.
   ///
   /// In en, this message translates to:
@@ -271,6 +307,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quantity'**
   String get addMedicineQuantity;
+
+  /// No description provided for @addMedicineType.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine type'**
+  String get addMedicineType;
+
+  /// No description provided for @addMedicineDoseInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose instructions'**
+  String get addMedicineDoseInstructions;
+
+  /// No description provided for @addMedicineAlertAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock alert at'**
+  String get addMedicineAlertAt;
+
+  /// No description provided for @addMedicineNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get addMedicineNotes;
+
+  /// No description provided for @medicineTypeTablet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablet'**
+  String get medicineTypeTablet;
+
+  /// No description provided for @medicineTypeCapsule.
+  ///
+  /// In en, this message translates to:
+  /// **'Capsule'**
+  String get medicineTypeCapsule;
+
+  /// No description provided for @medicineTypeSyrup.
+  ///
+  /// In en, this message translates to:
+  /// **'Syrup'**
+  String get medicineTypeSyrup;
+
+  /// No description provided for @medicineTypeInhaler.
+  ///
+  /// In en, this message translates to:
+  /// **'Inhaler'**
+  String get medicineTypeInhaler;
 
   /// No description provided for @addMedicineExpiryDate.
   ///
