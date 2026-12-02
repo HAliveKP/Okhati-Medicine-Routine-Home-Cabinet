@@ -77,7 +77,7 @@ final historySummaryRepositoryProvider = Provider<HistoryRepository>(
 final historyViewModelProvider =
     StateNotifierProvider<HistoryViewModel, HistoryState>((ref) {
   final HistoryViewModel model = HistoryViewModel(
-    ref.watch(historyRepositoryProvider),
+    ref.watch(historySummaryRepositoryProvider),
   );
   model.load();
   return model;

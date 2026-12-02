@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -76,7 +78,7 @@ class _TakenButtonWidgetState extends ConsumerState<TakenButtonWidget>
     if (_isTaken || _isLoading) return;
 
     setState(() => _isLoading = true);
-    _animController.forward().then((_) => _animController.reverse());
+    unawaited(_animController.forward().then((_) => _animController.reverse()));
 
     try {
       final bool newlyLogged = await widget.onTaken?.call() ?? false;
