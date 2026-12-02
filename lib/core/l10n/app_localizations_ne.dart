@@ -483,6 +483,58 @@ class AppLocalizationsNe extends AppLocalizations {
   String get deleteAccountCheckbox => 'म बुझ्छु, यो प्रयोग गर्न सकिँदैन।';
 
   @override
+  String get deleteAccountPermanentTitle => 'यो कार्य स्थायी हो';
+
+  @override
+  String get deleteAccountPermanentMessage =>
+      'खाता हटाउँदा तपाईंको औषधि दराज, खुराक इतिहास र औषधिका तस्बिरहरू ओखतीबाट स्थायी रूपमा हट्छन्। यो पूर्ववत गर्न सकिँदैन।';
+
+  @override
+  String get deleteAccountConfirmAgainTitle => 'के तपाईं पक्का हुनुहुन्छ?';
+
+  @override
+  String get deleteAccountConfirmAgainMessage =>
+      'तपाईंका औषधि रेकर्ड र तस्बिरहरू हटाइनेछन् र तपाईं साइन आउट हुनुहुनेछ।';
+
+  @override
+  String get deleteAccountFinalAction => 'स्थायी रूपमा हटाउनुहोस्';
+
+  @override
+  String get deleteAccountProceed => 'जारी राख्नुहोस्';
+
+  @override
+  String get deleteAccountWorking => 'खाता हटाउँदै…';
+
+  @override
+  String get deleteAccountSuccess =>
+      'तपाईंको खाता र व्यक्तिगत तथ्याङ्क हटाइयो।';
+
+  @override
+  String get deleteAccountFailure => 'खाता हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get deleteAccountNeedsRecentLogin =>
+      'तपाईंको सत्र पुरानो छ। फेरि साइन इन गरेर खाता हटाउने प्रयास गर्नुहोस्।';
+
+  @override
+  String get deleteAccountTransferOwnership =>
+      'खाता हटाउनु अघि परिवारको स्वामित्व हस्तान्तरण गर्नुहोस्।';
+
+  @override
+  String get deleteAccountSignInRequired =>
+      'खाता हटाउन फेरि साइन इन गर्नुहोस्।';
+
+  @override
+  String get deleteAccountPasswordPrompt => 'आफ्नो पासवर्ड पुष्टि गर्नुहोस्';
+
+  @override
+  String get deleteAccountPassword => 'हालको पासवर्ड';
+
+  @override
+  String get deleteAccountPasswordRequired =>
+      'जारी राख्न पासवर्ड प्रविष्ट गर्नुहोस्।';
+
+  @override
   String lockScreenTitle(String name) {
     return '$name को समय भयो';
   }

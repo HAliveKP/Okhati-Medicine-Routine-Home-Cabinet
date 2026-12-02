@@ -485,6 +485,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountCheckbox => 'I understand this cannot be undone.';
 
   @override
+  String get deleteAccountPermanentTitle => 'This action is permanent';
+
+  @override
+  String get deleteAccountPermanentMessage =>
+      'Deleting your account permanently removes your personal medicine cabinet, dose history, and medicine photos from Okhati. This cannot be undone.';
+
+  @override
+  String get deleteAccountConfirmAgainTitle => 'Are you absolutely sure?';
+
+  @override
+  String get deleteAccountConfirmAgainMessage =>
+      'Your medicine records and photos will be deleted, and you will be signed out.';
+
+  @override
+  String get deleteAccountFinalAction => 'Permanently delete';
+
+  @override
+  String get deleteAccountProceed => 'Continue';
+
+  @override
+  String get deleteAccountWorking => 'Deleting account…';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Your account and personal data have been deleted.';
+
+  @override
+  String get deleteAccountFailure =>
+      'We couldn\'t complete account deletion. Try again.';
+
+  @override
+  String get deleteAccountNeedsRecentLogin =>
+      'Your session is too old. Sign in again, then retry account deletion.';
+
+  @override
+  String get deleteAccountTransferOwnership =>
+      'Transfer family ownership before deleting your account.';
+
+  @override
+  String get deleteAccountSignInRequired =>
+      'Sign in again to delete your account.';
+
+  @override
+  String get deleteAccountPasswordPrompt => 'Confirm your password';
+
+  @override
+  String get deleteAccountPassword => 'Current password';
+
+  @override
+  String get deleteAccountPasswordRequired =>
+      'Enter your password to continue.';
+
+  @override
   String lockScreenTitle(String name) {
     return 'Time for $name';
   }

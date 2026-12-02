@@ -998,6 +998,96 @@ abstract class AppLocalizations {
   /// **'I understand this cannot be undone.'**
   String get deleteAccountCheckbox;
 
+  /// No description provided for @deleteAccountPermanentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This action is permanent'**
+  String get deleteAccountPermanentTitle;
+
+  /// No description provided for @deleteAccountPermanentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account permanently removes your personal medicine cabinet, dose history, and medicine photos from Okhati. This cannot be undone.'**
+  String get deleteAccountPermanentMessage;
+
+  /// No description provided for @deleteAccountConfirmAgainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you absolutely sure?'**
+  String get deleteAccountConfirmAgainTitle;
+
+  /// No description provided for @deleteAccountConfirmAgainMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your medicine records and photos will be deleted, and you will be signed out.'**
+  String get deleteAccountConfirmAgainMessage;
+
+  /// No description provided for @deleteAccountFinalAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete'**
+  String get deleteAccountFinalAction;
+
+  /// No description provided for @deleteAccountProceed.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get deleteAccountProceed;
+
+  /// No description provided for @deleteAccountWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting account…'**
+  String get deleteAccountWorking;
+
+  /// No description provided for @deleteAccountSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and personal data have been deleted.'**
+  String get deleteAccountSuccess;
+
+  /// No description provided for @deleteAccountFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t complete account deletion. Try again.'**
+  String get deleteAccountFailure;
+
+  /// No description provided for @deleteAccountNeedsRecentLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session is too old. Sign in again, then retry account deletion.'**
+  String get deleteAccountNeedsRecentLogin;
+
+  /// No description provided for @deleteAccountTransferOwnership.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer family ownership before deleting your account.'**
+  String get deleteAccountTransferOwnership;
+
+  /// No description provided for @deleteAccountSignInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to delete your account.'**
+  String get deleteAccountSignInRequired;
+
+  /// No description provided for @deleteAccountPasswordPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your password'**
+  String get deleteAccountPasswordPrompt;
+
+  /// No description provided for @deleteAccountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get deleteAccountPassword;
+
+  /// No description provided for @deleteAccountPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to continue.'**
+  String get deleteAccountPasswordRequired;
+
   /// No description provided for @lockScreenTitle.
   ///
   /// In en, this message translates to:
