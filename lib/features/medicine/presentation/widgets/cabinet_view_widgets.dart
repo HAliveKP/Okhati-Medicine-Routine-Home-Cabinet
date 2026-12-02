@@ -278,13 +278,11 @@ class CabinetSearchEmptyActions extends StatelessWidget {
 class CabinetHeader extends StatelessWidget {
   const CabinetHeader({
     super.key,
-    required this.isSearching,
-    required this.onToggleSearch,
+    required this.query,
     required this.onQueryChanged,
   });
 
-  final bool isSearching;
-  final VoidCallback onToggleSearch;
+  final String query;
   final ValueChanged<String> onQueryChanged;
 
   @override
@@ -292,39 +290,16 @@ class CabinetHeader extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
-      child: SizedBox(
-        height: 56,
-        child: Row(
-          children: [
-            if (isSearching)
-              Expanded(
-                child: CabinetSearchField(
-                  hint: l10n.cabinetSearch,
-                  onChanged: onQueryChanged,
-                  onClose: onToggleSearch,
-                ),
-              )
-            else ...[
-              Expanded(
-                child: Text(
-                  l10n.cabinetTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.title.copyWith(
-                    fontSize: 22,
-                    height: 31 / 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: onToggleSearch,
-                tooltip: l10n.cabinetSearch,
-                icon: const Icon(Icons.search, size: 24),
-                color: AppColors.textPrimary,
-              ),
-            ],
-          ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.cabinetTitle, style: AppTypography.heading),
+          const SizedBox(height: 8),
+          CabinetSearchField(
+            hint: l10n.cabinetSearch,
+            query: query,
+            onChanged: onQueryChanged,
+          ),
         ),
       ),
     );
@@ -335,69 +310,48 @@ class CabinetSearchField extends StatefulWidget {
   const CabinetSearchField({
     super.key,
     required this.hint,
+    required this.query,
     required this.onChanged,
-    required this.onClose,
   });
 
   final String hint;
+  final String query;
   final ValueChanged<String> onChanged;
-  final VoidCallback onClose;
 
   @override
-  State<CabinetSearchField> createState() => CabinetSearchFieldState();
+  State<CabinetSearchField> createState() => _CabinetSearchFieldState();
 }
 
-class CabinetSearchFieldState extends State<CabinetSearchField> {
-  final TextEditingController _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
+class _CabinetSearchFieldState extends State<CabinetSearchField> {
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: SizedBox(
-            height: 48,
-            child: TextField(
-              controller: _controller,
-              autofocus: true,
-              onChanged: widget.onChanged,
-              textInputAction: TextInputAction.search,
-              style: AppTypography.body.copyWith(color: AppColors.textPrimary),
-              decoration: InputDecoration(
-                hintText: widget.hint,
-                hintStyle: AppTypography.body,
-                filled: true,
-                fillColor: AppColors.surface,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                prefixIcon: const Icon(Icons.search, size: 22),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(999),
-                  borderSide: const BorderSide(color: AppColors.line),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(999),
-                  borderSide: const BorderSide(color: AppColors.line),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(999),
-                  borderSide: const BorderSide(color: AppColors.primary),
-                ),
-              ),
-            ),
+    return SizedBox(
+      height: 48,
+      child: TextField(
+        onChanged: widget.onChanged,
+        textInputAction: TextInputAction.search,
+        style: AppTypography.body.copyWith(color: AppColors.textPrimary),
+        decoration: InputDecoration(
+          hintText: widget.hint,
+          hintStyle: AppTypography.body,
+          filled: true,
+          fillColor: AppColors.surface,
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          prefixIcon: const Icon(Icons.search, size: 22),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(999),
+            borderSide: const BorderSide(color: AppColors.line),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(999),
+            borderSide: const BorderSide(color: AppColors.line),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(999),
+            borderSide: const BorderSide(color: AppColors.primary),
           ),
         ),
-        IconButton(
-          onPressed: widget.onClose,
-          icon: const Icon(Icons.close, size: 24),
-          color: AppColors.textPrimary,
-        ),
-      ],
+      ),
     );
   }
 }

@@ -25,22 +25,6 @@ class CabinetView extends ConsumerWidget {
     );
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<Medicine> visible = state.visibleMedicines;
-    final bool showSearchEmpty =
-        state.isSearching &&
-        state.query.trim().isNotEmpty &&
-        visible.isEmpty &&
-        !state.isLoading &&
-        !state.hasError;
-
-    if (showSearchEmpty) {
-      return CabinetSearchEmptyPage(
-        query: state.query,
-        onQueryChanged: viewModel.setQuery,
-        onBack: viewModel.closeSearch,
-        onAddMedicine: () => context.go(AppRoutes.addMedicine),
-      );
-    }
-
     return ColoredBox(
       color: AppColors.background,
       child: SafeArea(
@@ -50,8 +34,7 @@ class CabinetView extends ConsumerWidget {
             Column(
               children: [
                 CabinetHeader(
-                  isSearching: state.isSearching,
-                  onToggleSearch: viewModel.toggleSearch,
+                  query: state.query,
                   onQueryChanged: viewModel.setQuery,
                 ),
                 const SizedBox(height: 4),
@@ -72,21 +55,28 @@ class CabinetView extends ConsumerWidget {
                           child: const SizedBox.shrink(),
                         )
                       : visible.isEmpty
-                      ? AsyncStateView(
-                          state: AsyncState.empty,
-                          emptyTitle: l10n.cabinetEmptyTitle,
-                          emptyBody: l10n.cabinetEmptyBody,
-                          emptyAction: SizedBox(
-                            width: 220,
-                            child: AppButton(
-                              text: l10n.cabinetAdd,
-                              icon: Icons.add,
-                              onPressed: () =>
-                                  context.go(AppRoutes.addMedicine),
+                      ? (state.query.trim().isNotEmpty
+                          ? Center(
+                              child: Text(
+                                l10n.cabinetEmptyTitle,
+                                style: Theme.of(context).textTheme.bodyLarge,
+                              ),
+                            )
+                          : AsyncStateView(
+                              state: AsyncState.empty,
+                              emptyTitle: l10n.cabinetEmptyTitle,
+                              emptyBody: l10n.cabinetEmptyBody,
+                              emptyAction: SizedBox(
+                                width: 220,
+                                child: AppButton(
+                                  text: l10n.cabinetAdd,
+                                  icon: Icons.add,
+                                  onPressed: () =>
+                                      context.go(AppRoutes.addMedicine),
+                                ),
                             ),
-                          ),
-                          child: const SizedBox.shrink(),
-                        )
+                              child: const SizedBox.shrink(),
+                            ))
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
                           itemCount: visible.length,
