@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_top_bar.dart';
 import '../../domain/models/medicine.dart';
 import '../viewmodels/medicine_entry_view_model.dart';
 import '../widgets/medicine_entry_field.dart';
+import '../widgets/medicine_photo_picker_widget.dart';
 
 class AddMedicineView extends ConsumerStatefulWidget {
   const AddMedicineView({super.key, this.medicineId});
@@ -103,6 +104,16 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                 ),
                 children: [
                   _ScanCallout(onTap: () => context.go(AppRoutes.scan)),
+                  if (widget.medicineId != null &&
+                      state.editingMedicineId != null) ...[
+                    const SizedBox(height: AppSpacing.l),
+                    MedicinePhotoPickerWidget(
+                      medicineId: state.editingMedicineId!,
+                      initialImageUrl: state.photoUrl,
+                      onPhotoUploaded: model.setPhotoUrl,
+                      onPhotoRemoved: model.removePhotoUrl,
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.l),
                   MedicineEntryField(
                     label: l10n.addMedicineMedicineName,

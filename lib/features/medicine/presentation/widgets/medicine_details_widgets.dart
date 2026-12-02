@@ -91,11 +91,15 @@ class MedicineDetailsSummaryCard extends StatelessWidget {
               color: AppColors.primaryTint,
               borderRadius: BorderRadius.circular(AppSizes.cardRadius),
             ),
-            child: const Icon(
-              Icons.medication_outlined,
-              size: 36,
-              color: AppColors.primary,
-            ),
+            clipBehavior: Clip.antiAlias,
+            child: medicine.imageUrl != null && medicine.imageUrl!.isNotEmpty
+                ? Image.network(
+                    medicine.imageUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) =>
+                        const _MedicineDetailsPlaceholder(),
+                  )
+                : const _MedicineDetailsPlaceholder(),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -130,6 +134,16 @@ class MedicineDetailsSummaryCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _MedicineDetailsPlaceholder extends StatelessWidget {
+  const _MedicineDetailsPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => const Center(
+        child:
+            Icon(Icons.medication_outlined, size: 36, color: AppColors.primary),
+      );
 }
 
 class MedicineDetailsStatsRow extends StatelessWidget {

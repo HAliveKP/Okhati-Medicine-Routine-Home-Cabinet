@@ -497,5 +497,19 @@
   },
   "doseSkip": "Skip",
   "doseMarkedTaken": "Marked as taken",
-  "doseAlreadyLogged": "This dose is already logged"
+  "doseAlreadyLogged": "This dose is already logged",
+  "selectPhoto": "Select Photo",
+  "takePhoto": "Take Photo",
+  "chooseGallery": "Choose from Gallery",
+  "invalidFile": "Invalid file type or size exceeds 5MB limit.",
+  "photoPickerFailed": "Could not access the camera or gallery. Check permissions and try again.",
+  "photoUploadFailed": "Could not upload the medicine photo. Please try again.",
+  "photoUploadSuccess": "Medicine photo saved.",
+  "uploadingPhoto": "Uploading photo: {percent}%",
+  "@uploadingPhoto": {
+    "placeholders": {"percent": {"type": "String"}}
+  },
+  "removePhoto": "Remove photo",
+  "photoRemoved": "Medicine photo removed.",
+  "photoRemoveFailed": "Could not remove the medicine photo. Please try again."
 }

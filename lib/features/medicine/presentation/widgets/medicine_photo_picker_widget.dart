@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:okhati/features/medicine/data/medicine_photo_service.dart';
-import 'package:okhati/l10n/app_localizations.dart';
+
+import '../../../../core/l10n/app_localizations.dart';
+import '../../data/medicine_photo_service.dart';
 
 class MedicinePhotoPickerWidget extends StatefulWidget {
   final String medicineId;
@@ -26,8 +27,7 @@ class MedicinePhotoPickerWidget extends StatefulWidget {
       _MedicinePhotoPickerWidgetState();
 }
 
-class _MedicinePhotoPickerWidgetState
-    extends State<MedicinePhotoPickerWidget> {
+class _MedicinePhotoPickerWidgetState extends State<MedicinePhotoPickerWidget> {
   File? _selectedFile;
   bool _isBusy = false;
   double _uploadProgress = 0;
@@ -55,7 +55,7 @@ class _MedicinePhotoPickerWidgetState
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    final t = AppLocalizations.of(context)!;
+    final t = AppLocalizations.of(context);
     try {
       final picked = await _picker.pickImage(
         source: source,
@@ -96,7 +96,9 @@ class _MedicinePhotoPickerWidgetState
         file: selectedFile,
         onProgress: (progress) {
           if (mounted) {
-            setState(() => _uploadProgress = progress.clamp(0.0, 1.0).toDouble());
+            setState(
+              () => _uploadProgress = progress.clamp(0.0, 1.0).toDouble(),
+            );
           }
         },
       );
@@ -110,7 +112,9 @@ class _MedicinePhotoPickerWidgetState
       });
       widget.onPhotoUploaded?.call(url);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.photoUploadSuccess)),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).photoUploadSuccess),
+        ),
       );
     } catch (_) {
       if (!mounted) return;
@@ -119,7 +123,7 @@ class _MedicinePhotoPickerWidgetState
         _uploadProgress = 0;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.photoUploadFailed)),
+        SnackBar(content: Text(AppLocalizations.of(context).photoUploadFailed)),
       );
     }
   }
@@ -145,13 +149,13 @@ class _MedicinePhotoPickerWidgetState
       });
       widget.onPhotoRemoved?.call();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.photoRemoved)),
+        SnackBar(content: Text(AppLocalizations.of(context).photoRemoved)),
       );
     } catch (_) {
       if (!mounted) return;
       setState(() => _isBusy = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.photoRemoveFailed)),
+        SnackBar(content: Text(AppLocalizations.of(context).photoRemoveFailed)),
       );
     }
   }
@@ -164,7 +168,7 @@ class _MedicinePhotoPickerWidgetState
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
+    final t = AppLocalizations.of(context);
     final hasPhoto = _selectedFile != null ||
         (_currentImageUrl != null && _currentImageUrl!.isNotEmpty);
 
@@ -181,7 +185,8 @@ class _MedicinePhotoPickerWidgetState
                 borderRadius: BorderRadius.circular(16),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    color:
+                        Theme.of(context).colorScheme.surfaceContainerHighest,
                   ),
                   child: _selectedFile != null
                       ? Image.file(
@@ -210,8 +215,7 @@ class _MedicinePhotoPickerWidgetState
                     icon: const Icon(Icons.close),
                   ),
                 ),
-              if (_isBusy)
-                const Center(child: CircularProgressIndicator()),
+              if (_isBusy) const Center(child: CircularProgressIndicator()),
             ],
           ),
         ),
@@ -222,14 +226,12 @@ class _MedicinePhotoPickerWidgetState
           runSpacing: 8,
           children: [
             OutlinedButton.icon(
-              onPressed:
-                  _isBusy ? null : () => _pickImage(ImageSource.camera),
+              onPressed: _isBusy ? null : () => _pickImage(ImageSource.camera),
               icon: const Icon(Icons.camera_alt),
               label: Text(t.takePhoto),
             ),
             OutlinedButton.icon(
-              onPressed:
-                  _isBusy ? null : () => _pickImage(ImageSource.gallery),
+              onPressed: _isBusy ? null : () => _pickImage(ImageSource.gallery),
               icon: const Icon(Icons.photo_library),
               label: Text(t.chooseGallery),
             ),

@@ -388,5 +388,19 @@
   },
   "doseSkip": "छोड्नुहोस्",
   "doseMarkedTaken": "लिइएको भनी दर्ता भयो",
-  "doseAlreadyLogged": "यो खुराक पहिले नै दर्ता छ"
+  "doseAlreadyLogged": "यो खुराक पहिले नै दर्ता छ",
+  "selectPhoto": "फोटो चयन गर्नुहोस्",
+  "takePhoto": "तस्बिर खिच्नुहोस्",
+  "chooseGallery": "ग्यालरीबाट छान्नुहोस्",
+  "invalidFile": "अमान्य फाइल प्रकार वा साइज ५MB भन्दा बढी छ।",
+  "photoPickerFailed": "क्यामेरा वा ग्यालरी खोल्न सकिएन। अनुमति जाँचेर फेरि प्रयास गर्नुहोस्।",
+  "photoUploadFailed": "औषधिको फोटो अपलोड गर्न सकिएन। फेरि प्रयास गर्नुहोस्।",
+  "photoUploadSuccess": "औषधिको फोटो सुरक्षित गरियो।",
+  "uploadingPhoto": "फोटो अपलोड हुँदैछ: {percent}%",
+  "@uploadingPhoto": {
+    "placeholders": {"percent": {"type": "String"}}
+  },
+  "removePhoto": "फोटो हटाउनुहोस्",
+  "photoRemoved": "औषधिको फोटो हटाइयो।",
+  "photoRemoveFailed": "औषधिको फोटो हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।"
 }

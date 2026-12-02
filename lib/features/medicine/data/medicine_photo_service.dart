@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
 typedef PhotoUploadProgress = void Function(double progress);
@@ -18,12 +19,15 @@ abstract interface class MedicinePhotoStorage {
 class MedicinePhotoService implements MedicinePhotoStorage {
   final FirebaseStorage storage;
   final FirebaseFirestore firestore;
+  final FirebaseAuth auth;
 
   MedicinePhotoService({
     FirebaseStorage? storage,
     FirebaseFirestore? firestore,
+    FirebaseAuth? auth,
   })  : storage = storage ?? FirebaseStorage.instance,
-        firestore = firestore ?? FirebaseFirestore.instance;
+        firestore = firestore ?? FirebaseFirestore.instance,
+        auth = auth ?? FirebaseAuth.instance;
 
   static const maxPhotoSizeBytes = 5 * 1024 * 1024;
 
@@ -72,7 +76,8 @@ class MedicinePhotoService implements MedicinePhotoStorage {
       throw ArgumentError('Invalid file type or size exceeds 5MB limit.');
     }
 
-    final medicineRef = firestore.collection('medicines').doc(medicineId);
+    final uid = _requireUid();
+    final medicineRef = _medicineCollection(uid).doc(medicineId);
     final medicineSnapshot = await medicineRef.get();
     if (!medicineSnapshot.exists) {
       throw StateError('Medicine record does not exist.');
@@ -84,17 +89,20 @@ class MedicinePhotoService implements MedicinePhotoStorage {
     final contentType = extension == 'png' ? 'image/png' : 'image/jpeg';
     final fileName = DateTime.now().microsecondsSinceEpoch;
     final photoRef = storage.ref().child(
-          'medicines/$medicineId/photos/$fileName.$extension',
+          'users/$uid/medicines/$medicineId/photos/$fileName.$extension',
         );
     final uploadTask = photoRef.putFile(
       file,
       SettableMetadata(contentType: contentType),
     );
-    final progressSubscription = uploadTask.snapshotEvents.listen((snapshot) {
-      if (snapshot.totalBytes > 0) {
-        onProgress?.call(snapshot.bytesTransferred / snapshot.totalBytes);
-      }
-    });
+    final progressSubscription = uploadTask.snapshotEvents.listen(
+      (snapshot) {
+        if (snapshot.totalBytes > 0) {
+          onProgress?.call(snapshot.bytesTransferred / snapshot.totalBytes);
+        }
+      },
+      onError: (Object error, StackTrace stackTrace) {},
+    );
 
     try {
       await uploadTask;
@@ -105,7 +113,7 @@ class MedicinePhotoService implements MedicinePhotoStorage {
       if (previousImageUrl is String &&
           previousImageUrl.isNotEmpty &&
           previousImageUrl != downloadUrl) {
-        await _deleteIfUnreferenced(previousImageUrl);
+        await _deleteIfUnreferenced(uid, previousImageUrl);
       }
 
       return downloadUrl;
@@ -127,21 +135,28 @@ class MedicinePhotoService implements MedicinePhotoStorage {
 
   @override
   Future<void> removeMedicinePhoto({required String medicineId}) async {
-    final medicineRef = firestore.collection('medicines').doc(medicineId);
+    final uid = _requireUid();
+    final medicineRef = _medicineCollection(uid).doc(medicineId);
     final snapshot = await medicineRef.get();
     final imageUrl = snapshot.data()?['imageUrl'];
 
     await medicineRef.update({'imageUrl': FieldValue.delete()});
 
     if (imageUrl is String && imageUrl.isNotEmpty) {
-      await _deleteIfUnreferenced(imageUrl);
+      await _deleteIfUnreferenced(uid, imageUrl);
     }
   }
 
-  Future<void> _deleteIfUnreferenced(String imageUrl) async {
+  CollectionReference<Map<String, dynamic>> _medicineCollection(String uid) =>
+      firestore.collection('users').doc(uid).collection('medicines');
+
+  String _requireUid() =>
+      auth.currentUser?.uid ??
+      (throw StateError('Sign in to manage medicine photos.'));
+
+  Future<void> _deleteIfUnreferenced(String uid, String imageUrl) async {
     try {
-      final references = await firestore
-          .collection('medicines')
+      final references = await _medicineCollection(uid)
           .where('imageUrl', isEqualTo: imageUrl)
           .limit(1)
           .get();

@@ -17,6 +17,7 @@ class MedicineEntryState {
     this.notes = '',
     this.expiryDate,
     this.conditionTag,
+    this.photoUrl,
     this.reminderTimes = const <String>['08:00', '13:00', '20:00'],
     this.days = const <int>{0, 1, 2, 3, 4, 5, 6},
     this.doseAmount = 1,
@@ -37,6 +38,7 @@ class MedicineEntryState {
   final String? editingMedicineId;
   final DateTime? expiryDate;
   final String? conditionTag;
+  final String? photoUrl;
   final List<String> reminderTimes;
   final Set<int> days;
   final int doseAmount;
@@ -57,6 +59,8 @@ class MedicineEntryState {
     bool clearEditingMedicineId = false,
     DateTime? expiryDate,
     String? conditionTag,
+    String? photoUrl,
+    bool clearPhotoUrl = false,
     List<String>? reminderTimes,
     Set<int>? days,
     int? doseAmount,
@@ -78,6 +82,7 @@ class MedicineEntryState {
             : editingMedicineId ?? this.editingMedicineId,
         expiryDate: expiryDate ?? this.expiryDate,
         conditionTag: conditionTag ?? this.conditionTag,
+        photoUrl: clearPhotoUrl ? null : photoUrl ?? this.photoUrl,
         reminderTimes: reminderTimes ?? this.reminderTimes,
         days: days ?? this.days,
         doseAmount: doseAmount ?? this.doseAmount,
@@ -107,6 +112,16 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
   void setNotes(String value) => state = state.copyWith(notes: value);
   void setConditionTag(String? value) =>
       state = state.copyWith(conditionTag: value);
+
+  void setPhotoUrl(String value) {
+    _editingMedicine = _editingMedicine?.copyWith(imageUrl: value);
+    state = state.copyWith(photoUrl: value);
+  }
+
+  void removePhotoUrl() {
+    _editingMedicine = _editingMedicine?.copyWith(clearImageUrl: true);
+    state = state.copyWith(clearPhotoUrl: true);
+  }
 
   void prepareScanDraft() => state = state.copyWith(
         name: 'Amoxicillin',
@@ -167,6 +182,7 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
         notes: medicine.notes ?? '',
         expiryDate: medicine.expiryDate,
         conditionTag: medicine.conditionTag,
+        photoUrl: medicine.imageUrl,
         reminderTimes: medicine.reminderTimes,
         editingMedicineId: medicine.id,
       );

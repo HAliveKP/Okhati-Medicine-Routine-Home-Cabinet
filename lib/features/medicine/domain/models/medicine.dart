@@ -11,6 +11,7 @@ class Medicine {
     required this.status,
     this.conditionTag,
     this.imageAsset,
+    this.imageUrl,
     this.notes,
     this.form,
     this.doseInstruction,
@@ -28,6 +29,7 @@ class Medicine {
   final MedicineStatus status;
   final String? conditionTag;
   final String? imageAsset;
+  final String? imageUrl;
 
   /// User supplied reminder or storage notes. Never generated advice.
   final String? notes;
@@ -58,6 +60,8 @@ class Medicine {
     String? conditionTag,
     bool clearConditionTag = false,
     String? imageAsset,
+    String? imageUrl,
+    bool clearImageUrl = false,
     String? notes,
     bool clearNotes = false,
     String? form,
@@ -78,6 +82,7 @@ class Medicine {
       conditionTag:
           clearConditionTag ? null : conditionTag ?? this.conditionTag,
       imageAsset: imageAsset ?? this.imageAsset,
+      imageUrl: clearImageUrl ? null : imageUrl ?? this.imageUrl,
       notes: clearNotes ? null : notes ?? this.notes,
       form: form ?? this.form,
       doseInstruction:

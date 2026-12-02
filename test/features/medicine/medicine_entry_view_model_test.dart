@@ -44,6 +44,21 @@ void main() {
     expect(await viewModel.findPotentialDuplicate(), isNull);
   });
 
+  test('editing other fields preserves the attached medicine photo', () async {
+    final original = (await repository.getMedicine('m2'))!;
+    await repository.updateMedicine(
+      original.copyWith(imageUrl: 'https://example.test/medicine.jpg'),
+    );
+    await viewModel.loadForEdit('m2');
+    viewModel.setName('Amoxicillin updated');
+
+    expect(await viewModel.save(), isTrue);
+    expect(
+      (await repository.getMedicine('m2'))?.imageUrl,
+      'https://example.test/medicine.jpg',
+    );
+  });
+
   test('invalid alert quantity is rejected', () async {
     await viewModel.loadForEdit('m2');
     viewModel.setAlertAt('-1');

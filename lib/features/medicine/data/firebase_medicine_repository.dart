@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 
+import 'medicine_photo_service.dart';
 import '../domain/models/medicine.dart';
 import '../domain/models/medicine_status.dart';
 import '../domain/repositories/medicine_repository.dart';
@@ -68,7 +70,16 @@ class FirebaseMedicineRepository
   @override
   Future<void> deleteMedicine(String id) async {
     // Dose logs live in a separate collection and are deliberately preserved.
-    await _collection(_requireUid()).doc(id).delete();
+    final String uid = _requireUid();
+    final medicine = _collection(uid).doc(id);
+    final snapshot = await medicine.get();
+    if (!snapshot.exists) return;
+    await MedicinePhotoService(
+      firestore: firestore,
+      storage: FirebaseStorage.instance,
+      auth: auth,
+    ).removeMedicinePhoto(medicineId: id);
+    await medicine.delete();
   }
 
   @override
@@ -144,6 +155,7 @@ class FirebaseMedicineRepository
           : statusFor(quantity: quantity, expiryDate: expiryDate, now: now),
       conditionTag: data['conditionTag'] as String?,
       imageAsset: data['imageAsset'] as String?,
+      imageUrl: data['imageUrl'] as String?,
       notes: data['notes'] as String?,
       form: data['form'] as String?,
       doseInstruction: data['doseInstruction'] as String?,
@@ -164,6 +176,7 @@ class FirebaseMedicineRepository
         'status': medicine.status.name,
         'conditionTag': medicine.conditionTag,
         'imageAsset': medicine.imageAsset,
+        'imageUrl': medicine.imageUrl,
         'notes': medicine.notes,
         'form': medicine.form,
         'doseInstruction': medicine.doseInstruction,
@@ -173,11 +186,11 @@ class FirebaseMedicineRepository
         'missedLast7Days': medicine.missedLast7Days,
       };
 
-  DateTime? _readDate(Object? value) => switch (value) {
-        Timestamp timestamp => timestamp.toDate(),
-        DateTime date => date,
-        _ => null,
-      };
+  DateTime? _readDate(Object? value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    return null;
+  }
 }
 
 String _normalize(String value) =>

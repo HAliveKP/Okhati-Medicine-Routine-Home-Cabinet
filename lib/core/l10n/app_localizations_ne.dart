@@ -1224,4 +1224,42 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get doseAlreadyLogged => 'यो खुराक पहिले नै दर्ता छ';
+
+  @override
+  String get selectPhoto => 'फोटो चयन गर्नुहोस्';
+
+  @override
+  String get takePhoto => 'तस्बिर खिच्नुहोस्';
+
+  @override
+  String get chooseGallery => 'ग्यालरीबाट छान्नुहोस्';
+
+  @override
+  String get invalidFile => 'अमान्य फाइल प्रकार वा साइज ५MB भन्दा बढी छ।';
+
+  @override
+  String get photoPickerFailed =>
+      'क्यामेरा वा ग्यालरी खोल्न सकिएन। अनुमति जाँचेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get photoUploadFailed =>
+      'औषधिको फोटो अपलोड गर्न सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get photoUploadSuccess => 'औषधिको फोटो सुरक्षित गरियो।';
+
+  @override
+  String uploadingPhoto(String percent) {
+    return 'फोटो अपलोड हुँदैछ: $percent%';
+  }
+
+  @override
+  String get removePhoto => 'फोटो हटाउनुहोस्';
+
+  @override
+  String get photoRemoved => 'औषधिको फोटो हटाइयो।';
+
+  @override
+  String get photoRemoveFailed =>
+      'औषधिको फोटो हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।';
 }

@@ -3,9 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:okhati/core/l10n/app_localizations.dart';
 import 'package:okhati/features/medicine/data/medicine_photo_service.dart';
 import 'package:okhati/features/medicine/presentation/widgets/medicine_photo_picker_widget.dart';
-import 'package:okhati/l10n/app_localizations.dart';
 
 class _FakeMedicinePhotoStorage implements MedicinePhotoStorage {
   @override

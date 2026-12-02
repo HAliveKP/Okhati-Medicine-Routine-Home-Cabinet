@@ -2395,6 +2395,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This dose is already logged'**
   String get doseAlreadyLogged;
+
+  /// No description provided for @selectPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Photo'**
+  String get selectPhoto;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take Photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Gallery'**
+  String get chooseGallery;
+
+  /// No description provided for @invalidFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid file type or size exceeds 5MB limit.'**
+  String get invalidFile;
+
+  /// No description provided for @photoPickerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not access the camera or gallery. Check permissions and try again.'**
+  String get photoPickerFailed;
+
+  /// No description provided for @photoUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload the medicine photo. Please try again.'**
+  String get photoUploadFailed;
+
+  /// No description provided for @photoUploadSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine photo saved.'**
+  String get photoUploadSuccess;
+
+  /// No description provided for @uploadingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo: {percent}%'**
+  String uploadingPhoto(String percent);
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @photoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine photo removed.'**
+  String get photoRemoved;
+
+  /// No description provided for @photoRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove the medicine photo. Please try again.'**
+  String get photoRemoveFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -1224,4 +1224,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doseAlreadyLogged => 'This dose is already logged';
+
+  @override
+  String get selectPhoto => 'Select Photo';
+
+  @override
+  String get takePhoto => 'Take Photo';
+
+  @override
+  String get chooseGallery => 'Choose from Gallery';
+
+  @override
+  String get invalidFile => 'Invalid file type or size exceeds 5MB limit.';
+
+  @override
+  String get photoPickerFailed =>
+      'Could not access the camera or gallery. Check permissions and try again.';
+
+  @override
+  String get photoUploadFailed =>
+      'Could not upload the medicine photo. Please try again.';
+
+  @override
+  String get photoUploadSuccess => 'Medicine photo saved.';
+
+  @override
+  String uploadingPhoto(String percent) {
+    return 'Uploading photo: $percent%';
+  }
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get photoRemoved => 'Medicine photo removed.';
+
+  @override
+  String get photoRemoveFailed =>
+      'Could not remove the medicine photo. Please try again.';
 }
