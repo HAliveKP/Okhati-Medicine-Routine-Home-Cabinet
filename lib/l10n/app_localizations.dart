@@ -296,11 +296,59 @@ abstract class AppLocalizations {
   /// **'Invalid file type or size exceeds 5MB limit.'**
   String get invalidFile;
 
+  /// No description provided for @photoPickerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not access the camera or gallery. Check permissions and try again.'**
+  String get photoPickerFailed;
+
+  /// No description provided for @photoUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload the medicine photo. Please try again.'**
+  String get photoUploadFailed;
+
+  /// No description provided for @photoUploadSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine photo saved.'**
+  String get photoUploadSuccess;
+
+  /// No description provided for @uploadingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo: {percent}%'**
+  String uploadingPhoto(String percent);
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @photoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine photo removed.'**
+  String get photoRemoved;
+
+  /// No description provided for @photoRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove the medicine photo. Please try again.'**
+  String get photoRemoveFailed;
+
   /// No description provided for @doseTakenSuccess.
   ///
   /// In en, this message translates to:
   /// **'Dose marked as taken!'**
   String get doseTakenSuccess;
+
+  /// No description provided for @doseTakenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not mark the dose as taken. Check your connection and try again.'**
+  String get doseTakenFailed;
 
   /// No description provided for @buttonTaken.
   ///

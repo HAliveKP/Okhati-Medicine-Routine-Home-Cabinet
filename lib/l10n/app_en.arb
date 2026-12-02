@@ -33,6 +33,21 @@
   "takePhoto": "Take Photo",
   "chooseGallery": "Choose from Gallery",
   "invalidFile": "Invalid file type or size exceeds 5MB limit.",
+  "photoPickerFailed": "Could not access the camera or gallery. Check permissions and try again.",
+  "photoUploadFailed": "Could not upload the medicine photo. Please try again.",
+  "photoUploadSuccess": "Medicine photo saved.",
+  "uploadingPhoto": "Uploading photo: {percent}%",
+  "@uploadingPhoto": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "removePhoto": "Remove photo",
+  "photoRemoved": "Medicine photo removed.",
+  "photoRemoveFailed": "Could not remove the medicine photo. Please try again.",
   "doseTakenSuccess": "Dose marked as taken!",
+  "doseTakenFailed": "Could not mark the dose as taken. Check your connection and try again.",
   "buttonTaken": "TAKEN"
 }
