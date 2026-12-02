@@ -1,13 +1,28 @@
-import 'package:flutter/widgets.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:okhati/app.dart';
+
+import './app.dart';
+import './firebase_options.dart';
+import './features/auth/data/firebase_authentication_repository.dart';
+import './features/auth/presentation/viewmodels/auth_view_model.dart';
+import './features/history/data/mock_history_repository.dart';
+import './features/history/presentation/viewmodels/history_view_model.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // TODO(A, Sprint 1-2): after running `flutterfire configure`, enable:
-  // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  // TODO(C, Sprint 4): initialise local notifications + timezone here.
-
-  runApp(const ProviderScope(child: OkhatiApp()));
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(
+    ProviderScope(
+      overrides: [
+        authRepositoryProvider.overrideWith(
+          (ref) => FirebaseAuthenticationRepository(),
+        ),
+        historyRepositoryProvider.overrideWith(
+          (ref) => MockHistoryRepository(),
+        ),
+      ],
+      child: const OkhatiApp(),
+    ),
+  );
 }
