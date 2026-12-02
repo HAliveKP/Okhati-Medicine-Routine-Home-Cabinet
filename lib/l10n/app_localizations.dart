@@ -271,6 +271,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recorded data only, not medical advice'**
   String get pdfFooter;
+
+  /// No description provided for @selectPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Photo'**
+  String get selectPhoto;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take Photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Gallery'**
+  String get chooseGallery;
+
+  /// No description provided for @invalidFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid file type or size exceeds 5MB limit.'**
+  String get invalidFile;
+
+  /// No description provided for @doseTakenSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose marked as taken!'**
+  String get doseTakenSuccess;
+
+  /// No description provided for @buttonTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'TAKEN'**
+  String get buttonTaken;
 }
 
 class _AppLocalizationsDelegate

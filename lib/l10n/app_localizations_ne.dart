@@ -96,4 +96,22 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get pdfFooter => 'रेकर्ड गरिएको डाटा मात्र, चिकित्सकीय सल्लाह होइन';
+
+  @override
+  String get selectPhoto => 'फोटो चयन गर्नुहोस्';
+
+  @override
+  String get takePhoto => 'तस्बिर खिच्नुहोस्';
+
+  @override
+  String get chooseGallery => 'ग्यालरीबाट छान्नुहोस्';
+
+  @override
+  String get invalidFile => 'अमान्य फाइल प्रकार वा साइज ५MB भन्दा बढी छ।';
+
+  @override
+  String get doseTakenSuccess => 'खुराक खाइएको रूपमा चिन्ह लगाइयो!';
+
+  @override
+  String get buttonTaken => 'खायें';
 }

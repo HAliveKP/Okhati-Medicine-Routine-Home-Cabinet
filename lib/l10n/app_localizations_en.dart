@@ -95,4 +95,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfFooter => 'Recorded data only, not medical advice';
+
+  @override
+  String get selectPhoto => 'Select Photo';
+
+  @override
+  String get takePhoto => 'Take Photo';
+
+  @override
+  String get chooseGallery => 'Choose from Gallery';
+
+  @override
+  String get invalidFile => 'Invalid file type or size exceeds 5MB limit.';
+
+  @override
+  String get doseTakenSuccess => 'Dose marked as taken!';
+
+  @override
+  String get buttonTaken => 'TAKEN';
 }

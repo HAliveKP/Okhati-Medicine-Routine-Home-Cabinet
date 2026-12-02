@@ -28,5 +28,11 @@
   "statusTaken": "Taken",
   "statusMissed": "Missed",
   "statusSkipped": "Skipped",
-  "pdfFooter": "Recorded data only, not medical advice"
+  "pdfFooter": "Recorded data only, not medical advice",
+  "selectPhoto": "Select Photo",
+  "takePhoto": "Take Photo",
+  "chooseGallery": "Choose from Gallery",
+  "invalidFile": "Invalid file type or size exceeds 5MB limit.",
+  "doseTakenSuccess": "Dose marked as taken!",
+  "buttonTaken": "TAKEN"
 }
