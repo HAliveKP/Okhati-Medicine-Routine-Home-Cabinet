@@ -5,12 +5,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:okhati/features/history/domain/models/dose_log.dart';
-import 'package:okhati/features/history/domain/repositories/history_repository.dart';
+import 'package:okhati/features/history/domain/repositories/dose_history_repository.dart';
 import 'package:okhati/features/history/presentation/history_provider.dart';
 import 'package:okhati/features/reminder/presentation/widgets/taken_button_widget.dart';
-import 'package:okhati/l10n/app_localizations.dart';
+import 'package:okhati/core/l10n/app_localizations.dart';
 
-class _FakeHistoryRepository implements HistoryRepository {
+class _FakeHistoryRepository implements DoseHistoryRepository {
   _FakeHistoryRepository({this.existingDose});
 
   final DoseLog? existingDose;
@@ -33,27 +33,42 @@ class _FakeHistoryRepository implements HistoryRepository {
   }
 
   @override
-  Future<void> markDoseAsTaken({
+  Future<bool> markDoseAsTaken({
     required String profileId,
     required String doseId,
     required String medicineId,
     required String medicineName,
+    required String medicineStrength,
     required DateTime scheduledAt,
-  }) {
+  }) async {
     markCalls++;
     final pending = pendingMark;
-    if (pending != null) return pending.future;
+    if (pending != null) {
+      await pending.future;
+      return true;
+    }
     if (failNextMark) {
       failNextMark = false;
       return Future.error(StateError('Write failed'));
     }
-    return Future.value();
+    return Future.value(true);
   }
+
+  @override
+  Future<void> snoozeDose({
+    required String profileId,
+    required String doseId,
+    required String medicineId,
+    required String medicineName,
+    required String medicineStrength,
+    required DateTime scheduledAt,
+    required DateTime snoozedUntil,
+  }) async {}
 }
 
 Future<void> _pumpTakenButton(
   WidgetTester tester,
-  HistoryRepository repository,
+  DoseHistoryRepository repository,
 ) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -77,6 +92,14 @@ Future<void> _pumpTakenButton(
               medicineName: 'Medicine',
               profileId: 'profile-1',
               scheduledAt: DateTime(2026, 12, 2, 8),
+              onTaken: () => repository.markDoseAsTaken(
+                profileId: 'profile-1',
+                doseId: 'dose-1',
+                medicineId: 'medicine-1',
+                medicineName: 'Medicine',
+                medicineStrength: '10 mg',
+                scheduledAt: DateTime(2026, 12, 2, 8),
+              ),
             ),
           ),
         ),
@@ -86,17 +109,22 @@ Future<void> _pumpTakenButton(
 }
 
 void main() {
-  testWidgets('marks a due dose taken and ignores repeated taps', (tester) async {
+  testWidgets('marks a due dose taken and ignores repeated taps',
+      (tester) async {
     final repository = _FakeHistoryRepository()
       ..pendingMark = Completer<void>();
 
     await _pumpTakenButton(tester, repository);
     await tester.pumpAndSettle();
-    expect(find.text('TAKEN'), findsOneWidget);
+    expect(find.text('Taken'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(TakenButtonWidget)).height,
+      greaterThanOrEqualTo(56),
+    );
 
-    await tester.tap(find.text('TAKEN'));
+    await tester.tap(find.text('Taken'));
     await tester.pump();
-    await tester.tap(find.text('TAKEN'));
+    await tester.tap(find.text('Taken'));
     expect(repository.markCalls, 1);
 
     repository.pendingMark!.complete();
@@ -111,12 +139,12 @@ void main() {
     await _pumpTakenButton(tester, repository);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('TAKEN'));
+    await tester.tap(find.text('Taken'));
     await tester.pumpAndSettle();
-    expect(find.text('TAKEN'), findsOneWidget);
+    expect(find.text('Taken'), findsOneWidget);
     expect(repository.markCalls, 1);
 
-    await tester.tap(find.text('TAKEN'));
+    await tester.tap(find.text('Taken'));
     await tester.pumpAndSettle();
     expect(find.text('Taken'), findsOneWidget);
     expect(repository.markCalls, 2);

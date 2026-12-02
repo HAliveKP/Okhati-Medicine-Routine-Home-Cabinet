@@ -22,11 +22,12 @@ class HistoryRepositoryImpl implements DoseHistoryRepository {
   }
 
   @override
-  Future<void> markDoseAsTaken({
+  Future<bool> markDoseAsTaken({
     required String profileId,
     required String doseId,
     required String medicineId,
     required String medicineName,
+    required String medicineStrength,
     required DateTime scheduledAt,
   }) {
     return datasource.markDoseAsTaken(
@@ -34,7 +35,29 @@ class HistoryRepositoryImpl implements DoseHistoryRepository {
       doseId: doseId,
       medicineId: medicineId,
       medicineName: medicineName,
+      medicineStrength: medicineStrength,
       scheduledAt: scheduledAt,
+    );
+  }
+
+  @override
+  Future<void> snoozeDose({
+    required String profileId,
+    required String doseId,
+    required String medicineId,
+    required String medicineName,
+    required String medicineStrength,
+    required DateTime scheduledAt,
+    required DateTime snoozedUntil,
+  }) {
+    return datasource.snoozeDose(
+      profileId: profileId,
+      doseId: doseId,
+      medicineId: medicineId,
+      medicineName: medicineName,
+      medicineStrength: medicineStrength,
+      scheduledAt: scheduledAt,
+      snoozedUntil: snoozedUntil,
     );
   }
 }

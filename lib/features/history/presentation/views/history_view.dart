@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/spacing.dart';
@@ -22,6 +23,18 @@ class HistoryView extends ConsumerWidget {
     final HistoryState state = ref.watch(historyViewModelProvider);
     final AppLocalizations l10n = AppLocalizations.of(context);
     final HistoryViewModel model = ref.read(historyViewModelProvider.notifier);
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    final Map<DateTime, List<HistoryEntry>> groupedEntries =
+        <DateTime, List<HistoryEntry>>{};
+    for (final HistoryEntry entry in state.visibleEntries) {
+      final DateTime date = entry.scheduledAt ??
+          (entry.isYesterday ? today.subtract(const Duration(days: 1)) : today);
+      final DateTime day = DateTime(date.year, date.month, date.day);
+      groupedEntries.putIfAbsent(day, () => <HistoryEntry>[]).add(entry);
+    }
+    final List<DateTime> historyDays = groupedEntries.keys.toList()
+      ..sort((a, b) => b.compareTo(a));
     return ColoredBox(
       color: AppColors.background,
       child: SafeArea(
@@ -62,21 +75,14 @@ class HistoryView extends ConsumerWidget {
                         const SizedBox(height: AppSpacing.l),
                         _HistoryFilters(state: state, model: model, l10n: l10n),
                         const SizedBox(height: AppSpacing.l),
-                        _HistoryGroup(
-                          title: l10n.historyToday,
-                          entries: state.visibleEntries
-                              .where((entry) => !entry.isYesterday)
-                              .toList(growable: false),
-                          l10n: l10n,
-                        ),
-                        const SizedBox(height: AppSpacing.l),
-                        _HistoryGroup(
-                          title: l10n.historyYesterday,
-                          entries: state.visibleEntries
-                              .where((entry) => entry.isYesterday)
-                              .toList(growable: false),
-                          l10n: l10n,
-                        ),
+                        for (final DateTime day in historyDays) ...[
+                          _HistoryGroup(
+                            title: _dayLabel(day, today, l10n),
+                            entries: groupedEntries[day]!,
+                            l10n: l10n,
+                          ),
+                          const SizedBox(height: AppSpacing.l),
+                        ],
                       ],
                     ),
             ),
@@ -84,6 +90,14 @@ class HistoryView extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  String _dayLabel(DateTime day, DateTime today, AppLocalizations l10n) {
+    if (day == today) return l10n.historyToday;
+    if (day == today.subtract(const Duration(days: 1))) {
+      return l10n.historyYesterday;
+    }
+    return DateFormat.yMMMd(l10n.localeName).format(day);
   }
 }
 
@@ -94,31 +108,32 @@ class _WeeklySummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppCard(
-    color: AppColors.primaryTint,
-    borderColor: AppColors.primaryTint,
-    padding: const EdgeInsets.all(AppSpacing.l),
-    child: Row(
-      children: [
-        Text(
-          '${stats.takenPercent}%',
-          style: AppTypography.headingLarge.copyWith(color: AppColors.primary),
-        ),
-        const SizedBox(width: AppSpacing.l),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.historyTakenThisWeek, style: AppTypography.title),
-              Text(
-                '${l10n.historyTakenCount} · ${l10n.historyMissedCount} · ${l10n.historySkippedCount}',
-                style: AppTypography.body,
+        color: AppColors.primaryTint,
+        borderColor: AppColors.primaryTint,
+        padding: const EdgeInsets.all(AppSpacing.l),
+        child: Row(
+          children: [
+            Text(
+              '${stats.takenPercent}%',
+              style:
+                  AppTypography.headingLarge.copyWith(color: AppColors.primary),
+            ),
+            const SizedBox(width: AppSpacing.l),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.historyTakenThisWeek, style: AppTypography.title),
+                  Text(
+                    '${l10n.historyTakenCount} · ${l10n.historyMissedCount} · ${l10n.historySkippedCount}',
+                    style: AppTypography.body,
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 class _HistoryFilters extends StatelessWidget {
@@ -133,26 +148,26 @@ class _HistoryFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: [
-        for (final (HistoryFilter filter, String label)
-            in <(HistoryFilter, String)>[
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final (HistoryFilter filter, String label)
+                in <(HistoryFilter, String)>[
               (HistoryFilter.sevenDays, l10n.historyFilter7Days),
               (HistoryFilter.thirtyDays, l10n.historyFilter30Days),
               (HistoryFilter.all, l10n.historyFilterAll),
               (HistoryFilter.missed, l10n.historyFilterMissed),
             ]) ...[
-          AppFilterChip(
-            label: label,
-            selected: state.filter == filter,
-            onSelected: (_) => model.setFilter(filter),
-          ),
-          const SizedBox(width: AppSpacing.s),
-        ],
-      ],
-    ),
-  );
+              AppFilterChip(
+                label: label,
+                selected: state.filter == filter,
+                onSelected: (_) => model.setFilter(filter),
+              ),
+              const SizedBox(width: AppSpacing.s),
+            ],
+          ],
+        ),
+      );
 }
 
 class _HistoryGroup extends StatelessWidget {
@@ -167,17 +182,17 @@ class _HistoryGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        title,
-        style: AppTypography.title.copyWith(color: AppColors.textSecondary),
-      ),
-      const SizedBox(height: AppSpacing.s),
-      for (final entry in entries) ...[
-        HistoryEntryTile(entry: entry, l10n: l10n),
-        const SizedBox(height: AppSpacing.s),
-      ],
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: AppTypography.title.copyWith(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: AppSpacing.s),
+          for (final entry in entries) ...[
+            HistoryEntryTile(entry: entry, l10n: l10n),
+            const SizedBox(height: AppSpacing.s),
+          ],
+        ],
+      );
 }

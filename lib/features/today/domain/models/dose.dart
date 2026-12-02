@@ -13,6 +13,7 @@ class Dose {
     required this.doseLabel,
     required this.scheduledAt,
     required this.status,
+    this.snoozedUntil,
   });
 
   final String id;
@@ -22,8 +23,9 @@ class Dose {
   final String doseLabel;
   final DateTime scheduledAt;
   final DoseStatus status;
+  final DateTime? snoozedUntil;
 
-  String get timeLabel => hhmm(scheduledAt);
+  String get timeLabel => hhmm(snoozedUntil ?? scheduledAt);
 
   Dose copyWith({
     String? id,
@@ -33,6 +35,7 @@ class Dose {
     String? doseLabel,
     DateTime? scheduledAt,
     DoseStatus? status,
+    DateTime? snoozedUntil,
   }) {
     return Dose(
       id: id ?? this.id,
@@ -42,6 +45,7 @@ class Dose {
       doseLabel: doseLabel ?? this.doseLabel,
       scheduledAt: scheduledAt ?? this.scheduledAt,
       status: status ?? this.status,
+      snoozedUntil: snoozedUntil ?? this.snoozedUntil,
     );
   }
 }

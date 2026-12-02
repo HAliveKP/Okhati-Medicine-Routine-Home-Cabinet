@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +8,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/async_state_view.dart';
 import '../../../../core/widgets/section_label.dart';
+import '../../../history/presentation/history_provider.dart';
 import '../../domain/models/dose.dart';
 import '../viewmodels/today_view_model.dart';
 import 'cabinet_summary_card.dart';
@@ -30,19 +32,19 @@ class TodayDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: AppColors.background,
-    child: SafeArea(
-      bottom: false,
-      child: Column(
-        children: [
-          TodayHeader(profileName: state.profileName, settings: settings),
-          Expanded(
-            child: TodayDoseContent(state: state, viewModel: viewModel),
+        color: AppColors.background,
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              TodayHeader(profileName: state.profileName, settings: settings),
+              Expanded(
+                child: TodayDoseContent(state: state, viewModel: viewModel),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 class TodayDoseContent extends StatelessWidget {
@@ -117,14 +119,16 @@ class TodayDoseList extends StatelessWidget {
   }
 }
 
-class _TodayDoseRow extends StatelessWidget {
+class _TodayDoseRow extends ConsumerWidget {
   const _TodayDoseRow({required this.dose, required this.viewModel});
 
   final Dose dose;
   final TodayViewModel viewModel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final DoseTileStatus tileStatus = switch (dose.status) {
       DoseStatus.taken => DoseTileStatus.taken,
       DoseStatus.due => DoseTileStatus.due,
@@ -136,8 +140,31 @@ class _TodayDoseRow extends StatelessWidget {
       detail: AppLocalizations.of(context)
           .doseDetail(dose.strength, dose.doseLabel),
       status: tileStatus,
+      doseId: dose.id,
+      medicineId: dose.medicineId,
+      profileId: ref.watch(activeProfileIdProvider),
+      scheduledAt: dose.scheduledAt,
       onTaken: dose.status == DoseStatus.due
-          ? () => viewModel.markTaken(dose.id)
+          ? () async {
+              try {
+                final bool newlyLogged = await viewModel.markTaken(dose.id);
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      newlyLogged
+                          ? l10n.doseMarkedTaken
+                          : l10n.doseAlreadyLogged,
+                    ),
+                  ),
+                );
+                return newlyLogged;
+              } catch (_) {
+                messenger.showSnackBar(
+                  SnackBar(content: Text(l10n.commonErrorBody)),
+                );
+                rethrow;
+              }
+            }
           : null,
       onSnooze: dose.status == DoseStatus.due
           ? () => viewModel.snooze(dose.id)
@@ -154,38 +181,38 @@ class _TodayQuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: QuickActionTile(
-          icon: Icons.add,
-          label: labels.todayAdd,
-          onTap: () => context.go(AppRoutes.addMedicine),
-        ),
-      ),
-      const SizedBox(width: 8),
-      Expanded(
-        child: QuickActionTile(
-          icon: Icons.photo_camera_outlined,
-          label: labels.todayScan,
-          onTap: () => context.go(AppRoutes.scan),
-        ),
-      ),
-      const SizedBox(width: 8),
-      Expanded(
-        child: QuickActionTile(
-          icon: Icons.history,
-          label: labels.todayHistory,
-          onTap: () => context.go(AppRoutes.history),
-        ),
-      ),
-      const SizedBox(width: 8),
-      Expanded(
-        child: QuickActionTile(
-          icon: Icons.chat_bubble_outline,
-          label: labels.todayMediGuide,
-          onTap: () => context.go(AppRoutes.mediGuide),
-        ),
-      ),
-    ],
-  );
+        children: [
+          Expanded(
+            child: QuickActionTile(
+              icon: Icons.add,
+              label: labels.todayAdd,
+              onTap: () => context.go(AppRoutes.addMedicine),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: QuickActionTile(
+              icon: Icons.photo_camera_outlined,
+              label: labels.todayScan,
+              onTap: () => context.go(AppRoutes.scan),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: QuickActionTile(
+              icon: Icons.history,
+              label: labels.todayHistory,
+              onTap: () => context.go(AppRoutes.history),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: QuickActionTile(
+              icon: Icons.chat_bubble_outline,
+              label: labels.todayMediGuide,
+              onTap: () => context.go(AppRoutes.mediGuide),
+            ),
+          ),
+        ],
+      );
 }

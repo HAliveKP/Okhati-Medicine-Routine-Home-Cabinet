@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../features/history/presentation/history_provider.dart';
 import '../utils/clock.dart';
 import '../../features/medicine/data/firebase_medicine_repository.dart';
 import '../../features/medicine/domain/repositories/medicine_repository.dart';
-import '../../features/today/data/mock_today_repository.dart';
+import '../../features/today/data/firebase_today_repository.dart';
 import '../../features/today/domain/repositories/today_repository.dart';
 
 /// Provides the app clock. Tests override with [FakeClock] via
@@ -47,5 +49,9 @@ final medicineRepositoryProvider = Provider<MedicineRepository>(
 
 /// Today repository binding.
 final todayRepositoryProvider = Provider<TodayRepository>((ref) {
-  return MockTodayRepository(ref.watch(clockProvider));
+  return FirebaseTodayRepository(
+    clock: ref.watch(clockProvider),
+    medicineRepository: ref.watch(medicineRepositoryProvider),
+    doseHistoryRepository: ref.watch(historyRepositoryProvider),
+  );
 });

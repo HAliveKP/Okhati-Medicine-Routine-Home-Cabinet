@@ -1,85 +1,65 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:okhati/features/history/domain/models/dose_log.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import '../../domain/models/dose_log.dart';
 
 class HistoryRemoteDatasource {
   final FirebaseFirestore firestore;
+  final FirebaseAuth auth;
 
-  HistoryRemoteDatasource({FirebaseFirestore? firestore})
-      : firestore = firestore ?? FirebaseFirestore.instance;
+  HistoryRemoteDatasource({FirebaseFirestore? firestore, FirebaseAuth? auth})
+      : firestore = firestore ?? FirebaseFirestore.instance,
+        auth = auth ?? FirebaseAuth.instance;
 
-  Future<List<DoseLog>> getDoseLogs(String profileId, DateTime startDate, DateTime endDate) async {
-    try {
-      final snapshot = await firestore
-          .collection('doseLogs')
-          .where('profileId', isEqualTo: profileId)
-          .where('scheduledAt', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          .where('scheduledAt', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
-          .get();
+  String? get _uid => auth.currentUser?.uid;
 
-      return snapshot.docs.map((doc) => DoseLog.fromFirestore(doc)).toList();
-    } catch (e) {
-      // Fallback or handle offline cache when offline query fails or cache is used
-      try {
-        final cacheSnapshot = await firestore
-            .collection('doseLogs')
-            .where('profileId', isEqualTo: profileId)
-            .get(const GetOptions(source: Source.cache));
+  CollectionReference<Map<String, dynamic>> _logs(String uid) =>
+      firestore.collection('users').doc(uid).collection('doseLogs');
 
-        final logs = cacheSnapshot.docs.map((doc) => DoseLog.fromFirestore(doc)).toList();
-        return logs.where((log) {
-          return log.scheduledAt.isAfter(startDate.subtract(const Duration(seconds: 1))) &&
-                 log.scheduledAt.isBefore(endDate.add(const Duration(seconds: 1)));
-        }).toList();
-      } catch (_) {
-        return [];
-      }
-    }
+  Future<List<DoseLog>> getDoseLogs(
+      String profileId, DateTime startDate, DateTime endDate) async {
+    final uid = _uid;
+    if (uid == null) return const <DoseLog>[];
+    final snapshot = await _logs(uid)
+        .where(
+          'scheduledAt',
+          isGreaterThanOrEqualTo: Timestamp.fromDate(startDate),
+        )
+        .where('scheduledAt', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+        .get();
+    return snapshot.docs
+        .map(DoseLog.fromFirestore)
+        .where((log) => log.profileId == profileId)
+        .toList(growable: false);
   }
 
   Stream<DoseLog?> watchDoseLog(String profileId, String doseId) {
-    return firestore
-        .collection('doseLogs')
-        .where('doseId', isEqualTo: doseId)
-        .snapshots()
-        .map((snapshot) {
-      final matchingLogs = snapshot.docs
-          .where((document) => document.data()['profileId'] == profileId)
-          .toList();
-      if (matchingLogs.isEmpty) return null;
-
-      final takenLogs = matchingLogs
-          .where((document) => document.data()['status'] == 'taken')
-          .toList();
-      return DoseLog.fromFirestore(
-        takenLogs.isNotEmpty ? takenLogs.first : matchingLogs.first,
-      );
+    final uid = _uid;
+    if (uid == null) return Stream<DoseLog?>.value(null);
+    return _logs(uid).doc(_documentId(doseId)).snapshots().map((document) {
+      if (!document.exists || document.data()?['profileId'] != profileId) {
+        return null;
+      }
+      return DoseLog.fromFirestore(document);
     });
   }
 
-  Future<void> markDoseAsTaken({
+  Future<bool> markDoseAsTaken({
     required String profileId,
     required String doseId,
     required String medicineId,
     required String medicineName,
+    required String medicineStrength,
     required DateTime scheduledAt,
   }) async {
-    final logs = firestore.collection('doseLogs');
-    final matchingLogs = (await logs.where('doseId', isEqualTo: doseId).get())
-        .docs
-        .where((document) => document.data()['profileId'] == profileId)
-        .toList();
-    final takenLogs = matchingLogs
-        .where((document) => document.data()['status'] == 'taken')
-        .toList();
-    final logRef = matchingLogs.isEmpty
-        ? logs.doc(Uri.encodeComponent('$profileId:$doseId'))
-        : takenLogs.isNotEmpty
-            ? takenLogs.first.reference
-            : matchingLogs.first.reference;
-
-    await firestore.runTransaction<void>((transaction) async {
+    final uid = _uid;
+    if (uid == null || profileId != uid) {
+      throw StateError('Sign in to record a dose.');
+    }
+    final logRef = _logs(uid).doc(_documentId(doseId));
+    return firestore.runTransaction<bool>((transaction) async {
       final existingLog = await transaction.get(logRef);
-      if (existingLog.data()?['status'] == 'taken') return;
+      if (existingLog.data()?['status'] == 'taken') return false;
 
       transaction.set(
         logRef,
@@ -87,14 +67,53 @@ class HistoryRemoteDatasource {
           'profileId': profileId,
           'medicineId': medicineId,
           'medicineName': medicineName,
+          'medicineStrength': medicineStrength,
           'doseId': doseId,
           'scheduledAt': Timestamp.fromDate(scheduledAt),
           'status': 'taken',
           'loggedAt': FieldValue.serverTimestamp(),
           'takenAt': FieldValue.serverTimestamp(),
+          'snoozedUntil': FieldValue.delete(),
+        },
+        SetOptions(merge: true),
+      );
+      return true;
+    });
+  }
+
+  Future<void> snoozeDose({
+    required String profileId,
+    required String doseId,
+    required String medicineId,
+    required String medicineName,
+    required String medicineStrength,
+    required DateTime scheduledAt,
+    required DateTime snoozedUntil,
+  }) async {
+    final uid = _uid;
+    if (uid == null || profileId != uid) {
+      throw StateError('Sign in to update a dose reminder.');
+    }
+    final logRef = _logs(uid).doc(_documentId(doseId));
+    await firestore.runTransaction<void>((transaction) async {
+      final existingLog = await transaction.get(logRef);
+      if (existingLog.data()?['status'] == 'taken') return;
+      transaction.set(
+        logRef,
+        {
+          'profileId': profileId,
+          'medicineId': medicineId,
+          'medicineName': medicineName,
+          'medicineStrength': medicineStrength,
+          'doseId': doseId,
+          'scheduledAt': Timestamp.fromDate(scheduledAt),
+          'status': 'snoozed',
+          'snoozedUntil': Timestamp.fromDate(snoozedUntil),
         },
         SetOptions(merge: true),
       );
     });
   }
+
+  String _documentId(String doseId) => Uri.encodeComponent(doseId);
 }

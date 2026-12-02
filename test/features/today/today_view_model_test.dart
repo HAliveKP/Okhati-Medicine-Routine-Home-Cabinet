@@ -51,13 +51,24 @@ void main() {
     expect(medicine?.quantity, 5);
   });
 
-  test('markTaken does not decrement twice for an already taken dose', () async {
+  test('markTaken does not decrement twice for an already taken dose',
+      () async {
     await viewModel.load();
 
     await viewModel.markTaken('d1');
 
     final Medicine? medicine = await medicineRepository.getMedicine('m1');
     expect(medicine?.quantity, 24);
+  });
+
+  test('repeated taken action does not decrement stock twice', () async {
+    await viewModel.load();
+
+    expect(await viewModel.markTaken('d2'), isTrue);
+    expect(await viewModel.markTaken('d2'), isFalse);
+
+    final Medicine? medicine = await medicineRepository.getMedicine('m2');
+    expect(medicine?.quantity, 5);
   });
 
   test('snooze moves the dose 15 minutes later and keeps it due', () async {
@@ -90,7 +101,7 @@ class _ThrowingTodayRepository implements TodayRepository {
   Future<List<Dose>> listDoses() async => throw StateError('offline');
 
   @override
-  Future<void> markTaken(String doseId) async {}
+  Future<bool> markTaken(String doseId) async => false;
 
   @override
   Future<void> snooze(String doseId, Duration by) async {}

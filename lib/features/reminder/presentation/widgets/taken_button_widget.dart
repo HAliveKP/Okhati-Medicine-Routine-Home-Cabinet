@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:okhati/features/history/domain/models/dose_log.dart';
-import 'package:okhati/features/history/presentation/history_provider.dart';
-import 'package:okhati/l10n/app_localizations.dart';
+
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../history/domain/models/dose_log.dart';
+import '../../../history/presentation/history_provider.dart';
 
 class TakenButtonWidget extends ConsumerStatefulWidget {
   final String doseId;
@@ -10,7 +11,8 @@ class TakenButtonWidget extends ConsumerStatefulWidget {
   final String medicineName;
   final String profileId;
   final DateTime scheduledAt;
-  final VoidCallback? onTaken;
+  final Future<bool> Function()? onTaken;
+  final bool showFeedback;
 
   const TakenButtonWidget({
     super.key,
@@ -20,6 +22,7 @@ class TakenButtonWidget extends ConsumerStatefulWidget {
     required this.profileId,
     required this.scheduledAt,
     this.onTaken,
+    this.showFeedback = true,
   });
 
   @override
@@ -76,48 +79,48 @@ class _TakenButtonWidgetState extends ConsumerState<TakenButtonWidget>
     _animController.forward().then((_) => _animController.reverse());
 
     try {
-      await ref.read(historyRepositoryProvider).markDoseAsTaken(
-            profileId: widget.profileId,
-            doseId: widget.doseId,
-            medicineId: widget.medicineId,
-            medicineName: widget.medicineName,
-            scheduledAt: widget.scheduledAt,
-          );
+      final bool newlyLogged = await widget.onTaken?.call() ?? false;
       if (!mounted) return;
 
       setState(() {
         _isTaken = true;
         _isLoading = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.doseTakenSuccess),
-          backgroundColor: Colors.green,
-          duration: const Duration(seconds: 2),
-        ),
-      );
-      widget.onTaken?.call();
+      if (widget.showFeedback) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              newlyLogged
+                  ? AppLocalizations.of(context).doseMarkedTaken
+                  : AppLocalizations.of(context).doseAlreadyLogged,
+            ),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.doseTakenFailed),
-          backgroundColor: Colors.red,
-        ),
-      );
+      if (widget.showFeedback) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).commonErrorBody),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
+    final t = AppLocalizations.of(context);
 
     return StreamBuilder<DoseLog?>(
       stream: _doseLogStream,
       builder: (context, snapshot) {
-        final isTaken =
-            _isTaken || snapshot.data?.status == DoseStatus.taken;
+        final isTaken = _isTaken || snapshot.data?.status == DoseStatus.taken;
 
         return ScaleTransition(
           scale: _scaleAnim,
@@ -125,7 +128,9 @@ class _TakenButtonWidgetState extends ConsumerState<TakenButtonWidget>
             width: double.infinity,
             height: 72,
             child: FilledButton.icon(
-              onPressed: isTaken || _isLoading ? null : _markAsTaken,
+              onPressed: isTaken || _isLoading || widget.onTaken == null
+                  ? null
+                  : _markAsTaken,
               style: FilledButton.styleFrom(
                 backgroundColor: isTaken
                     ? Colors.green
@@ -149,7 +154,7 @@ class _TakenButtonWidgetState extends ConsumerState<TakenButtonWidget>
                       size: 28,
                     ),
               label: Text(
-                isTaken ? t.statusTaken : t.buttonTaken,
+                t.doseTaken,
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,

@@ -10,7 +10,8 @@ import 'package:okhati/l10n/app_localizations.dart';
 
 class MockHistoryRepository implements DoseHistoryRepository {
   @override
-  Future<List<DoseLog>> getDoseLogs(String profileId, DateTime startDate, DateTime endDate) async {
+  Future<List<DoseLog>> getDoseLogs(
+      String profileId, DateTime startDate, DateTime endDate) async {
     return [
       DoseLog(
         id: '1',
@@ -29,21 +30,37 @@ class MockHistoryRepository implements DoseHistoryRepository {
   }
 
   @override
-  Future<void> markDoseAsTaken({
+  Future<bool> markDoseAsTaken({
     required String profileId,
     required String doseId,
     required String medicineId,
     required String medicineName,
+    required String medicineStrength,
     required DateTime scheduledAt,
+  }) async =>
+      true;
+
+  @override
+  Future<void> snoozeDose({
+    required String profileId,
+    required String doseId,
+    required String medicineId,
+    required String medicineName,
+    required String medicineStrength,
+    required DateTime scheduledAt,
+    required DateTime snoozedUntil,
   }) async {}
 }
 
 void main() {
-  testWidgets('History screen shows export button and opens date range picker on tap', (tester) async {
+  testWidgets(
+      'History screen shows export button and opens date range picker on tap',
+      (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           historyRepositoryProvider.overrideWithValue(MockHistoryRepository()),
+          activeProfileIdProvider.overrideWith((ref) => 'profile-1'),
         ],
         child: MaterialApp(
           localizationsDelegates: const [
