@@ -22,6 +22,20 @@ class MockHistoryRepository implements HistoryRepository {
       ),
     ];
   }
+
+  @override
+  Stream<DoseLog?> watchDoseLog(String profileId, String doseId) {
+    return Stream.value(null);
+  }
+
+  @override
+  Future<void> markDoseAsTaken({
+    required String profileId,
+    required String doseId,
+    required String medicineId,
+    required String medicineName,
+    required DateTime scheduledAt,
+  }) async {}
 }
 
 void main() {
