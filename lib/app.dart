@@ -19,11 +19,12 @@ class OkhatiApp extends ConsumerWidget {
     final GoRouter router = ref.watch(appRouterProvider);
     final Locale locale = ref.watch(localeProvider);
     final double textScale = ref.watch(textScaleProvider);
+    final bool highContrast = ref.watch(highContrastProvider);
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       routerConfig: router,
-      theme: lightTheme,
+      theme: highContrast ? highContrastTheme : lightTheme,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

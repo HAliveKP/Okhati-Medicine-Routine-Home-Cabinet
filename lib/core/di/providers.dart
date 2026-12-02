@@ -15,6 +15,7 @@ final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
 
 /// Text scale factor (1.0 = normal, 1.5 = 150%). Settings writes to this.
 final textScaleProvider = StateProvider<double>((ref) => 1.0);
+final highContrastProvider = StateProvider<bool>((ref) => false);
 
 /// App-wide settings actions. Views call these; no view writes provider state.
 class AppSettingsController {
@@ -31,6 +32,14 @@ class AppSettingsController {
 
   void setTextScale(double scale) =>
       _ref.read(textScaleProvider.notifier).state = scale;
+
+  void setLargeText(bool enabled) {
+    _ref.read(textScaleProvider.notifier).state = enabled ? 1.25 : 1.0;
+  }
+
+  void setHighContrast(bool enabled) {
+    _ref.read(highContrastProvider.notifier).state = enabled;
+  }
 }
 
 final appSettingsControllerProvider = Provider<AppSettingsController>(
