@@ -14,6 +14,7 @@ class CabinetState {
     this.isSearching = false,
     this.query = '',
     this.filter = CabinetFilter.all,
+    this.conditionFilter,
     this.medicines = const <Medicine>[],
   });
 
@@ -22,7 +23,16 @@ class CabinetState {
   final bool isSearching;
   final String query;
   final CabinetFilter filter;
+  final String? conditionFilter;
   final List<Medicine> medicines;
+
+  List<String> get conditions => medicines
+      .map((Medicine medicine) => medicine.conditionTag?.trim())
+      .whereType<String>()
+      .where((String tag) => tag.isNotEmpty)
+      .toSet()
+      .toList(growable: false)
+    ..sort((String a, String b) => a.toLowerCase().compareTo(b.toLowerCase()));
 
   /// Medicines after applying the status filter and the search query.
   List<Medicine> get visibleMedicines {
@@ -37,6 +47,11 @@ class CabinetState {
             CabinetFilter.expired => medicine.status == MedicineStatus.expired,
           };
           if (!matchesFilter) return false;
+          if (conditionFilter != null &&
+              medicine.conditionTag?.trim().toLowerCase() !=
+                  conditionFilter!.trim().toLowerCase()) {
+            return false;
+          }
           if (needle.isEmpty) return true;
           return medicine.name.toLowerCase().contains(needle) ||
               (medicine.conditionTag?.toLowerCase().contains(needle) ?? false);
@@ -50,6 +65,8 @@ class CabinetState {
     bool? isSearching,
     String? query,
     CabinetFilter? filter,
+    String? conditionFilter,
+    bool clearConditionFilter = false,
     List<Medicine>? medicines,
   }) {
     return CabinetState(
@@ -58,6 +75,9 @@ class CabinetState {
       isSearching: isSearching ?? this.isSearching,
       query: query ?? this.query,
       filter: filter ?? this.filter,
+      conditionFilter: clearConditionFilter
+          ? null
+          : conditionFilter ?? this.conditionFilter,
       medicines: medicines ?? this.medicines,
     );
   }
@@ -81,6 +101,13 @@ class CabinetViewModel extends StateNotifier<CabinetState> {
 
   void setFilter(CabinetFilter filter) {
     state = state.copyWith(filter: filter);
+  }
+
+  void setConditionFilter(String? condition) {
+    state = state.copyWith(
+      conditionFilter: condition,
+      clearConditionFilter: condition == null,
+    );
   }
 
   void setQuery(String query) {
