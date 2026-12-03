@@ -40,19 +40,7 @@ class MedicineCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            width: AppSizes.medicineThumb,
-            height: AppSizes.medicineThumb,
-            decoration: BoxDecoration(
-              color: AppColors.primaryTint,
-              borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-            ),
-            child: const Icon(
-              Icons.medication_outlined,
-              size: AppSizes.medicineThumbIcon,
-              color: AppColors.primary,
-            ),
-          ),
+          _MedicinePhoto(medicine: medicine),
           const SizedBox(width: AppSpacing.m),
           Expanded(
             child: Column(
@@ -88,4 +76,64 @@ class MedicineCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _MedicinePhoto extends StatelessWidget {
+  const _MedicinePhoto({required this.medicine});
+
+  final Medicine medicine;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? source = medicine.imageAsset?.trim();
+    final BorderRadius radius =
+        BorderRadius.circular(AppSizes.cardRadius);
+    final Widget photo;
+    if (source == null || source.isEmpty) {
+      photo = const _MedicinePhotoPlaceholder();
+    } else {
+      final Image image = source.startsWith('https://') ||
+              source.startsWith('http://')
+          ? Image.network(
+              source,
+              width: AppSizes.medicineThumb,
+              height: AppSizes.medicineThumb,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const _MedicinePhotoPlaceholder(),
+            )
+          : Image.asset(
+              source,
+              width: AppSizes.medicineThumb,
+              height: AppSizes.medicineThumb,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const _MedicinePhotoPlaceholder(),
+            );
+      photo = image;
+    }
+
+    return ClipRRect(
+      borderRadius: radius,
+      child: SizedBox(
+        width: AppSizes.medicineThumb,
+        height: AppSizes.medicineThumb,
+        child: photo,
+      ),
+    );
+  }
+}
+
+class _MedicinePhotoPlaceholder extends StatelessWidget {
+  const _MedicinePhotoPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: AppColors.primaryTint,
+    child: const Center(
+      child: Icon(
+        Icons.medication_outlined,
+        size: AppSizes.medicineThumbIcon,
+        color: AppColors.primary,
+      ),
+    ),
+  );
 }
