@@ -1180,4 +1180,10 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get doseAlreadyLogged => 'यो खुराक पहिले नै दर्ता छ';
+
+  @override
+  String get cabinetConditionAll => 'सबै अवस्था';
+
+  @override
+  String get cabinetConditionFilter => 'अवस्थाअनुसार छान्नुहोस्';
 }

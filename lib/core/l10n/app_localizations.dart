@@ -2296,6 +2296,9 @@ abstract class AppLocalizations {
   String get doseSkip;
   String get doseMarkedTaken;
   String get doseAlreadyLogged;
+
+  String get cabinetConditionAll;
+  String get cabinetConditionFilter;
 }
 
 class _AppLocalizationsDelegate

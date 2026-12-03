@@ -442,6 +442,43 @@ class CabinetFilters extends StatelessWidget {
   }
 }
 
+class CabinetConditionFilters extends StatelessWidget {
+  const CabinetConditionFilters({
+    super.key,
+    required this.conditions,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<String> conditions;
+  final String? selected;
+  final ValueChanged<String?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<String?> options = <String?>[null, ...conditions];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        children: <Widget>[
+          Text(l10n.cabinetConditionFilter, style: AppTypography.meta),
+          const SizedBox(width: 8),
+          for (int i = 0; i < options.length; i++) ...<Widget>[
+            if (i > 0) const SizedBox(width: 8),
+            FilterPill(
+              label: options[i] ?? l10n.cabinetConditionAll,
+              selected: options[i]?.toLowerCase() == selected?.toLowerCase(),
+              onTap: () => onSelected(options[i]),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class CabinetAddButton extends StatelessWidget {
   const CabinetAddButton({
     super.key,
