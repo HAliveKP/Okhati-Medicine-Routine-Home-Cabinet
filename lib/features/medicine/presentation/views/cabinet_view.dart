@@ -39,7 +39,6 @@ class CabinetView extends ConsumerWidget {
         onAddMedicine: () => context.go(AppRoutes.addMedicine),
       );
     }
-
     return ColoredBox(
       color: AppColors.background,
       child: SafeArea(
@@ -77,21 +76,30 @@ class CabinetView extends ConsumerWidget {
                               child: const SizedBox.shrink(),
                             )
                           : visible.isEmpty
-                              ? AsyncStateView(
-                                  state: AsyncState.empty,
-                                  emptyTitle: l10n.cabinetEmptyTitle,
-                                  emptyBody: l10n.cabinetEmptyBody,
-                                  emptyAction: SizedBox(
-                                    width: 220,
-                                    child: AppButton(
-                                      text: l10n.cabinetAdd,
-                                      icon: Icons.add,
-                                      onPressed: () =>
-                                          context.go(AppRoutes.addMedicine),
-                                    ),
-                                  ),
-                                  child: const SizedBox.shrink(),
-                                )
+                              ? (state.query.trim().isNotEmpty
+                                  ? Center(
+                                      child: Text(
+                                        l10n.cabinetEmptyTitle,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyLarge,
+                                      ),
+                                    )
+                                  : AsyncStateView(
+                                      state: AsyncState.empty,
+                                      emptyTitle: l10n.cabinetEmptyTitle,
+                                      emptyBody: l10n.cabinetEmptyBody,
+                                      emptyAction: SizedBox(
+                                        width: 220,
+                                        child: AppButton(
+                                          text: l10n.cabinetAdd,
+                                          icon: Icons.add,
+                                          onPressed: () => context
+                                              .go(AppRoutes.addMedicine),
+                                        ),
+                                      ),
+                                      child: const SizedBox.shrink(),
+                                    ))
                               : ListView.separated(
                                   padding:
                                       const EdgeInsets.fromLTRB(20, 4, 20, 96),
