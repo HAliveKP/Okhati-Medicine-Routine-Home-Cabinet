@@ -513,6 +513,8 @@
   "doseSkip": "Skip",
   "doseMarkedTaken": "Marked as taken",
   "doseAlreadyLogged": "This dose is already logged",
+  "cabinetConditionAll": "All conditions",
+  "cabinetConditionFilter": "Filter by condition",
   "selectPhoto": "Select Photo",
   "takePhoto": "Take Photo",
   "chooseGallery": "Choose from Gallery",

@@ -8,6 +8,7 @@ import 'package:okhati/core/di/providers.dart';
 import 'package:okhati/core/l10n/app_localizations.dart';
 import 'package:okhati/core/utils/clock.dart';
 import 'package:okhati/features/medicine/data/mock_medicine_repository.dart';
+import 'package:okhati/features/medicine/domain/models/medicine.dart';
 import 'package:okhati/features/medicine/presentation/views/cabinet_view.dart';
 
 void main() {
@@ -72,6 +73,42 @@ void main() {
     expect(find.text('Amoxicillin'), findsOneWidget);
     expect(find.text('Iron tablets'), findsOneWidget);
     expect(find.text('Cetirizine'), findsNothing);
+  });
+
+  testWidgets('condition chip filters the medicine list', (tester) async {
+    await tester.pumpWidget(harness());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Diabetes').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Metformin'), findsOneWidget);
+    expect(find.text('Cetirizine'), findsNothing);
+  });
+
+  testWidgets('medicine cards show a medication icon when photo is missing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(harness());
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.medication_outlined), findsWidgets);
+  });
+
+  testWidgets('medicine card uses the saved photo URL', (tester) async {
+    final Medicine medicine = (await repository.getMedicine('m1'))!;
+    await repository.updateMedicine(
+      medicine.copyWith(imageAsset: 'https://example.test/medicine.jpg'),
+    );
+    await tester.pumpWidget(harness());
+    await tester.pump();
+
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) => widget is Image && widget.image is NetworkImage,
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('search filters by name and shows the empty state', (

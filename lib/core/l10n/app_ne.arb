@@ -404,6 +404,8 @@
   "doseSkip": "छोड्नुहोस्",
   "doseMarkedTaken": "लिइएको भनी दर्ता भयो",
   "doseAlreadyLogged": "यो खुराक पहिले नै दर्ता छ",
+  "cabinetConditionAll": "सबै अवस्था",
+  "cabinetConditionFilter": "अवस्थाअनुसार छान्नुहोस्",
   "selectPhoto": "फोटो चयन गर्नुहोस्",
   "takePhoto": "तस्बिर खिच्नुहोस्",
   "chooseGallery": "ग्यालरीबाट छान्नुहोस्",

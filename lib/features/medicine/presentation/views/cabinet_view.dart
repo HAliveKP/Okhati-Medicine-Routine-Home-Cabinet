@@ -58,6 +58,12 @@ class CabinetView extends ConsumerWidget {
                   selected: state.filter,
                   onSelected: viewModel.setFilter,
                 ),
+                const SizedBox(height: 4),
+                CabinetConditionFilters(
+                  conditions: state.conditions,
+                  selected: state.conditionFilter,
+                  onSelected: viewModel.setConditionFilter,
+                ),
                 const SizedBox(height: 12),
                 Expanded(
                   child: state.isLoading

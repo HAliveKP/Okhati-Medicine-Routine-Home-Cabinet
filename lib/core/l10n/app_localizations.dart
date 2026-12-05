@@ -2486,6 +2486,9 @@ abstract class AppLocalizations {
   /// **'This dose is already logged'**
   String get doseAlreadyLogged;
 
+  String get cabinetConditionAll;
+  String get cabinetConditionFilter;
+
   /// No description provided for @selectPhoto.
   ///
   /// In en, this message translates to:

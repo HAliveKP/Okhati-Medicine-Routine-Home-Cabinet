@@ -1279,6 +1279,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get doseAlreadyLogged => 'This dose is already logged';
 
   @override
+  String get cabinetConditionAll => 'All conditions';
+
+  @override
+  String get cabinetConditionFilter => 'Filter by condition';
+
+  @override
   String get selectPhoto => 'Select Photo';
 
   @override
