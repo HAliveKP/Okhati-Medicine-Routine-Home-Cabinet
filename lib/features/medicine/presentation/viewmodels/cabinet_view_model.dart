@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/providers.dart';
@@ -14,6 +16,7 @@ class CabinetState {
     this.isSearching = false,
     this.query = '',
     this.filter = CabinetFilter.all,
+    this.conditionFilter,
     this.medicines = const <Medicine>[],
   });
 
@@ -22,7 +25,16 @@ class CabinetState {
   final bool isSearching;
   final String query;
   final CabinetFilter filter;
+  final String? conditionFilter;
   final List<Medicine> medicines;
+
+  List<String> get conditions => medicines
+      .map((Medicine medicine) => medicine.conditionTag?.trim())
+      .whereType<String>()
+      .where((String tag) => tag.isNotEmpty)
+      .toSet()
+      .toList(growable: false)
+    ..sort((String a, String b) => a.toLowerCase().compareTo(b.toLowerCase()));
 
   /// Medicines after applying the status filter and the search query.
   List<Medicine> get visibleMedicines {
@@ -37,6 +49,11 @@ class CabinetState {
             CabinetFilter.expired => medicine.status == MedicineStatus.expired,
           };
           if (!matchesFilter) return false;
+          if (conditionFilter != null &&
+              medicine.conditionTag?.trim().toLowerCase() !=
+                  conditionFilter!.trim().toLowerCase()) {
+            return false;
+          }
           if (needle.isEmpty) return true;
           return medicine.name.toLowerCase().contains(needle) ||
               (medicine.conditionTag?.toLowerCase().contains(needle) ?? false);
@@ -50,6 +67,8 @@ class CabinetState {
     bool? isSearching,
     String? query,
     CabinetFilter? filter,
+    String? conditionFilter,
+    bool clearConditionFilter = false,
     List<Medicine>? medicines,
   }) {
     return CabinetState(
@@ -58,6 +77,9 @@ class CabinetState {
       isSearching: isSearching ?? this.isSearching,
       query: query ?? this.query,
       filter: filter ?? this.filter,
+      conditionFilter: clearConditionFilter
+          ? null
+          : conditionFilter ?? this.conditionFilter,
       medicines: medicines ?? this.medicines,
     );
   }
@@ -68,12 +90,23 @@ class CabinetViewModel extends StateNotifier<CabinetState> {
   CabinetViewModel({required this.repository}) : super(const CabinetState());
 
   final MedicineRepository repository;
+  StreamSubscription<List<Medicine>>? _medicinesSubscription;
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, hasError: false);
     try {
       final List<Medicine> medicines = await repository.listMedicines();
       state = state.copyWith(isLoading: false, medicines: medicines);
+      await _medicinesSubscription?.cancel();
+      _medicinesSubscription = repository.watchMedicines().listen(
+            (updated) => state = state.copyWith(
+              isLoading: false,
+              hasError: false,
+              medicines: updated,
+            ),
+            onError: (_) =>
+                state = state.copyWith(isLoading: false, hasError: true),
+          );
     } catch (_) {
       state = state.copyWith(isLoading: false, hasError: true);
     }
@@ -81,6 +114,13 @@ class CabinetViewModel extends StateNotifier<CabinetState> {
 
   void setFilter(CabinetFilter filter) {
     state = state.copyWith(filter: filter);
+  }
+
+  void setConditionFilter(String? condition) {
+    state = state.copyWith(
+      conditionFilter: condition,
+      clearConditionFilter: condition == null,
+    );
   }
 
   void setQuery(String query) {
@@ -94,13 +134,19 @@ class CabinetViewModel extends StateNotifier<CabinetState> {
   void closeSearch() {
     state = state.copyWith(isSearching: false, query: '');
   }
+
+  @override
+  void dispose() {
+    _medicinesSubscription?.cancel();
+    super.dispose();
+  }
 }
 
 final cabinetViewModelProvider =
     StateNotifierProvider<CabinetViewModel, CabinetState>((ref) {
-      final CabinetViewModel viewModel = CabinetViewModel(
-        repository: ref.watch(medicineRepositoryProvider),
-      );
-      viewModel.load();
-      return viewModel;
-    });
+  final CabinetViewModel viewModel = CabinetViewModel(
+    repository: ref.watch(medicineRepositoryProvider),
+  );
+  viewModel.load();
+  return viewModel;
+});

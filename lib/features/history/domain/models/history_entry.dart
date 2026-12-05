@@ -7,6 +7,7 @@ class HistoryEntry {
     required this.strength,
     required this.status,
     required this.isYesterday,
+    this.scheduledAt,
   });
 
   final String time;
@@ -14,6 +15,7 @@ class HistoryEntry {
   final String strength;
   final HistoryStatus status;
   final bool isYesterday;
+  final DateTime? scheduledAt;
 }
 
 class WeeklyStats {

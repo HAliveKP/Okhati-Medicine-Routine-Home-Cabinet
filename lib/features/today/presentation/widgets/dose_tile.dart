@@ -5,8 +5,8 @@ import '../../../../core/constants/sizes.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/status_chip.dart';
+import '../../../reminder/presentation/widgets/taken_button_widget.dart';
 
 /// Where a dose sits in today's routine.
 enum DoseTileStatus { taken, due, upcoming }
@@ -19,6 +19,10 @@ class DoseTile extends StatelessWidget {
     required this.name,
     required this.detail,
     required this.status,
+    required this.doseId,
+    required this.medicineId,
+    required this.profileId,
+    required this.scheduledAt,
     this.onTaken,
     this.onSnooze,
     this.onTap,
@@ -28,7 +32,11 @@ class DoseTile extends StatelessWidget {
   final String name;
   final String detail;
   final DoseTileStatus status;
-  final VoidCallback? onTaken;
+  final String doseId;
+  final String medicineId;
+  final String profileId;
+  final DateTime scheduledAt;
+  final Future<bool> Function()? onTaken;
   final VoidCallback? onSnooze;
   final VoidCallback? onTap;
 
@@ -99,23 +107,23 @@ class DoseTile extends StatelessWidget {
               ),
               if (isDue) ...[
                 const SizedBox(height: AppSpacing.m),
-                Row(
-                  children: [
-                    Expanded(
-                      child: AppButton(
-                        text: l10n.doseTaken,
-                        onPressed: onTaken,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.m),
-                    Expanded(
-                      child: AppButton(
-                        text: l10n.doseSnooze,
-                        onPressed: onSnooze,
-                        variant: AppButtonVariant.secondary,
-                      ),
-                    ),
-                  ],
+                TakenButtonWidget(
+                  doseId: doseId,
+                  medicineId: medicineId,
+                  medicineName: name,
+                  profileId: profileId,
+                  scheduledAt: scheduledAt,
+                  onTaken: onTaken,
+                  showFeedback: false,
+                ),
+                const SizedBox(height: AppSpacing.s),
+                SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: OutlinedButton(
+                    onPressed: onSnooze,
+                    child: Text(l10n.doseSnooze),
+                  ),
                 ),
               ],
             ],
@@ -126,23 +134,23 @@ class DoseTile extends StatelessWidget {
   }
 
   Widget _statusPill(AppLocalizations l10n) => switch (status) {
-    DoseTileStatus.taken => StatusChip(
-      icon: Icons.check,
-      label: l10n.doseTaken,
-      color: AppColors.statusGood,
-      backgroundColor: AppColors.statusGoodBackground,
-    ),
-    DoseTileStatus.due => StatusChip(
-      icon: Icons.schedule,
-      label: l10n.statusDue,
-      color: AppColors.statusDue,
-      backgroundColor: AppColors.statusDueBackground,
-    ),
-    DoseTileStatus.upcoming => StatusChip(
-      icon: Icons.schedule,
-      label: l10n.doseUpcoming,
-      color: AppColors.textSecondary,
-      backgroundColor: AppColors.line,
-    ),
-  };
+        DoseTileStatus.taken => StatusChip(
+            icon: Icons.check,
+            label: l10n.doseTaken,
+            color: AppColors.statusGood,
+            backgroundColor: AppColors.statusGoodBackground,
+          ),
+        DoseTileStatus.due => StatusChip(
+            icon: Icons.schedule,
+            label: l10n.statusDue,
+            color: AppColors.statusDue,
+            backgroundColor: AppColors.statusDueBackground,
+          ),
+        DoseTileStatus.upcoming => StatusChip(
+            icon: Icons.schedule,
+            label: l10n.doseUpcoming,
+            color: AppColors.textSecondary,
+            backgroundColor: AppColors.line,
+          ),
+      };
 }

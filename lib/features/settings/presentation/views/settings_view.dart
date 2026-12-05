@@ -71,6 +71,27 @@ class SettingsView extends ConsumerWidget {
                     value: highContrast,
                     onChanged: settings.setHighContrast,
                   ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(l10n.settingsAccount, style: AppTypography.meta),
+                  const SizedBox(height: AppSpacing.m),
+                  Material(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.delete_outline,
+                        color: AppColors.statusExpiring,
+                      ),
+                      title: Text(
+                        l10n.settingsDeleteAccount,
+                        style: AppTypography.title.copyWith(
+                          color: AppColors.statusExpiring,
+                        ),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.go(AppRoutes.deleteAccount),
+                    ),
+                  ),
                 ],
               ),
             ),

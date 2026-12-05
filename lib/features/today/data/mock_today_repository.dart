@@ -51,10 +51,11 @@ class MockTodayRepository implements TodayRepository {
   Future<List<Dose>> listDoses() async => List<Dose>.unmodifiable(_doses);
 
   @override
-  Future<void> markTaken(String doseId) async {
+  Future<bool> markTaken(String doseId) async {
     final int index = _doses.indexWhere((d) => d.id == doseId);
-    if (index < 0) return;
+    if (index < 0 || _doses[index].status == DoseStatus.taken) return false;
     _doses[index] = _doses[index].copyWith(status: DoseStatus.taken);
+    return true;
   }
 
   @override

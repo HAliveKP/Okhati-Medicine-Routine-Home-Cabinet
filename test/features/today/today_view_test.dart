@@ -7,10 +7,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:okhati/core/di/providers.dart';
 import 'package:okhati/core/l10n/app_localizations.dart';
 import 'package:okhati/core/utils/clock.dart';
-import 'package:okhati/core/widgets/app_button.dart';
 import 'package:okhati/features/today/domain/models/dose.dart';
 import 'package:okhati/features/today/domain/repositories/today_repository.dart';
 import 'package:okhati/features/today/presentation/views/today_view.dart';
+import 'package:okhati/features/today/data/mock_today_repository.dart';
+import 'package:okhati/features/medicine/data/mock_medicine_repository.dart'
+    show MockMedicineRepository, seedMedicines;
+import 'package:okhati/features/history/domain/models/dose_log.dart';
+import 'package:okhati/features/history/domain/repositories/dose_history_repository.dart';
+import 'package:okhati/features/history/presentation/history_provider.dart';
+import 'package:okhati/features/reminder/presentation/widgets/taken_button_widget.dart';
 
 void main() {
   final FakeClock clock = FakeClock(DateTime(2026, 11, 22, 10));
@@ -23,6 +29,13 @@ void main() {
     return ProviderScope(
       overrides: <Override>[
         clockProvider.overrideWithValue(clock),
+        todayRepositoryProvider.overrideWithValue(MockTodayRepository(clock)),
+        medicineRepositoryProvider.overrideWithValue(
+          MockMedicineRepository.withSeed(clock, seedMedicines),
+        ),
+        activeProfileIdProvider.overrideWith((ref) => 'test-profile'),
+        historyRepositoryProvider
+            .overrideWithValue(_TestDoseHistoryRepository()),
         ...overrides,
       ],
       child: MaterialApp(
@@ -57,6 +70,11 @@ void main() {
     expect(find.text('Vitamin D3'), findsOneWidget);
     expect(find.text('MEDICINE CABINET'), findsOneWidget);
     expect(find.text('12 medicines'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Weekly insight'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('Weekly insight'), findsOneWidget);
   });
 
@@ -65,7 +83,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Snooze'), findsOneWidget);
-    await tester.tap(find.widgetWithText(AppButton, 'Taken'));
+    await tester.tap(find.byType(TakenButtonWidget));
     await tester.pumpAndSettle();
 
     expect(find.text('Snooze'), findsNothing);
@@ -109,8 +127,44 @@ class _EmptyTodayRepository implements TodayRepository {
   Future<List<Dose>> listDoses() async => const <Dose>[];
 
   @override
-  Future<void> markTaken(String doseId) async {}
+  Future<bool> markTaken(String doseId) async => false;
 
   @override
   Future<void> snooze(String doseId, Duration by) async {}
+}
+
+class _TestDoseHistoryRepository implements DoseHistoryRepository {
+  @override
+  Future<List<DoseLog>> getDoseLogs(
+    String profileId,
+    DateTime startDate,
+    DateTime endDate,
+  ) async =>
+      const <DoseLog>[];
+
+  @override
+  Stream<DoseLog?> watchDoseLog(String profileId, String doseId) =>
+      Stream<DoseLog?>.value(null);
+
+  @override
+  Future<bool> markDoseAsTaken({
+    required String profileId,
+    required String doseId,
+    required String medicineId,
+    required String medicineName,
+    required String medicineStrength,
+    required DateTime scheduledAt,
+  }) async =>
+      true;
+
+  @override
+  Future<void> snoozeDose({
+    required String profileId,
+    required String doseId,
+    required String medicineId,
+    required String medicineName,
+    required String medicineStrength,
+    required DateTime scheduledAt,
+    required DateTime snoozedUntil,
+  }) async {}
 }

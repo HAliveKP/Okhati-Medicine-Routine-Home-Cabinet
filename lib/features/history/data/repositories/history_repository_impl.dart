@@ -8,7 +8,56 @@ class HistoryRepositoryImpl implements DoseHistoryRepository {
   HistoryRepositoryImpl({required this.datasource});
 
   @override
-  Future<List<DoseLog>> getDoseLogs(String profileId, DateTime startDate, DateTime endDate) {
+  Future<List<DoseLog>> getDoseLogs(
+    String profileId,
+    DateTime startDate,
+    DateTime endDate,
+  ) {
     return datasource.getDoseLogs(profileId, startDate, endDate);
+  }
+
+  @override
+  Stream<DoseLog?> watchDoseLog(String profileId, String doseId) {
+    return datasource.watchDoseLog(profileId, doseId);
+  }
+
+  @override
+  Future<bool> markDoseAsTaken({
+    required String profileId,
+    required String doseId,
+    required String medicineId,
+    required String medicineName,
+    required String medicineStrength,
+    required DateTime scheduledAt,
+  }) {
+    return datasource.markDoseAsTaken(
+      profileId: profileId,
+      doseId: doseId,
+      medicineId: medicineId,
+      medicineName: medicineName,
+      medicineStrength: medicineStrength,
+      scheduledAt: scheduledAt,
+    );
+  }
+
+  @override
+  Future<void> snoozeDose({
+    required String profileId,
+    required String doseId,
+    required String medicineId,
+    required String medicineName,
+    required String medicineStrength,
+    required DateTime scheduledAt,
+    required DateTime snoozedUntil,
+  }) {
+    return datasource.snoozeDose(
+      profileId: profileId,
+      doseId: doseId,
+      medicineId: medicineId,
+      medicineName: medicineName,
+      medicineStrength: medicineStrength,
+      scheduledAt: scheduledAt,
+      snoozedUntil: snoozedUntil,
+    );
   }
 }
