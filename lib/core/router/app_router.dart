@@ -108,7 +108,9 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.conditionTags,
-        builder: (context, state) => const ConditionTagsView(),
+        builder: (context, state) => ConditionTagsView(
+          medicineId: state.uri.queryParameters['medicineId'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.scan,

@@ -12,7 +12,7 @@ class MedicineEntryState {
     this.strength = '',
     this.quantity = '30',
     this.expiryDate,
-    this.conditionTag,
+    this.conditionTags = const <String>[],
     this.reminderTimes = const <String>['08:00', '13:00', '20:00'],
     this.days = const <int>{0, 1, 2, 3, 4, 5, 6},
     this.doseAmount = 1,
@@ -25,7 +25,7 @@ class MedicineEntryState {
   final String strength;
   final String quantity;
   final DateTime? expiryDate;
-  final String? conditionTag;
+  final List<String> conditionTags;
   final List<String> reminderTimes;
   final Set<int> days;
   final int doseAmount;
@@ -38,7 +38,7 @@ class MedicineEntryState {
     String? strength,
     String? quantity,
     DateTime? expiryDate,
-    String? conditionTag,
+    List<String>? conditionTags,
     List<String>? reminderTimes,
     Set<int>? days,
     int? doseAmount,
@@ -50,7 +50,7 @@ class MedicineEntryState {
     strength: strength ?? this.strength,
     quantity: quantity ?? this.quantity,
     expiryDate: expiryDate ?? this.expiryDate,
-    conditionTag: conditionTag ?? this.conditionTag,
+    conditionTags: conditionTags ?? this.conditionTags,
     reminderTimes: reminderTimes ?? this.reminderTimes,
     days: days ?? this.days,
     doseAmount: doseAmount ?? this.doseAmount,
@@ -71,8 +71,11 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
       state = state.copyWith(name: value, error: false);
   void setStrength(String value) => state = state.copyWith(strength: value);
   void setQuantity(String value) => state = state.copyWith(quantity: value);
-  void setConditionTag(String? value) =>
-      state = state.copyWith(conditionTag: value);
+  void toggleConditionTag(String value) {
+    final List<String> tags = List<String>.of(state.conditionTags);
+    if (!tags.remove(value)) tags.add(value);
+    state = state.copyWith(conditionTags: tags);
+  }
 
   void prepareScanDraft() => state = state.copyWith(
     name: 'Amoxicillin',
@@ -150,7 +153,7 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
         quantity: quantity,
         expiryDate: expiry,
         status: statusFor(quantity: quantity, expiryDate: expiry, now: now),
-        conditionTag: state.conditionTag,
+        conditionTags: state.conditionTags,
         reminderTimes: state.reminderTimes,
       );
       await _repository.addMedicine(medicine);
