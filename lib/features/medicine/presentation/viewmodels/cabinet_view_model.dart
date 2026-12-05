@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/providers.dart';
@@ -27,21 +29,18 @@ class CabinetState {
   /// Medicines after applying the status filter and the search query.
   List<Medicine> get visibleMedicines {
     final String needle = query.trim().toLowerCase();
-    return medicines
-        .where((Medicine medicine) {
-          final bool matchesFilter = switch (filter) {
-            CabinetFilter.all => true,
-            CabinetFilter.low => medicine.status == MedicineStatus.lowStock,
-            CabinetFilter.expiring =>
-              medicine.status == MedicineStatus.expiring,
-            CabinetFilter.expired => medicine.status == MedicineStatus.expired,
-          };
-          if (!matchesFilter) return false;
-          if (needle.isEmpty) return true;
-          return medicine.name.toLowerCase().contains(needle) ||
-              (medicine.conditionTag?.toLowerCase().contains(needle) ?? false);
-        })
-        .toList(growable: false);
+    return medicines.where((Medicine medicine) {
+      final bool matchesFilter = switch (filter) {
+        CabinetFilter.all => true,
+        CabinetFilter.low => medicine.status == MedicineStatus.lowStock,
+        CabinetFilter.expiring => medicine.status == MedicineStatus.expiring,
+        CabinetFilter.expired => medicine.status == MedicineStatus.expired,
+      };
+      if (!matchesFilter) return false;
+      if (needle.isEmpty) return true;
+      return medicine.name.toLowerCase().contains(needle) ||
+          (medicine.conditionTag?.toLowerCase().contains(needle) ?? false);
+    }).toList(growable: false);
   }
 
   CabinetState copyWith({
@@ -68,12 +67,23 @@ class CabinetViewModel extends StateNotifier<CabinetState> {
   CabinetViewModel({required this.repository}) : super(const CabinetState());
 
   final MedicineRepository repository;
+  StreamSubscription<List<Medicine>>? _medicinesSubscription;
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, hasError: false);
     try {
       final List<Medicine> medicines = await repository.listMedicines();
       state = state.copyWith(isLoading: false, medicines: medicines);
+      await _medicinesSubscription?.cancel();
+      _medicinesSubscription = repository.watchMedicines().listen(
+            (updated) => state = state.copyWith(
+              isLoading: false,
+              hasError: false,
+              medicines: updated,
+            ),
+            onError: (_) =>
+                state = state.copyWith(isLoading: false, hasError: true),
+          );
     } catch (_) {
       state = state.copyWith(isLoading: false, hasError: true);
     }
@@ -94,13 +104,19 @@ class CabinetViewModel extends StateNotifier<CabinetState> {
   void closeSearch() {
     state = state.copyWith(isSearching: false, query: '');
   }
+
+  @override
+  void dispose() {
+    _medicinesSubscription?.cancel();
+    super.dispose();
+  }
 }
 
 final cabinetViewModelProvider =
     StateNotifierProvider<CabinetViewModel, CabinetState>((ref) {
-      final CabinetViewModel viewModel = CabinetViewModel(
-        repository: ref.watch(medicineRepositoryProvider),
-      );
-      viewModel.load();
-      return viewModel;
-    });
+  final CabinetViewModel viewModel = CabinetViewModel(
+    repository: ref.watch(medicineRepositoryProvider),
+  );
+  viewModel.load();
+  return viewModel;
+});

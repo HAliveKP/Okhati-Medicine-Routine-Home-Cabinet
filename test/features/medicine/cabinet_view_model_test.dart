@@ -66,6 +66,18 @@ void main() {
     expect(viewModel.state.visibleMedicines, isEmpty);
   });
 
+  test('repository changes are reflected in the cabinet stream', () async {
+    await viewModel.load();
+
+    await repository.deleteMedicine('m2');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      viewModel.state.medicines.any((medicine) => medicine.id == 'm2'),
+      isFalse,
+    );
+  });
+
   test('toggleSearch clears the query', () async {
     await viewModel.load();
     viewModel.setQuery('cet');

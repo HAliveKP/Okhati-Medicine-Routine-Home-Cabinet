@@ -63,7 +63,7 @@ import 'app_localizations_ne.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -86,16 +86,16 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
-    Locale('ne'),
+    Locale('ne')
   ];
 
   /// No description provided for @appTitle.
@@ -224,6 +224,42 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get medicineDetailsEdit;
 
+  /// No description provided for @medicineUpdateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine updated'**
+  String get medicineUpdateSuccess;
+
+  /// No description provided for @medicineUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update this medicine. Try again.'**
+  String get medicineUpdateFailed;
+
+  /// No description provided for @medicineDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete medicine?'**
+  String get medicineDeleteTitle;
+
+  /// No description provided for @medicineDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from your cabinet? Dose history will be kept.'**
+  String medicineDeleteMessage(String name);
+
+  /// No description provided for @medicineDeleteSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine deleted. Dose history is still available.'**
+  String get medicineDeleteSuccess;
+
+  /// No description provided for @medicineDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete this medicine. Try again.'**
+  String get medicineDeleteFailed;
+
   /// No description provided for @medicineDetailsDoseOnLabel.
   ///
   /// In en, this message translates to:
@@ -271,6 +307,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quantity'**
   String get addMedicineQuantity;
+
+  /// No description provided for @addMedicineType.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine type'**
+  String get addMedicineType;
+
+  /// No description provided for @addMedicineDoseInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose instructions'**
+  String get addMedicineDoseInstructions;
+
+  /// No description provided for @addMedicineAlertAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock alert at'**
+  String get addMedicineAlertAt;
+
+  /// No description provided for @addMedicineNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get addMedicineNotes;
+
+  /// No description provided for @medicineTypeTablet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablet'**
+  String get medicineTypeTablet;
+
+  /// No description provided for @medicineTypeCapsule.
+  ///
+  /// In en, this message translates to:
+  /// **'Capsule'**
+  String get medicineTypeCapsule;
+
+  /// No description provided for @medicineTypeSyrup.
+  ///
+  /// In en, this message translates to:
+  /// **'Syrup'**
+  String get medicineTypeSyrup;
+
+  /// No description provided for @medicineTypeInhaler.
+  ///
+  /// In en, this message translates to:
+  /// **'Inhaler'**
+  String get medicineTypeInhaler;
 
   /// No description provided for @addMedicineExpiryDate.
   ///
@@ -913,6 +997,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I understand this cannot be undone.'**
   String get deleteAccountCheckbox;
+
+  /// No description provided for @deleteAccountPermanentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This action is permanent'**
+  String get deleteAccountPermanentTitle;
+
+  /// No description provided for @deleteAccountPermanentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account permanently removes your personal medicine cabinet, dose history, and medicine photos from Okhati. This cannot be undone.'**
+  String get deleteAccountPermanentMessage;
+
+  /// No description provided for @deleteAccountConfirmAgainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you absolutely sure?'**
+  String get deleteAccountConfirmAgainTitle;
+
+  /// No description provided for @deleteAccountConfirmAgainMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your medicine records and photos will be deleted, and you will be signed out.'**
+  String get deleteAccountConfirmAgainMessage;
+
+  /// No description provided for @deleteAccountFinalAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete'**
+  String get deleteAccountFinalAction;
+
+  /// No description provided for @deleteAccountProceed.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get deleteAccountProceed;
+
+  /// No description provided for @deleteAccountWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting account…'**
+  String get deleteAccountWorking;
+
+  /// No description provided for @deleteAccountSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and personal data have been deleted.'**
+  String get deleteAccountSuccess;
+
+  /// No description provided for @deleteAccountFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t complete account deletion. Try again.'**
+  String get deleteAccountFailure;
+
+  /// No description provided for @deleteAccountNeedsRecentLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session is too old. Sign in again, then retry account deletion.'**
+  String get deleteAccountNeedsRecentLogin;
+
+  /// No description provided for @deleteAccountTransferOwnership.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer family ownership before deleting your account.'**
+  String get deleteAccountTransferOwnership;
+
+  /// No description provided for @deleteAccountSignInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to delete your account.'**
+  String get deleteAccountSignInRequired;
+
+  /// No description provided for @deleteAccountPasswordPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your password'**
+  String get deleteAccountPasswordPrompt;
+
+  /// No description provided for @deleteAccountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get deleteAccountPassword;
+
+  /// No description provided for @deleteAccountPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to continue.'**
+  String get deleteAccountPasswordRequired;
 
   /// No description provided for @lockScreenTitle.
   ///
@@ -2293,9 +2467,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue anyway'**
   String get duplicateMedicineContinue;
+
+  /// No description provided for @doseSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
   String get doseSkip;
+
+  /// No description provided for @doseMarkedTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as taken'**
   String get doseMarkedTaken;
+
+  /// No description provided for @doseAlreadyLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'This dose is already logged'**
   String get doseAlreadyLogged;
+
+  /// No description provided for @selectPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Photo'**
+  String get selectPhoto;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take Photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Gallery'**
+  String get chooseGallery;
+
+  /// No description provided for @invalidFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid file type or size exceeds 5MB limit.'**
+  String get invalidFile;
+
+  /// No description provided for @photoPickerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not access the camera or gallery. Check permissions and try again.'**
+  String get photoPickerFailed;
+
+  /// No description provided for @photoUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload the medicine photo. Please try again.'**
+  String get photoUploadFailed;
+
+  /// No description provided for @photoUploadSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine photo saved.'**
+  String get photoUploadSuccess;
+
+  /// No description provided for @uploadingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo: {percent}%'**
+  String uploadingPhoto(String percent);
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @photoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine photo removed.'**
+  String get photoRemoved;
+
+  /// No description provided for @photoRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove the medicine photo. Please try again.'**
+  String get photoRemoveFailed;
 }
 
 class _AppLocalizationsDelegate
@@ -2325,9 +2580,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

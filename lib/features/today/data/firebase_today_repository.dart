@@ -1,0 +1,167 @@
+import 'package:firebase_auth/firebase_auth.dart';
+
+import '../../../core/utils/clock.dart';
+import '../../history/domain/models/dose_log.dart' as history;
+import '../../history/domain/repositories/dose_history_repository.dart';
+import '../../medicine/domain/models/medicine.dart';
+import '../../medicine/domain/repositories/medicine_repository.dart';
+import '../domain/models/dose.dart';
+import '../domain/repositories/today_repository.dart';
+
+/// Builds today's routine from the signed-in user's medicines and dose logs.
+class FirebaseTodayRepository implements TodayRepository {
+  FirebaseTodayRepository({
+    required this.clock,
+    required this.medicineRepository,
+    required this.doseHistoryRepository,
+    FirebaseAuth? auth,
+  }) : auth = auth ?? FirebaseAuth.instance;
+
+  final Clock clock;
+  final MedicineRepository medicineRepository;
+  final DoseHistoryRepository doseHistoryRepository;
+  final FirebaseAuth auth;
+
+  @override
+  Future<List<Dose>> listDoses() async {
+    final String? profileId = auth.currentUser?.uid;
+    if (profileId == null) return const <Dose>[];
+
+    final DateTime now = clock.now();
+    final DateTime dayStart = DateTime(now.year, now.month, now.day);
+    final DateTime dayEnd = dayStart.add(const Duration(days: 1));
+    final List<Medicine> medicines = await medicineRepository.listMedicines();
+    final List<history.DoseLog> logs = await doseHistoryRepository.getDoseLogs(
+      profileId,
+      dayStart,
+      dayEnd.subtract(const Duration(microseconds: 1)),
+    );
+    final Map<String, history.DoseLog> logsByDoseId = <String, history.DoseLog>{
+      for (final history.DoseLog log in logs)
+        if (log.doseId != null) log.doseId!: log,
+    };
+    final List<Dose> doses = <Dose>[];
+
+    for (final Medicine medicine in medicines) {
+      for (final String time in medicine.reminderTimes) {
+        final DateTime? scheduledAt = _scheduledAt(dayStart, time);
+        if (scheduledAt == null) continue;
+        final String doseId = _doseId(dayStart, medicine.id, time);
+        final history.DoseLog? log = logsByDoseId[doseId];
+        final DateTime? snoozedUntil =
+            log?.status == history.DoseStatus.snoozed &&
+                    log!.snoozedUntil != null &&
+                    log.snoozedUntil!.isAfter(now)
+                ? log.snoozedUntil
+                : null;
+        final DoseStatus status = log?.status == history.DoseStatus.taken
+            ? DoseStatus.taken
+            : (snoozedUntil ?? scheduledAt).isAfter(now)
+                ? DoseStatus.upcoming
+                : DoseStatus.due;
+        doses.add(
+          Dose(
+            id: doseId,
+            medicineId: medicine.id,
+            medicineName: medicine.name,
+            strength: medicine.strength,
+            doseLabel: _doseLabel(medicine),
+            scheduledAt: scheduledAt,
+            snoozedUntil: snoozedUntil,
+            status: status,
+          ),
+        );
+      }
+    }
+    doses.sort((a, b) {
+      final int timeOrder = (a.snoozedUntil ?? a.scheduledAt)
+          .compareTo(b.snoozedUntil ?? b.scheduledAt);
+      return timeOrder != 0
+          ? timeOrder
+          : a.medicineName.compareTo(b.medicineName);
+    });
+    return doses;
+  }
+
+  @override
+  Future<bool> markTaken(String doseId) async {
+    final List<Dose> doses = await listDoses();
+    Dose? dose;
+    for (final Dose candidate in doses) {
+      if (candidate.id == doseId) {
+        dose = candidate;
+        break;
+      }
+    }
+    final String? profileId = auth.currentUser?.uid;
+    if (dose == null || profileId == null || dose.status == DoseStatus.taken) {
+      return false;
+    }
+    final Medicine? medicine =
+        await medicineRepository.getMedicine(dose.medicineId);
+    if (medicine == null || medicine.quantity <= 0) {
+      throw StateError('No stock is available for this dose.');
+    }
+    return doseHistoryRepository.markDoseAsTaken(
+      profileId: profileId,
+      doseId: dose.id,
+      medicineId: dose.medicineId,
+      medicineName: dose.medicineName,
+      medicineStrength: dose.strength,
+      scheduledAt: dose.scheduledAt,
+    );
+  }
+
+  @override
+  Future<void> snooze(String doseId, Duration by) async {
+    final String? profileId = auth.currentUser?.uid;
+    if (profileId == null) throw StateError('Sign in to snooze a dose.');
+    final List<Dose> doses = await listDoses();
+    Dose? dose;
+    for (final Dose candidate in doses) {
+      if (candidate.id == doseId) {
+        dose = candidate;
+        break;
+      }
+    }
+    if (dose == null || dose.status == DoseStatus.taken) return;
+    await doseHistoryRepository.snoozeDose(
+      profileId: profileId,
+      doseId: dose.id,
+      medicineId: dose.medicineId,
+      medicineName: dose.medicineName,
+      medicineStrength: dose.strength,
+      scheduledAt: dose.scheduledAt,
+      snoozedUntil: clock.now().add(by),
+    );
+  }
+
+  DateTime? _scheduledAt(DateTime day, String time) {
+    final List<String> parts = time.split(':');
+    if (parts.length != 2) return null;
+    final int? hour = int.tryParse(parts[0]);
+    final int? minute = int.tryParse(parts[1]);
+    if (hour == null ||
+        minute == null ||
+        hour > 23 ||
+        minute > 59 ||
+        hour < 0 ||
+        minute < 0) {
+      return null;
+    }
+    return DateTime(day.year, day.month, day.day, hour, minute);
+  }
+
+  String _doseId(DateTime day, String medicineId, String time) =>
+      '${day.year.toString().padLeft(4, '0')}'
+      '${day.month.toString().padLeft(2, '0')}'
+      '${day.day.toString().padLeft(2, '0')}_$medicineId'
+      '_${time.replaceAll(':', '')}';
+
+  String _doseLabel(Medicine medicine) {
+    final String? instruction = medicine.doseInstruction?.trim();
+    if (instruction != null && instruction.isNotEmpty) return instruction;
+    final String form = medicine.form?.trim().toLowerCase() ?? 'dose';
+    return '1 $form';
+  }
+}

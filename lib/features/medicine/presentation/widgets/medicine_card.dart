@@ -47,11 +47,15 @@ class MedicineCard extends StatelessWidget {
               color: AppColors.primaryTint,
               borderRadius: BorderRadius.circular(AppSizes.cardRadius),
             ),
-            child: const Icon(
-              Icons.medication_outlined,
-              size: AppSizes.medicineThumbIcon,
-              color: AppColors.primary,
-            ),
+            clipBehavior: Clip.antiAlias,
+            child: medicine.imageUrl != null && medicine.imageUrl!.isNotEmpty
+                ? Image.network(
+                    medicine.imageUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) =>
+                        const _MedicinePlaceholder(),
+                  )
+                : const _MedicinePlaceholder(),
           ),
           const SizedBox(width: AppSpacing.m),
           Expanded(
@@ -88,4 +92,17 @@ class MedicineCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _MedicinePlaceholder extends StatelessWidget {
+  const _MedicinePlaceholder();
+
+  @override
+  Widget build(BuildContext context) => const Center(
+        child: Icon(
+          Icons.medication_outlined,
+          size: AppSizes.medicineThumbIcon,
+          color: AppColors.primary,
+        ),
+      );
 }
