@@ -1256,6 +1256,10 @@ abstract class AppLocalizations {
   /// **'Expired'**
   String get statusExpired;
 
+  String get statusTaken;
+  String get statusMissed;
+  String get statusCompleted;
+
   /// No description provided for @commonTryAgain.
   ///
   /// In en, this message translates to:

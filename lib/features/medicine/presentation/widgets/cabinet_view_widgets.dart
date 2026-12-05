@@ -421,6 +421,11 @@ class CabinetFilters extends StatelessWidget {
           (filter: CabinetFilter.low, label: l10n.cabinetFilterLow),
           (filter: CabinetFilter.expiring, label: l10n.cabinetFilterExpiring),
           (filter: CabinetFilter.expired, label: l10n.cabinetFilterExpired),
+          (filter: CabinetFilter.good, label: l10n.statusGood),
+          (filter: CabinetFilter.due, label: l10n.statusDue),
+          (filter: CabinetFilter.taken, label: l10n.statusTaken),
+          (filter: CabinetFilter.missed, label: l10n.statusMissed),
+          (filter: CabinetFilter.completed, label: l10n.statusCompleted),
         ];
 
     return SingleChildScrollView(

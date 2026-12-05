@@ -625,6 +625,15 @@ class AppLocalizationsNe extends AppLocalizations {
   String get statusExpired => 'सकिएको';
 
   @override
+  String get statusTaken => 'लिइयो';
+
+  @override
+  String get statusMissed => 'छुट्यो';
+
+  @override
+  String get statusCompleted => 'सम्पन्न';
+
+  @override
   String get commonTryAgain => 'फेरि प्रयास गर्नुहोस्';
 
   @override
