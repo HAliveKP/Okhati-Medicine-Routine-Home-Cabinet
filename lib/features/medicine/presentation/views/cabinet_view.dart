@@ -25,8 +25,7 @@ class CabinetView extends ConsumerWidget {
     );
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<Medicine> visible = state.visibleMedicines;
-    final bool showSearchEmpty =
-        state.isSearching &&
+    final bool showSearchEmpty = state.isSearching &&
         state.query.trim().isNotEmpty &&
         visible.isEmpty &&
         !state.isLoading &&
@@ -70,43 +69,45 @@ class CabinetView extends ConsumerWidget {
                   child: state.isLoading
                       ? const Center(child: CircularProgressIndicator())
                       : state.hasError
-                      ? AsyncStateView(
-                          state: AsyncState.error,
-                          errorTitle: l10n.commonErrorTitle,
-                          errorBody: l10n.commonErrorBody,
-                          onRetry: viewModel.load,
-                          child: const SizedBox.shrink(),
-                        )
-                      : visible.isEmpty
-                      ? AsyncStateView(
-                          state: AsyncState.empty,
-                          emptyTitle: l10n.cabinetEmptyTitle,
-                          emptyBody: l10n.cabinetEmptyBody,
-                          emptyAction: SizedBox(
-                            width: 220,
-                            child: AppButton(
-                              text: l10n.cabinetAdd,
-                              icon: Icons.add,
-                              onPressed: () =>
-                                  context.go(AppRoutes.addMedicine),
-                            ),
-                          ),
-                          child: const SizedBox.shrink(),
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
-                          itemCount: visible.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (BuildContext context, int index) {
-                            final Medicine medicine = visible[index];
-                            return MedicineCard(
-                              medicine: medicine,
-                              onTap: () =>
-                                  context.go(AppRoutes.medicine(medicine.id)),
-                            );
-                          },
-                        ),
+                          ? AsyncStateView(
+                              state: AsyncState.error,
+                              errorTitle: l10n.commonErrorTitle,
+                              errorBody: l10n.commonErrorBody,
+                              onRetry: viewModel.load,
+                              child: const SizedBox.shrink(),
+                            )
+                          : visible.isEmpty
+                              ? AsyncStateView(
+                                  state: AsyncState.empty,
+                                  emptyTitle: l10n.cabinetEmptyTitle,
+                                  emptyBody: l10n.cabinetEmptyBody,
+                                  emptyAction: SizedBox(
+                                    width: 220,
+                                    child: AppButton(
+                                      text: l10n.cabinetAdd,
+                                      icon: Icons.add,
+                                      onPressed: () =>
+                                          context.go(AppRoutes.addMedicine),
+                                    ),
+                                  ),
+                                  child: const SizedBox.shrink(),
+                                )
+                              : ListView.separated(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(20, 4, 20, 96),
+                                  itemCount: visible.length,
+                                  separatorBuilder: (_, __) =>
+                                      const SizedBox(height: 12),
+                                  itemBuilder:
+                                      (BuildContext context, int index) {
+                                    final Medicine medicine = visible[index];
+                                    return MedicineCard(
+                                      medicine: medicine,
+                                      onTap: () => context
+                                          .go(AppRoutes.medicine(medicine.id)),
+                                    );
+                                  },
+                                ),
                 ),
               ],
             ),

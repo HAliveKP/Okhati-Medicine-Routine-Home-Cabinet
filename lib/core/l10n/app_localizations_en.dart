@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -76,6 +75,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medicineDetailsEdit => 'Edit';
 
   @override
+  String get medicineUpdateSuccess => 'Medicine updated';
+
+  @override
+  String get medicineUpdateFailed =>
+      'Could not update this medicine. Try again.';
+
+  @override
+  String get medicineDeleteTitle => 'Delete medicine?';
+
+  @override
+  String medicineDeleteMessage(String name) {
+    return 'Remove $name from your cabinet? Dose history will be kept.';
+  }
+
+  @override
+  String get medicineDeleteSuccess =>
+      'Medicine deleted. Dose history is still available.';
+
+  @override
+  String get medicineDeleteFailed =>
+      'Could not delete this medicine. Try again.';
+
+  @override
   String get medicineDetailsDoseOnLabel => 'DOSE ON LABEL';
 
   @override
@@ -98,6 +120,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addMedicineQuantity => 'Quantity';
+
+  @override
+  String get addMedicineType => 'Medicine type';
+
+  @override
+  String get addMedicineDoseInstructions => 'Dose instructions';
+
+  @override
+  String get addMedicineAlertAt => 'Low stock alert at';
+
+  @override
+  String get addMedicineNotes => 'Notes';
+
+  @override
+  String get medicineTypeTablet => 'Tablet';
+
+  @override
+  String get medicineTypeCapsule => 'Capsule';
+
+  @override
+  String get medicineTypeSyrup => 'Syrup';
+
+  @override
+  String get medicineTypeInhaler => 'Inhaler';
 
   @override
   String get addMedicineExpiryDate => 'Expiry date';
@@ -437,6 +483,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountCheckbox => 'I understand this cannot be undone.';
+
+  @override
+  String get deleteAccountPermanentTitle => 'This action is permanent';
+
+  @override
+  String get deleteAccountPermanentMessage =>
+      'Deleting your account permanently removes your personal medicine cabinet, dose history, and medicine photos from Okhati. This cannot be undone.';
+
+  @override
+  String get deleteAccountConfirmAgainTitle => 'Are you absolutely sure?';
+
+  @override
+  String get deleteAccountConfirmAgainMessage =>
+      'Your medicine records and photos will be deleted, and you will be signed out.';
+
+  @override
+  String get deleteAccountFinalAction => 'Permanently delete';
+
+  @override
+  String get deleteAccountProceed => 'Continue';
+
+  @override
+  String get deleteAccountWorking => 'Deleting account…';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Your account and personal data have been deleted.';
+
+  @override
+  String get deleteAccountFailure =>
+      'We couldn\'t complete account deletion. Try again.';
+
+  @override
+  String get deleteAccountNeedsRecentLogin =>
+      'Your session is too old. Sign in again, then retry account deletion.';
+
+  @override
+  String get deleteAccountTransferOwnership =>
+      'Transfer family ownership before deleting your account.';
+
+  @override
+  String get deleteAccountSignInRequired =>
+      'Sign in again to delete your account.';
+
+  @override
+  String get deleteAccountPasswordPrompt => 'Confirm your password';
+
+  @override
+  String get deleteAccountPassword => 'Current password';
+
+  @override
+  String get deleteAccountPasswordRequired =>
+      'Enter your password to continue.';
 
   @override
   String lockScreenTitle(String name) {
@@ -1184,4 +1283,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cabinetConditionFilter => 'Filter by condition';
+
+  @override
+  String get selectPhoto => 'Select Photo';
+
+  @override
+  String get takePhoto => 'Take Photo';
+
+  @override
+  String get chooseGallery => 'Choose from Gallery';
+
+  @override
+  String get invalidFile => 'Invalid file type or size exceeds 5MB limit.';
+
+  @override
+  String get photoPickerFailed =>
+      'Could not access the camera or gallery. Check permissions and try again.';
+
+  @override
+  String get photoUploadFailed =>
+      'Could not upload the medicine photo. Please try again.';
+
+  @override
+  String get photoUploadSuccess => 'Medicine photo saved.';
+
+  @override
+  String uploadingPhoto(String percent) {
+    return 'Uploading photo: $percent%';
+  }
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get photoRemoved => 'Medicine photo removed.';
+
+  @override
+  String get photoRemoveFailed =>
+      'Could not remove the medicine photo. Please try again.';
 }

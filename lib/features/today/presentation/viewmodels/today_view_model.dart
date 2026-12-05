@@ -65,14 +65,15 @@ class TodayViewModel extends StateNotifier<TodayState> {
     }
   }
 
-  Future<void> markTaken(String doseId) async {
+  Future<bool> markTaken(String doseId) async {
     final Dose? dose = _doseById(doseId);
-    if (dose == null) return;
-    await todayRepository.markTaken(doseId);
-    if (dose.status != DoseStatus.taken) {
+    if (dose == null || dose.status == DoseStatus.taken) return false;
+    final bool newlyLogged = await todayRepository.markTaken(doseId);
+    if (newlyLogged) {
       await medicineRepository.markTaken(dose.medicineId);
     }
     await _reload();
+    return newlyLogged;
   }
 
   Future<void> snooze(String doseId) async {
@@ -100,10 +101,10 @@ class TodayViewModel extends StateNotifier<TodayState> {
 
 final todayViewModelProvider =
     StateNotifierProvider<TodayViewModel, TodayState>((ref) {
-      final TodayViewModel viewModel = TodayViewModel(
-        todayRepository: ref.watch(todayRepositoryProvider),
-        medicineRepository: ref.watch(medicineRepositoryProvider),
-      );
-      viewModel.load();
-      return viewModel;
-    });
+  final TodayViewModel viewModel = TodayViewModel(
+    todayRepository: ref.watch(todayRepositoryProvider),
+    medicineRepository: ref.watch(medicineRepositoryProvider),
+  );
+  viewModel.load();
+  return viewModel;
+});

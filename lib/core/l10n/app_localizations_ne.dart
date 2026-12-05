@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -76,6 +75,27 @@ class AppLocalizationsNe extends AppLocalizations {
   String get medicineDetailsEdit => 'सम्पादन गर्नुहोस्';
 
   @override
+  String get medicineUpdateSuccess => 'औषधि अद्यावधिक गरियो';
+
+  @override
+  String get medicineUpdateFailed =>
+      'औषधि अद्यावधिक गर्न सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get medicineDeleteTitle => 'औषधि हटाउने?';
+
+  @override
+  String medicineDeleteMessage(String name) {
+    return '$name लाई तपाईंको दराजबाट हटाउने? खुराक इतिहास रहनेछ।';
+  }
+
+  @override
+  String get medicineDeleteSuccess => 'औषधि हटाइयो। खुराक इतिहास उपलब्ध रहनेछ।';
+
+  @override
+  String get medicineDeleteFailed => 'औषधि हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
   String get medicineDetailsDoseOnLabel => 'लेबलमा खुराक';
 
   @override
@@ -98,6 +118,30 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get addMedicineQuantity => 'मात्रा';
+
+  @override
+  String get addMedicineType => 'औषधिको प्रकार';
+
+  @override
+  String get addMedicineDoseInstructions => 'खुराक निर्देशन';
+
+  @override
+  String get addMedicineAlertAt => 'कम मौज्दात चेतावनी';
+
+  @override
+  String get addMedicineNotes => 'टिप्पणी';
+
+  @override
+  String get medicineTypeTablet => 'ट्याब्लेट';
+
+  @override
+  String get medicineTypeCapsule => 'क्याप्सुल';
+
+  @override
+  String get medicineTypeSyrup => 'झोल औषधि';
+
+  @override
+  String get medicineTypeInhaler => 'इनहेलर';
 
   @override
   String get addMedicineExpiryDate => 'मिति सकिने';
@@ -437,6 +481,58 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get deleteAccountCheckbox => 'म बुझ्छु, यो प्रयोग गर्न सकिँदैन।';
+
+  @override
+  String get deleteAccountPermanentTitle => 'यो कार्य स्थायी हो';
+
+  @override
+  String get deleteAccountPermanentMessage =>
+      'खाता हटाउँदा तपाईंको औषधि दराज, खुराक इतिहास र औषधिका तस्बिरहरू ओखतीबाट स्थायी रूपमा हट्छन्। यो पूर्ववत गर्न सकिँदैन।';
+
+  @override
+  String get deleteAccountConfirmAgainTitle => 'के तपाईं पक्का हुनुहुन्छ?';
+
+  @override
+  String get deleteAccountConfirmAgainMessage =>
+      'तपाईंका औषधि रेकर्ड र तस्बिरहरू हटाइनेछन् र तपाईं साइन आउट हुनुहुनेछ।';
+
+  @override
+  String get deleteAccountFinalAction => 'स्थायी रूपमा हटाउनुहोस्';
+
+  @override
+  String get deleteAccountProceed => 'जारी राख्नुहोस्';
+
+  @override
+  String get deleteAccountWorking => 'खाता हटाउँदै…';
+
+  @override
+  String get deleteAccountSuccess =>
+      'तपाईंको खाता र व्यक्तिगत तथ्याङ्क हटाइयो।';
+
+  @override
+  String get deleteAccountFailure => 'खाता हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get deleteAccountNeedsRecentLogin =>
+      'तपाईंको सत्र पुरानो छ। फेरि साइन इन गरेर खाता हटाउने प्रयास गर्नुहोस्।';
+
+  @override
+  String get deleteAccountTransferOwnership =>
+      'खाता हटाउनु अघि परिवारको स्वामित्व हस्तान्तरण गर्नुहोस्।';
+
+  @override
+  String get deleteAccountSignInRequired =>
+      'खाता हटाउन फेरि साइन इन गर्नुहोस्।';
+
+  @override
+  String get deleteAccountPasswordPrompt => 'आफ्नो पासवर्ड पुष्टि गर्नुहोस्';
+
+  @override
+  String get deleteAccountPassword => 'हालको पासवर्ड';
+
+  @override
+  String get deleteAccountPasswordRequired =>
+      'जारी राख्न पासवर्ड प्रविष्ट गर्नुहोस्।';
 
   @override
   String lockScreenTitle(String name) {
@@ -1186,4 +1282,42 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get cabinetConditionFilter => 'अवस्थाअनुसार छान्नुहोस्';
+
+  @override
+  String get selectPhoto => 'फोटो चयन गर्नुहोस्';
+
+  @override
+  String get takePhoto => 'तस्बिर खिच्नुहोस्';
+
+  @override
+  String get chooseGallery => 'ग्यालरीबाट छान्नुहोस्';
+
+  @override
+  String get invalidFile => 'अमान्य फाइल प्रकार वा साइज ५MB भन्दा बढी छ।';
+
+  @override
+  String get photoPickerFailed =>
+      'क्यामेरा वा ग्यालरी खोल्न सकिएन। अनुमति जाँचेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get photoUploadFailed =>
+      'औषधिको फोटो अपलोड गर्न सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get photoUploadSuccess => 'औषधिको फोटो सुरक्षित गरियो।';
+
+  @override
+  String uploadingPhoto(String percent) {
+    return 'फोटो अपलोड हुँदैछ: $percent%';
+  }
+
+  @override
+  String get removePhoto => 'फोटो हटाउनुहोस्';
+
+  @override
+  String get photoRemoved => 'औषधिको फोटो हटाइयो।';
+
+  @override
+  String get photoRemoveFailed =>
+      'औषधिको फोटो हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।';
 }

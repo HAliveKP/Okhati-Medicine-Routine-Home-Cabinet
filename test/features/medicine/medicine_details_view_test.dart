@@ -89,6 +89,25 @@ void main() {
     expect(find.text('Dose marked as taken'), findsOneWidget);
   });
 
+  testWidgets('Details shows the attached medicine photo', (tester) async {
+    const String imageUrl = 'https://example.test/medicine.jpg';
+    final original = (await repository.getMedicine('m2'))!;
+    await repository.updateMedicine(original.copyWith(imageUrl: imageUrl));
+
+    await tester.pumpWidget(harness());
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is NetworkImage &&
+            (widget.image as NetworkImage).url == imageUrl,
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Details survives Nepali at 150% text', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;

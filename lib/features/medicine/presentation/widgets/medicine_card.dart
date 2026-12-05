@@ -85,7 +85,10 @@ class _MedicinePhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String? source = medicine.imageAsset?.trim();
+    final String? imageUrl = medicine.imageUrl?.trim();
+    final String? imageAsset = medicine.imageAsset?.trim();
+    final String? source =
+        imageUrl?.isNotEmpty == true ? imageUrl : imageAsset;
     final BorderRadius radius =
         BorderRadius.circular(AppSizes.cardRadius);
     final Widget photo;
