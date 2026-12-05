@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:okhati/features/history/data/datasources/history_remote_datasource.dart';
-import 'package:okhati/features/history/data/repositories/history_repository_impl.dart';
-import 'package:okhati/features/history/domain/models/dose_log.dart';
-import 'package:okhati/features/history/domain/repositories/dose_history_repository.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-final historyRemoteDatasourceProvider = Provider<HistoryRemoteDatasource>((ref) {
+import '../data/datasources/history_remote_datasource.dart';
+import '../data/repositories/history_repository_impl.dart';
+import '../domain/models/dose_log.dart';
+import '../domain/repositories/dose_history_repository.dart';
+
+final historyRemoteDatasourceProvider =
+    Provider<HistoryRemoteDatasource>((ref) {
   return HistoryRemoteDatasource();
 });
 
@@ -14,7 +17,9 @@ final historyRepositoryProvider = Provider<DoseHistoryRepository>((ref) {
   );
 });
 
-final activeProfileIdProvider = StateProvider<String>((ref) => 'default_profile');
+final activeProfileIdProvider = StateProvider<String>(
+  (ref) => FirebaseAuth.instance.currentUser?.uid ?? 'default_profile',
+);
 
 class DateRangeState {
   final DateTime startDate;
@@ -34,5 +39,6 @@ final doseLogsProvider = FutureProvider.autoDispose<List<DoseLog>>((ref) async {
   final profileId = ref.watch(activeProfileIdProvider);
   final dateRange = ref.watch(historyDateRangeProvider);
 
-  return repository.getDoseLogs(profileId, dateRange.startDate, dateRange.endDate);
+  return repository.getDoseLogs(
+      profileId, dateRange.startDate, dateRange.endDate);
 });

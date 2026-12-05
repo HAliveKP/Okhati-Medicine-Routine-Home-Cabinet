@@ -66,6 +66,51 @@ void main() {
     expect(viewModel.state.visibleMedicines, isEmpty);
   });
 
+  test('condition filter shows only medicines with the selected tag', () async {
+    await viewModel.load();
+
+    viewModel.setConditionFilter('Diabetes');
+
+    expect(viewModel.state.visibleMedicines, hasLength(1));
+    expect(viewModel.state.visibleMedicines.single.name, 'Metformin');
+    viewModel.setConditionFilter(null);
+    expect(viewModel.state.visibleMedicines, hasLength(12));
+
+    viewModel.setFilter(CabinetFilter.low);
+    viewModel.setConditionFilter('Cold');
+    expect(viewModel.state.visibleMedicines.single.name, 'Amoxicillin');
+  });
+
+  test('condition filter includes every tag on a medicine', () async {
+    final Medicine medicine = (await repository.getMedicine('m2'))!;
+    await repository.updateMedicine(
+      medicine.copyWith(
+        conditionTag: 'Cold',
+        conditionTags: const <String>['Cold', 'Allergy'],
+      ),
+    );
+    await viewModel.load();
+
+    expect(
+      viewModel.state.conditions,
+      containsAll(<String>['Cold', 'Allergy']),
+    );
+    viewModel.setConditionFilter('Allergy');
+    expect(viewModel.state.visibleMedicines.single.id, 'm2');
+  });
+
+  test('repository changes are reflected in the cabinet stream', () async {
+    await viewModel.load();
+
+    await repository.deleteMedicine('m2');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      viewModel.state.medicines.any((medicine) => medicine.id == 'm2'),
+      isFalse,
+    );
+  });
+
   test('toggleSearch clears the query', () async {
     await viewModel.load();
     viewModel.setQuery('cet');

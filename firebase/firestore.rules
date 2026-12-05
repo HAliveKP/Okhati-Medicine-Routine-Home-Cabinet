@@ -1,19 +1,22 @@
 rules_version = '2';
-// STARTER RULES - Member A must replace with role-based family rules in Sprint 7
-// and test them in the emulator (firebase/tests). Default = deny everything
-// except a signed-in user reading/writing their own user document.
+// Private health data is stored below each authenticated user's document.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
 
     match /users/{uid} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read, write: if isOwner(uid);
+
+      // Medicines, schedules, profiles, reminders, and dose logs remain private
+      // to the account that owns this document tree.
+      match /{userData=**} {
+        allow read, write: if isOwner(uid);
+      }
     }
 
-    // TODO(A, S7): families/{fid}, members, profiles, medicines, schedules,
-    // doseLogs (append-only), invites (Cloud Function only), insights.
-
+    // Family records are intentionally not exposed by these personal-data rules.
     match /{document=**} {
       allow read, write: if false;
     }

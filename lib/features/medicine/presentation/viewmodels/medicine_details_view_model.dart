@@ -23,12 +23,13 @@ class MedicineDetailsState {
     bool? hasError,
     bool? isSaving,
     Medicine? medicine,
+    bool clearMedicine = false,
   }) {
     return MedicineDetailsState(
       isLoading: isLoading ?? this.isLoading,
       hasError: hasError ?? this.hasError,
       isSaving: isSaving ?? this.isSaving,
-      medicine: medicine ?? this.medicine,
+      medicine: clearMedicine ? null : medicine ?? this.medicine,
     );
   }
 }
@@ -89,7 +90,7 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
     state = state.copyWith(isSaving: true, hasError: false);
     try {
       await repository.deleteMedicine(medicineId);
-      state = state.copyWith(isSaving: false, medicine: null);
+      state = state.copyWith(isSaving: false, clearMedicine: true);
       return true;
     } catch (_) {
       state = state.copyWith(isSaving: false, hasError: true);

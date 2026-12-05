@@ -10,7 +10,10 @@ class Medicine {
     required this.expiryDate,
     required this.status,
     this.conditionTag,
+    this.conditionTags = const <String>[],
     this.imageAsset,
+    this.imageUrl,
+    this.notes,
     this.form,
     this.doseInstruction,
     this.alertAt = 10,
@@ -26,7 +29,15 @@ class Medicine {
   final DateTime expiryDate;
   final MedicineStatus status;
   final String? conditionTag;
+  final List<String> conditionTags;
+  List<String> get allConditionTags => conditionTags.isNotEmpty
+      ? conditionTags
+      : (conditionTag == null || conditionTag!.isEmpty ? const [] : [conditionTag!]);
   final String? imageAsset;
+  final String? imageUrl;
+
+  /// User supplied reminder or storage notes. Never generated advice.
+  final String? notes;
 
   /// "Tablet", "Capsule", "Syrup", "Inhaler" — shown on the details screen.
   final String? form;
@@ -52,9 +63,16 @@ class Medicine {
     DateTime? expiryDate,
     MedicineStatus? status,
     String? conditionTag,
+    List<String>? conditionTags,
+    bool clearConditionTag = false,
     String? imageAsset,
+    String? imageUrl,
+    bool clearImageUrl = false,
+    String? notes,
+    bool clearNotes = false,
     String? form,
     String? doseInstruction,
+    bool clearDoseInstruction = false,
     int? alertAt,
     List<String>? reminderTimes,
     int? takenLast7Days,
@@ -67,10 +85,15 @@ class Medicine {
       quantity: quantity ?? this.quantity,
       expiryDate: expiryDate ?? this.expiryDate,
       status: status ?? this.status,
-      conditionTag: conditionTag ?? this.conditionTag,
+      conditionTag:
+          clearConditionTag ? null : conditionTag ?? this.conditionTag,
+      conditionTags: conditionTags ?? this.conditionTags,
       imageAsset: imageAsset ?? this.imageAsset,
+      imageUrl: clearImageUrl ? null : imageUrl ?? this.imageUrl,
+      notes: clearNotes ? null : notes ?? this.notes,
       form: form ?? this.form,
-      doseInstruction: doseInstruction ?? this.doseInstruction,
+      doseInstruction:
+          clearDoseInstruction ? null : doseInstruction ?? this.doseInstruction,
       alertAt: alertAt ?? this.alertAt,
       reminderTimes: reminderTimes ?? this.reminderTimes,
       takenLast7Days: takenLast7Days ?? this.takenLast7Days,

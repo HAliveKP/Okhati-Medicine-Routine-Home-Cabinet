@@ -20,7 +20,7 @@ class _ReminderActionDemoState extends State<ReminderActionDemo> {
   Future<void> _taken() async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool logged = await widget.repository.recordTaken(
-      const DoseLogRequest(
+      DoseLogRequest(
         medicineId: 'demo-medicine',
         scheduleId: 'demo-schedule',
         profileId: 'demo-profile',

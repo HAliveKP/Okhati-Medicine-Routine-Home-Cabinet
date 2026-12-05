@@ -38,4 +38,24 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Cetirizine'), findsOneWidget);
   });
+
+  testWidgets('MedicineCard displays the medicine photo when available', (
+    tester,
+  ) async {
+    const String imageUrl = 'https://example.test/medicine.jpg';
+    await pumpWidgetWithL10n(
+      tester,
+      MedicineCard(medicine: medicine.copyWith(imageUrl: imageUrl)),
+    );
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is NetworkImage &&
+            (widget.image as NetworkImage).url == imageUrl,
+      ),
+      findsOneWidget,
+    );
+  });
 }

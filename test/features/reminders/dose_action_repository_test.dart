@@ -4,7 +4,7 @@ import 'package:okhati/features/reminders/domain/models/dose_log_request.dart';
 import 'package:okhati/features/reminders/domain/stock_quantity.dart';
 
 void main() {
-  const DoseLogRequest request = DoseLogRequest(
+  final DoseLogRequest request = DoseLogRequest(
     medicineId: 'medicine-1',
     scheduleId: 'schedule-1',
     profileId: 'profile-1',

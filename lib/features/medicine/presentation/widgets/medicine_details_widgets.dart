@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/sizes.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/date_format.dart';
@@ -12,9 +11,14 @@ import '../../domain/models/medicine.dart';
 import '../widgets/medicine_status_chip.dart';
 
 class MedicineDetailsHeader extends StatelessWidget {
-  const MedicineDetailsHeader({super.key, required this.title});
+  const MedicineDetailsHeader({
+    super.key,
+    required this.title,
+    required this.onEdit,
+  });
 
   final String title;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +49,7 @@ class MedicineDetailsHeader extends StatelessWidget {
               ),
             ),
             IconButton(
-              onPressed: () => context.push(AppRoutes.addMedicine),
+              onPressed: onEdit,
               tooltip: l10n.medicineDetailsEdit,
               icon: const Icon(Icons.edit_outlined, size: 22),
               color: AppColors.textPrimary,
@@ -65,8 +69,8 @@ class MedicineDetailsSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String? tag = medicine.conditionTag;
-    final String subtitle = tag == null || tag.isEmpty
+    final String tag = medicine.allConditionTags.join(', ');
+    final String subtitle = tag.isEmpty
         ? l10n.medicineDetailsFormOnly(medicine.form ?? '')
         : l10n.medicineDetailsFormTag(medicine.form ?? '', tag);
 
@@ -87,11 +91,15 @@ class MedicineDetailsSummaryCard extends StatelessWidget {
               color: AppColors.primaryTint,
               borderRadius: BorderRadius.circular(AppSizes.cardRadius),
             ),
-            child: const Icon(
-              Icons.medication_outlined,
-              size: 36,
-              color: AppColors.primary,
-            ),
+            clipBehavior: Clip.antiAlias,
+            child: medicine.imageUrl != null && medicine.imageUrl!.isNotEmpty
+                ? Image.network(
+                    medicine.imageUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) =>
+                        const _MedicineDetailsPlaceholder(),
+                  )
+                : const _MedicineDetailsPlaceholder(),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -126,6 +134,16 @@ class MedicineDetailsSummaryCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _MedicineDetailsPlaceholder extends StatelessWidget {
+  const _MedicineDetailsPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => const Center(
+        child:
+            Icon(Icons.medication_outlined, size: 36, color: AppColors.primary),
+      );
 }
 
 class MedicineDetailsStatsRow extends StatelessWidget {

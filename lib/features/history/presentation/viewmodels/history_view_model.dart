@@ -18,25 +18,35 @@ class HistoryState {
   final HistoryFilter filter;
   final bool isLoading;
 
-  List<HistoryEntry> get visibleEntries => switch (filter) {
-    HistoryFilter.missed =>
-      entries
+  List<HistoryEntry> get visibleEntries {
+    if (filter == HistoryFilter.missed) {
+      return entries
           .where((entry) => entry.status == HistoryStatus.missed)
-          .toList(growable: false),
-    _ => entries,
-  };
+          .toList(growable: false);
+    }
+    if (filter == HistoryFilter.all) return entries;
+    final DateTime now = DateTime.now();
+    final int days = filter == HistoryFilter.sevenDays ? 7 : 30;
+    final DateTime cutoff = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: days - 1));
+    return entries.where((entry) {
+      final DateTime? scheduledAt = entry.scheduledAt;
+      return scheduledAt == null || !scheduledAt.isBefore(cutoff);
+    }).toList(growable: false);
+  }
 
   HistoryState copyWith({
     List<HistoryEntry>? entries,
     WeeklyStats? weeklyStats,
     HistoryFilter? filter,
     bool? isLoading,
-  }) => HistoryState(
-    entries: entries ?? this.entries,
-    weeklyStats: weeklyStats ?? this.weeklyStats,
-    filter: filter ?? this.filter,
-    isLoading: isLoading ?? this.isLoading,
-  );
+  }) =>
+      HistoryState(
+        entries: entries ?? this.entries,
+        weeklyStats: weeklyStats ?? this.weeklyStats,
+        filter: filter ?? this.filter,
+        isLoading: isLoading ?? this.isLoading,
+      );
 }
 
 class HistoryViewModel extends StateNotifier<HistoryState> {
@@ -60,15 +70,15 @@ class HistoryViewModel extends StateNotifier<HistoryState> {
       state = state.copyWith(filter: filter);
 }
 
-final historyRepositoryProvider = Provider<HistoryRepository>(
+final historySummaryRepositoryProvider = Provider<HistoryRepository>(
   (ref) => throw StateError('HistoryRepository must be provided by the app.'),
 );
 
 final historyViewModelProvider =
     StateNotifierProvider<HistoryViewModel, HistoryState>((ref) {
-      final HistoryViewModel model = HistoryViewModel(
-        ref.watch(historyRepositoryProvider),
-      );
-      model.load();
-      return model;
-    });
+  final HistoryViewModel model = HistoryViewModel(
+    ref.watch(historySummaryRepositoryProvider),
+  );
+  model.load();
+  return model;
+});
