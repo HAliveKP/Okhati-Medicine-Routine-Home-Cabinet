@@ -44,6 +44,10 @@ class MedicineStats {
           expiring++;
         case MedicineStatus.expired:
           expired++;
+        case MedicineStatus.taken:
+        case MedicineStatus.missed:
+        case MedicineStatus.completed:
+          good++;
       }
     }
     return MedicineStats(

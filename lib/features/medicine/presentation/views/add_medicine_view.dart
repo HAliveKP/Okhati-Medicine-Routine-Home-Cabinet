@@ -182,7 +182,7 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                   const SizedBox(height: AppSpacing.l),
                   MedicineEntryTile(
                     icon: Icons.sell_outlined,
-                    title: state.conditionTag ?? l10n.addMedicineConditionTag,
+                    title: state.conditionTags.isEmpty ? l10n.addMedicineConditionTag : state.conditionTags.join(', '),
                     subtitle: l10n.conditionTagsTitle,
                     onTap: () => context.go(AppRoutes.conditionTags),
                   ),

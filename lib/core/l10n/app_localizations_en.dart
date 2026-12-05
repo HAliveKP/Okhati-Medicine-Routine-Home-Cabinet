@@ -725,6 +725,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusExpired => 'Expired';
 
   @override
+  String get statusTaken => 'Taken';
+
+  @override
+  String get statusMissed => 'Missed';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
   String get commonTryAgain => 'Try again';
 
   @override

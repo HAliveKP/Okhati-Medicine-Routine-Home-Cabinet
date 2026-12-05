@@ -10,6 +10,7 @@ class Medicine {
     required this.expiryDate,
     required this.status,
     this.conditionTag,
+    this.conditionTags = const <String>[],
     this.imageAsset,
     this.imageUrl,
     this.notes,
@@ -28,6 +29,10 @@ class Medicine {
   final DateTime expiryDate;
   final MedicineStatus status;
   final String? conditionTag;
+  final List<String> conditionTags;
+  List<String> get allConditionTags => conditionTags.isNotEmpty
+      ? conditionTags
+      : (conditionTag == null || conditionTag!.isEmpty ? const [] : [conditionTag!]);
   final String? imageAsset;
   final String? imageUrl;
 
@@ -58,6 +63,7 @@ class Medicine {
     DateTime? expiryDate,
     MedicineStatus? status,
     String? conditionTag,
+    List<String>? conditionTags,
     bool clearConditionTag = false,
     String? imageAsset,
     String? imageUrl,
@@ -81,6 +87,7 @@ class Medicine {
       status: status ?? this.status,
       conditionTag:
           clearConditionTag ? null : conditionTag ?? this.conditionTag,
+      conditionTags: conditionTags ?? this.conditionTags,
       imageAsset: imageAsset ?? this.imageAsset,
       imageUrl: clearImageUrl ? null : imageUrl ?? this.imageUrl,
       notes: clearNotes ? null : notes ?? this.notes,

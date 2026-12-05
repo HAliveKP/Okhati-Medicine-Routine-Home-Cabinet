@@ -20,8 +20,8 @@ class MedicineCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String? condition = medicine.conditionTag;
-    final String subtitle = condition == null || condition.isEmpty
+    final String condition = medicine.allConditionTags.join(', ');
+    final String subtitle = condition.isEmpty
         ? l10n.medicineCardSubtitleNoCondition(medicine.strength)
         : l10n.medicineCardSubtitle(medicine.strength, condition);
     final String meta = l10n.medicineCardMeta(

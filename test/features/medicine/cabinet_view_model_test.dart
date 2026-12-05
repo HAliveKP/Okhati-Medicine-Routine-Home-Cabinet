@@ -81,6 +81,24 @@ void main() {
     expect(viewModel.state.visibleMedicines.single.name, 'Amoxicillin');
   });
 
+  test('condition filter includes every tag on a medicine', () async {
+    final Medicine medicine = (await repository.getMedicine('m2'))!;
+    await repository.updateMedicine(
+      medicine.copyWith(
+        conditionTag: 'Cold',
+        conditionTags: const <String>['Cold', 'Allergy'],
+      ),
+    );
+    await viewModel.load();
+
+    expect(
+      viewModel.state.conditions,
+      containsAll(<String>['Cold', 'Allergy']),
+    );
+    viewModel.setConditionFilter('Allergy');
+    expect(viewModel.state.visibleMedicines.single.id, 'm2');
+  });
+
   test('repository changes are reflected in the cabinet stream', () async {
     await viewModel.load();
 

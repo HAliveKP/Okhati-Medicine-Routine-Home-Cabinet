@@ -154,6 +154,9 @@ class FirebaseMedicineRepository
           ? status.first
           : statusFor(quantity: quantity, expiryDate: expiryDate, now: now),
       conditionTag: data['conditionTag'] as String?,
+      conditionTags: (data['conditionTags'] as List<dynamic>? ?? const [])
+          .whereType<String>()
+          .toList(growable: false),
       imageAsset: data['imageAsset'] as String?,
       imageUrl: data['imageUrl'] as String?,
       notes: data['notes'] as String?,
@@ -175,6 +178,7 @@ class FirebaseMedicineRepository
         'expiryDate': Timestamp.fromDate(medicine.expiryDate),
         'status': medicine.status.name,
         'conditionTag': medicine.conditionTag,
+        'conditionTags': medicine.conditionTags,
         'imageAsset': medicine.imageAsset,
         'imageUrl': medicine.imageUrl,
         'notes': medicine.notes,

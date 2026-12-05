@@ -16,6 +16,7 @@ class MedicineEntryState {
     this.alertAt = '10',
     this.notes = '',
     this.expiryDate,
+    this.conditionTags = const <String>[],
     this.conditionTag,
     this.photoUrl,
     this.reminderTimes = const <String>['08:00', '13:00', '20:00'],
@@ -37,6 +38,7 @@ class MedicineEntryState {
   final String notes;
   final String? editingMedicineId;
   final DateTime? expiryDate;
+  final List<String> conditionTags;
   final String? conditionTag;
   final String? photoUrl;
   final List<String> reminderTimes;
@@ -58,7 +60,9 @@ class MedicineEntryState {
     String? editingMedicineId,
     bool clearEditingMedicineId = false,
     DateTime? expiryDate,
+    List<String>? conditionTags,
     String? conditionTag,
+    bool clearConditionTag = false,
     String? photoUrl,
     bool clearPhotoUrl = false,
     List<String>? reminderTimes,
@@ -81,7 +85,10 @@ class MedicineEntryState {
             ? null
             : editingMedicineId ?? this.editingMedicineId,
         expiryDate: expiryDate ?? this.expiryDate,
-        conditionTag: conditionTag ?? this.conditionTag,
+        conditionTags: conditionTags ?? this.conditionTags,
+        conditionTag: clearConditionTag
+            ? null
+            : conditionTag ?? this.conditionTag,
         photoUrl: clearPhotoUrl ? null : photoUrl ?? this.photoUrl,
         reminderTimes: reminderTimes ?? this.reminderTimes,
         days: days ?? this.days,
@@ -105,13 +112,24 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
       state = state.copyWith(name: value, error: false);
   void setStrength(String value) => state = state.copyWith(strength: value);
   void setQuantity(String value) => state = state.copyWith(quantity: value);
+  void toggleConditionTag(String value) {
+    final List<String> tags = List<String>.of(state.conditionTags);
+    if (!tags.remove(value)) tags.add(value);
+    state = state.copyWith(conditionTags: tags);
+  }
+
   void setForm(String value) => state = state.copyWith(form: value);
   void setDoseInstruction(String value) =>
       state = state.copyWith(doseInstruction: value);
   void setAlertAt(String value) => state = state.copyWith(alertAt: value);
   void setNotes(String value) => state = state.copyWith(notes: value);
-  void setConditionTag(String? value) =>
-      state = state.copyWith(conditionTag: value);
+  void setConditionTag(String? value) => state = state.copyWith(
+        conditionTag: value,
+        clearConditionTag: value == null,
+        conditionTags: value == null || value.isEmpty
+            ? const <String>[]
+            : <String>[value],
+      );
 
   void setPhotoUrl(String value) {
     _editingMedicine = _editingMedicine?.copyWith(imageUrl: value);
@@ -181,6 +199,7 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
         alertAt: medicine.alertAt.toString(),
         notes: medicine.notes ?? '',
         expiryDate: medicine.expiryDate,
+        conditionTags: medicine.allConditionTags,
         conditionTag: medicine.conditionTag,
         photoUrl: medicine.imageUrl,
         reminderTimes: medicine.reminderTimes,
@@ -246,7 +265,10 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
                 now: now,
                 alertAt: alertAt,
               ),
-              conditionTag: state.conditionTag,
+              conditionTag: state.conditionTags.isNotEmpty
+                  ? state.conditionTags.first
+                  : state.conditionTag,
+              conditionTags: state.conditionTags,
               form: state.form,
               doseInstruction: _nullableTrimmed(state.doseInstruction),
               alertAt: alertAt,
@@ -264,8 +286,11 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
                 now: now,
                 alertAt: alertAt,
               ),
-              conditionTag: state.conditionTag,
-              clearConditionTag: state.conditionTag == null,
+              conditionTag: state.conditionTags.isEmpty
+                  ? null
+                  : state.conditionTags.first,
+              clearConditionTag: state.conditionTags.isEmpty,
+              conditionTags: state.conditionTags,
               form: state.form,
               doseInstruction: _nullableTrimmed(state.doseInstruction),
               clearDoseInstruction: state.doseInstruction.trim().isEmpty,
