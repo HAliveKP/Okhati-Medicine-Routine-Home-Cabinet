@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../features/history/presentation/history_provider.dart';
 import '../utils/clock.dart';
-import '../../features/medicine/data/mock_medicine_repository.dart';
+import '../../features/medicine/data/firebase_medicine_repository.dart';
 import '../../features/medicine/domain/repositories/medicine_repository.dart';
-import '../../features/today/data/mock_today_repository.dart';
+import '../../features/today/data/firebase_today_repository.dart';
 import '../../features/today/domain/repositories/today_repository.dart';
 
 /// Provides the app clock. Tests override with [FakeClock] via
@@ -15,6 +17,7 @@ final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
 
 /// Text scale factor (1.0 = normal, 1.5 = 150%). Settings writes to this.
 final textScaleProvider = StateProvider<double>((ref) => 1.0);
+final highContrastProvider = StateProvider<bool>((ref) => false);
 
 /// App-wide settings actions. Views call these; no view writes provider state.
 class AppSettingsController {
@@ -22,33 +25,42 @@ class AppSettingsController {
 
   final Ref _ref;
 
-  void setLocale(Locale locale) => _ref.read(localeProvider.notifier).state = locale;
+  void setLocale(Locale locale) =>
+      _ref.read(localeProvider.notifier).state = locale;
 
   void toggleLocale() {
     final Locale current = _ref.read(localeProvider);
-    setLocale(current.languageCode == 'ne' ? const Locale('en') : const Locale('ne'));
+    setLocale(
+      current.languageCode == 'ne' ? const Locale('en') : const Locale('ne'),
+    );
   }
 
   void setTextScale(double scale) =>
       _ref.read(textScaleProvider.notifier).state = scale;
+
+  void setLargeText(bool enabled) {
+    _ref.read(textScaleProvider.notifier).state = enabled ? 1.25 : 1.0;
+  }
+
+  void setHighContrast(bool enabled) {
+    _ref.read(highContrastProvider.notifier).state = enabled;
+  }
 }
 
 final appSettingsControllerProvider = Provider<AppSettingsController>(
   (ref) => AppSettingsController(ref),
 );
 
-/// Medicine repository binding. Swap the mock for a Firebase implementation
-/// here and every ViewModel keeps working.
-final medicineRepositoryProvider = Provider<MedicineRepository>((ref) {
-  final MockMedicineRepository repository = MockMedicineRepository.withSeed(
-    ref.watch(clockProvider),
-    seedMedicines,
-  );
-  ref.onDispose(repository.dispose);
-  return repository;
-});
+/// Each signed-in user's medicine cabinet is stored in their Firestore record.
+final medicineRepositoryProvider = Provider<MedicineRepository>(
+  (ref) => FirebaseMedicineRepository(),
+);
 
 /// Today repository binding.
 final todayRepositoryProvider = Provider<TodayRepository>((ref) {
-  return MockTodayRepository(ref.watch(clockProvider));
+  return FirebaseTodayRepository(
+    clock: ref.watch(clockProvider),
+    medicineRepository: ref.watch(medicineRepositoryProvider),
+    doseHistoryRepository: ref.watch(historyRepositoryProvider),
+  );
 });

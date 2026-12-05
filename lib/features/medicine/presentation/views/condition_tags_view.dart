@@ -170,7 +170,9 @@ class _ConditionTagsViewState extends ConsumerState<ConditionTagsView> {
     setState(() => _isSaving = true);
     final bool saved = await detailsModel.updateMedicine(
       medicine.copyWith(
-        conditionTag: '',
+        conditionTag: _editingTags == null || _editingTags!.isEmpty
+            ? ''
+            : _editingTags!.first,
         conditionTags: List<String>.of(_editingTags ?? const []),
       ),
     );

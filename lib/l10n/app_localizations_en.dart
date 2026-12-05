@@ -95,4 +95,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfFooter => 'Recorded data only, not medical advice';
+
+  @override
+  String get selectPhoto => 'Select Photo';
+
+  @override
+  String get takePhoto => 'Take Photo';
+
+  @override
+  String get chooseGallery => 'Choose from Gallery';
+
+  @override
+  String get invalidFile => 'Invalid file type or size exceeds 5MB limit.';
+
+  @override
+  String get photoPickerFailed =>
+      'Could not access the camera or gallery. Check permissions and try again.';
+
+  @override
+  String get photoUploadFailed =>
+      'Could not upload the medicine photo. Please try again.';
+
+  @override
+  String get photoUploadSuccess => 'Medicine photo saved.';
+
+  @override
+  String uploadingPhoto(String percent) {
+    return 'Uploading photo: $percent%';
+  }
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get photoRemoved => 'Medicine photo removed.';
+
+  @override
+  String get photoRemoveFailed =>
+      'Could not remove the medicine photo. Please try again.';
+
+  @override
+  String get doseTakenSuccess => 'Dose marked as taken!';
+
+  @override
+  String get doseTakenFailed =>
+      'Could not mark the dose as taken. Check your connection and try again.';
+
+  @override
+  String get buttonTaken => 'TAKEN';
 }

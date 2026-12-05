@@ -23,6 +23,7 @@ import '../../features/reminders/presentation/views/lock_screen_notification_vie
 import '../../features/reminders/presentation/views/snooze_view.dart';
 import '../../features/settings/presentation/views/more_view.dart';
 import '../../features/settings/presentation/views/settings_view.dart';
+import '../../features/settings/presentation/views/delete_account_view.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/component_gallery.dart';
 import './app_routes.dart';
@@ -104,7 +105,9 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.addMedicine,
-        builder: (context, state) => const AddMedicineView(),
+        builder: (context, state) => AddMedicineView(
+          medicineId: state.uri.queryParameters['medicineId'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.conditionTags,
@@ -184,8 +187,7 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.deleteAccount,
-        builder: (context, state) =>
-            const PlaceholderView(title: 'Delete account'),
+        builder: (context, state) => const DeleteAccountView(),
       ),
     ],
   );
@@ -211,8 +213,8 @@ class _Shell extends ConsumerWidget {
     final int activeIndex = location.startsWith('/medicine')
         ? 1
         : currentIndex < 0
-        ? 0
-        : currentIndex;
+            ? 0
+            : currentIndex;
     return Scaffold(
       body: child,
       bottomNavigationBar: AppBottomNav(

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:okhati/features/history/domain/models/dose_log.dart';
 
@@ -37,6 +38,27 @@ void main() {
 
       final emptyAdherence = calculateAdherence([]);
       expect(emptyAdherence, 0.0);
+    });
+
+    test('DoseLog preserves dose identity and taken timestamp', () {
+      final scheduledAt = DateTime(2026, 5, 10, 8);
+      final takenAt = DateTime(2026, 5, 10, 8, 3);
+      final log = DoseLog.fromMap(
+        {
+          'profileId': 'p1',
+          'medicineId': 'm1',
+          'medicineName': 'Paracetamol',
+          'doseId': 'dose-1',
+          'scheduledAt': scheduledAt,
+          'status': 'taken',
+          'takenAt': takenAt,
+        },
+        'log-1',
+      );
+
+      expect(log.doseId, 'dose-1');
+      expect(log.takenAt, takenAt);
+      expect((log.toMap()['takenAt'] as Timestamp).toDate(), takenAt);
     });
 
     test('filterDoseLogsByRange filters logs within date range inclusive', () {

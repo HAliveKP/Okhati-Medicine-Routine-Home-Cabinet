@@ -14,17 +14,66 @@ import '../../../../core/widgets/app_top_bar.dart';
 import '../../domain/models/medicine.dart';
 import '../viewmodels/medicine_entry_view_model.dart';
 import '../widgets/medicine_entry_field.dart';
+import '../widgets/medicine_photo_picker_widget.dart';
 
-class AddMedicineView extends ConsumerWidget {
-  const AddMedicineView({super.key});
+class AddMedicineView extends ConsumerStatefulWidget {
+  const AddMedicineView({super.key, this.medicineId});
+
+  final String? medicineId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AddMedicineView> createState() => _AddMedicineViewState();
+}
+
+class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final model = ref.read(medicineEntryViewModelProvider.notifier);
+      final medicineId = widget.medicineId;
+      if (medicineId == null) {
+        model.resetForAdd();
+      } else {
+        model.loadForEdit(medicineId);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final MedicineEntryState state = ref.watch(medicineEntryViewModelProvider);
     final MedicineEntryViewModel model = ref.read(
       medicineEntryViewModelProvider.notifier,
     );
     final AppLocalizations l10n = AppLocalizations.of(context);
+    if (state.isLoading) {
+      return const Scaffold(
+        backgroundColor: AppColors.background,
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (widget.medicineId != null && state.error) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.commonErrorBody, style: AppTypography.body),
+                const SizedBox(height: AppSpacing.m),
+                AppButton(
+                  text: l10n.commonRetry,
+                  onPressed: () => model.loadForEdit(widget.medicineId!),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final String expiry = state.expiryDate == null
         ? ''
         : DateFormat.yMMMd(l10n.localeName).format(state.expiryDate!);
@@ -38,7 +87,9 @@ class AddMedicineView extends ConsumerWidget {
                 horizontal: AppSpacing.pageInset,
               ),
               child: AppTopBar(
-                title: l10n.addMedicineTitle,
+                title: widget.medicineId == null
+                    ? l10n.addMedicineTitle
+                    : l10n.medicineDetailsEdit,
                 backLabel: l10n.commonClose,
                 onBack: () => context.go(AppRoutes.cabinet),
               ),
@@ -53,6 +104,16 @@ class AddMedicineView extends ConsumerWidget {
                 ),
                 children: [
                   _ScanCallout(onTap: () => context.go(AppRoutes.scan)),
+                  if (widget.medicineId != null &&
+                      state.editingMedicineId != null) ...[
+                    const SizedBox(height: AppSpacing.l),
+                    MedicinePhotoPickerWidget(
+                      medicineId: state.editingMedicineId!,
+                      initialImageUrl: state.photoUrl,
+                      onPhotoUploaded: model.setPhotoUrl,
+                      onPhotoRemoved: model.removePhotoUrl,
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.l),
                   MedicineEntryField(
                     label: l10n.addMedicineMedicineName,
@@ -84,6 +145,31 @@ class AddMedicineView extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.l),
+                  _MedicineTypeField(
+                    value: state.form,
+                    onChanged: model.setForm,
+                  ),
+                  const SizedBox(height: AppSpacing.l),
+                  MedicineEntryField(
+                    label: l10n.addMedicineDoseInstructions,
+                    value: state.doseInstruction,
+                    onChanged: model.setDoseInstruction,
+                  ),
+                  const SizedBox(height: AppSpacing.l),
+                  MedicineEntryField(
+                    label: l10n.addMedicineAlertAt,
+                    value: state.alertAt,
+                    onChanged: model.setAlertAt,
+                    keyboardType: TextInputType.number,
+                  ),
+                  const SizedBox(height: AppSpacing.l),
+                  MedicineEntryField(
+                    label: l10n.addMedicineNotes,
+                    value: state.notes,
+                    onChanged: model.setNotes,
+                    maxLines: 3,
+                  ),
+                  const SizedBox(height: AppSpacing.l),
                   MedicineEntryField(
                     label: l10n.addMedicineExpiryDate,
                     value: expiry,
@@ -113,7 +199,9 @@ class AddMedicineView extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.m),
                       child: Text(
-                        l10n.commonErrorBody,
+                        widget.medicineId == null
+                            ? l10n.commonErrorBody
+                            : l10n.medicineUpdateFailed,
                         style: AppTypography.body.copyWith(
                           color: AppColors.statusExpiring,
                         ),
@@ -125,10 +213,17 @@ class AddMedicineView extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.all(AppSpacing.pageInset),
               child: AppButton(
-                text: l10n.addMedicineSave,
+                text: widget.medicineId == null
+                    ? l10n.addMedicineSave
+                    : l10n.commonSave,
                 onPressed: state.isSaving
                     ? null
-                    : () => _saveMedicine(context, model, l10n),
+                    : () => _saveMedicine(
+                          context,
+                          model,
+                          l10n,
+                          isEditing: widget.medicineId != null,
+                        ),
               ),
             ),
           ],
@@ -140,8 +235,9 @@ class AddMedicineView extends ConsumerWidget {
   Future<void> _saveMedicine(
     BuildContext context,
     MedicineEntryViewModel model,
-    AppLocalizations l10n,
-  ) async {
+    AppLocalizations l10n, {
+    required bool isEditing,
+  }) async {
     final Medicine? duplicate = await model.findPotentialDuplicate();
     if (duplicate != null && context.mounted) {
       final bool? continueSaving = await showDialog<bool>(
@@ -163,7 +259,16 @@ class AddMedicineView extends ConsumerWidget {
       );
       if (continueSaving != true) return;
     }
-    if (await model.save() && context.mounted) context.go(AppRoutes.cabinet);
+    if (await model.save() && context.mounted) {
+      if (isEditing) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.medicineUpdateSuccess)),
+        );
+        context.pop(true);
+      } else {
+        context.go(AppRoutes.cabinet);
+      }
+    }
   }
 
   Future<void> _chooseExpiry(
@@ -178,6 +283,48 @@ class AddMedicineView extends ConsumerWidget {
       lastDate: DateTime(now.year + 20),
     );
     if (date != null) model.setExpiryDate(date);
+  }
+}
+
+class _MedicineTypeField extends StatelessWidget {
+  const _MedicineTypeField({required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final options = <String>['Tablet', 'Capsule', 'Syrup', 'Inhaler'];
+    if (!options.contains(value)) options.add(value);
+    String label(String form) => switch (form) {
+          'Tablet' => l10n.medicineTypeTablet,
+          'Capsule' => l10n.medicineTypeCapsule,
+          'Syrup' => l10n.medicineTypeSyrup,
+          'Inhaler' => l10n.medicineTypeInhaler,
+          _ => form,
+        };
+
+    return DropdownButtonFormField<String>(
+      initialValue: value,
+      decoration: InputDecoration(
+        labelText: l10n.addMedicineType,
+        filled: true,
+        fillColor: AppColors.surface,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSizes.controlRadius),
+          borderSide: const BorderSide(color: AppColors.line),
+        ),
+      ),
+      items: options
+          .map(
+            (form) => DropdownMenuItem(value: form, child: Text(label(form))),
+          )
+          .toList(growable: false),
+      onChanged: (form) {
+        if (form != null) onChanged(form);
+      },
+    );
   }
 }
 
