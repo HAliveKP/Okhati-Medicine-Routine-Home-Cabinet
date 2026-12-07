@@ -125,7 +125,9 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.scheduleEditor,
-        builder: (context, state) => const ScheduleEditorView(),
+        builder: (context, state) => ScheduleEditorView(
+          medicineId: state.uri.queryParameters['medicineId'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.lockScreenNotification,

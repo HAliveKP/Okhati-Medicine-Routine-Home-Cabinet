@@ -132,7 +132,7 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
         days: medicine.reminderDays,
         doseAmount: medicine.doseAmount,
         alarmEnabled: medicine.alarmEnabled,
-        courseStartDate: medicine.courseStartDate,
+        courseStartDate: medicine.courseStartDate ?? _clock.now(),
         courseEndDate: medicine.courseEndDate,
         editingMedicineId: medicine.id,
       );
@@ -142,7 +142,7 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
         days: medicine.reminderDays,
         doseAmount: medicine.doseAmount,
         alarmEnabled: medicine.alarmEnabled,
-        courseStartDate: medicine.courseStartDate,
+        courseStartDate: medicine.courseStartDate ?? _clock.now(),
         courseEndDate: medicine.courseEndDate,
         clearCourseEndDate: medicine.courseEndDate == null,
       );

@@ -1,4 +1,4 @@
-﻿# Build Progress
+# Build Progress
 
 ## Phase status
 
@@ -42,7 +42,7 @@
 | offline:privacy-data | docs/design/screens/Privacy and data.png | todo |
 | offline:scan | docs/design/screens/Scan.png | built as mock-only scanner; analysis/test suite pass; screen-specific tests and visual QA pending |
 | offline:scan-confirm | docs/design/screens/Scan confirm.png | built as mock confirmation; analysis/test suite pass; screen-specific tests and visual QA pending |
-| offline:schedule-editor | docs/design/screens/Schedule editor.png | built; analysis/test suite pass; screen-specific tests and visual QA pending |
+| offline:schedule-editor | docs/design/screens/Schedule editor.png | built; US04 schedule values persist in the mock medicine model; US05 course-date inputs added; screen-specific tests and visual QA pending |
 | offline:settings | docs/design/screens/Settings.png | todo |
 | offline:sign-in | docs/design/screens/Sign in.png | built with mock authentication; test/analysis pass; visual QA pending |
 | offline:sign-up | docs/design/screens/Sign up.png | built with mock authentication; test/analysis pass; visual QA pending |
@@ -79,3 +79,5 @@
 - Reminder/history wave implemented: Alarm, Lock-screen notification, Snooze, History, Weekly insight are routed; English/Nepali strings generated. Full test suite passes 49 tests and analysis is clean after routes/localizations. These screens still lack screen-specific tests and mobile screenshot comparison.
 - User stories US02 and US34 implemented from `Okhati.xlsx`: English/Nepali selection is available on first run and in More → Settings; adding a medicine now checks mock repository name/strength similarity and asks whether to continue. Static analysis passes; no new tests were run for these two stories.
 - Read-only wave review found Today profile selection routes to a placeholder, Cabinet empty-state typography is likely too small, `cabinet_view.dart` exceeds the view-size limit, and empty-search Nepali/150% action coverage is missing.
+
+- User stories US04 and US05 implemented from `Okhati.xlsx`: selected reminder times, weekdays, dose amount and alert style are stored on the medicine; the schedule editor accepts course start/end dates and the model evaluates date bounds. Notification delivery and persistence across process restarts remain mock-only/out of scope.

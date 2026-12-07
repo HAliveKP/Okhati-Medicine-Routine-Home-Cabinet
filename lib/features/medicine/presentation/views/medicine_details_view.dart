@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -74,8 +75,9 @@ class MedicineDetailsView extends ConsumerWidget {
                               icon: Icons.alarm,
                               title: l10n.medicineDetailsReminders,
                               subtitle: _reminderSummary(medicine, l10n),
-                              onTap: () =>
-                                  context.push(AppRoutes.scheduleEditor),
+                              onTap: () => context.push(
+                                AppRoutes.scheduleEditorFor(medicineId),
+                              ),
                             ),
                             const SizedBox(height: 12),
                             MedicineDetailsActionRow(
@@ -196,7 +198,39 @@ class MedicineDetailsView extends ConsumerWidget {
   }
 
   String _reminderSummary(Medicine medicine, AppLocalizations l10n) {
+    if (medicine.isCourseEndedAt(DateTime.now())) {
+      return l10n.scheduleCourseInactive;
+    }
     if (medicine.reminderTimes.isEmpty) return l10n.medicineDetailsNotSet;
-    return '${medicine.reminderTimes.join(' · ')} ${l10n.medicineDetailsDaily}';
+    final List<String> labels = <String>[
+      l10n.scheduleWeekdayMonday,
+      l10n.scheduleWeekdayTuesday,
+      l10n.scheduleWeekdayWednesday,
+      l10n.scheduleWeekdayThursday,
+      l10n.scheduleWeekdayFriday,
+      l10n.scheduleWeekdaySaturday,
+      l10n.scheduleWeekdaySunday,
+    ];
+    final List<String> selectedDays = <String>[
+      for (int index = 0; index < labels.length; index++)
+        if (medicine.reminderDays.contains(index)) labels[index],
+    ];
+    if (selectedDays.isEmpty) return l10n.medicineDetailsNotSet;
+    final String frequency = medicine.reminderDays.length == 7
+        ? l10n.medicineDetailsDaily
+        : selectedDays.join(', ');
+    return '${medicine.reminderTimes.join(' · ')} · $frequency'
+        '${_courseDateSummary(medicine, l10n)}';
+  }
+
+  String _courseDateSummary(Medicine medicine, AppLocalizations l10n) {
+    final DateFormat dateFormat = DateFormat.yMMMd(l10n.localeName);
+    final List<String> dates = <String>[
+      if (medicine.courseStartDate != null)
+        l10n.scheduleStartsOn(dateFormat.format(medicine.courseStartDate!)),
+      if (medicine.courseEndDate != null)
+        l10n.scheduleEndsOn(dateFormat.format(medicine.courseEndDate!)),
+    ];
+    return dates.isEmpty ? '' : ' · ${dates.join(' · ')}';
   }
 }
