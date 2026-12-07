@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../domain/models/medicine.dart';
 import '../viewmodels/medicine_details_view_model.dart';
+import '../viewmodels/medicine_entry_provider.dart';
 import '../viewmodels/medicine_entry_view_model.dart';
 import '../widgets/condition_tag_widgets.dart';
 
