@@ -650,11 +650,15 @@ class AppLocalizationsNe extends AppLocalizations {
   String get permissionsNotificationsBody => 'मात्रा लिने समय हुँदा सम्झाउन।';
 
   @override
-  String get permissionsAlarms => 'ठ्याक्कै समयका अलार्म';
+  String get permissionsAlarms => 'पुनः सुरु भएपछि पनि रिमाइन्डर';
 
   @override
   String get permissionsAlarmsBody =>
-      'इन्टरनेट नभए पनि वा फोन फेरि सुरु हुँदा पनि समयमा सम्झना आउन।';
+      'फोन पुनः सुरु भएपछि पनि औषधिका रिमाइन्डर फर्काउन।';
+
+  @override
+  String get permissionsNotificationsDenied =>
+      'सूचना बन्द छन्। फोनको सेटिङबाट अनुमति दिन सक्नुहुन्छ।';
 
   @override
   String get permissionsCamera => 'क्यामेरा';

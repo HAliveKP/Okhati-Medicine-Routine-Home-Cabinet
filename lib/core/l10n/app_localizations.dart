@@ -446,6 +446,7 @@ abstract class AppLocalizations {
   String get scheduleNoEndDate;
   String get scheduleClearEndDate;
   String get scheduleCourseInactive;
+
   String scheduleStartsOn(Object date);
   String scheduleEndsOn(Object date);
 
@@ -1262,14 +1263,20 @@ abstract class AppLocalizations {
   /// No description provided for @permissionsAlarms.
   ///
   /// In en, this message translates to:
-  /// **'Exact alarms'**
+  /// **'Restart-safe reminders'**
   String get permissionsAlarms;
 
   /// No description provided for @permissionsAlarmsBody.
   ///
   /// In en, this message translates to:
-  /// **'So reminders fire on time, even offline or after restart.'**
+  /// **'So scheduled medicine reminders return after your device restarts.'**
   String get permissionsAlarmsBody;
+
+  /// No description provided for @permissionsNotificationsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off. You can allow them in your phone settings.'**
+  String get permissionsNotificationsDenied;
 
   /// No description provided for @permissionsCamera.
   ///
