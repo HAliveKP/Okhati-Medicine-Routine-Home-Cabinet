@@ -25,9 +25,10 @@ class SettingsView extends ConsumerWidget {
     return ColoredBox(
       color: AppColors.background,
       child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.pageInset,
@@ -73,6 +74,12 @@ class SettingsView extends ConsumerWidget {
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.go(AppRoutes.reminderHelp),
                       ),
+                      ListTile(
+                        leading: const Icon(Icons.privacy_tip_outlined),
+                        title: Text(l10n.settingsPrivacyNotice),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.go(AppRoutes.privacyAndData),
+                      ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(l10n.settingsHighContrast),
@@ -108,6 +115,7 @@ class SettingsView extends ConsumerWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

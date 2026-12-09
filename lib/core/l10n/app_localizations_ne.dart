@@ -1406,4 +1406,18 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get photoRemoveFailed =>
       'औषधिको फोटो हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get privacyNoticeBody =>
+      'ओोकुटी तपाणी कुमाँ राज्य नाम फित्या रुभाटी नाम उपाट्य फाइमेन्यु राज्या तस्ट्रिमाचेन्य राज्या राज्या द्वाराणी प्रभाचे में गढ़्राच्यित्र में इसंख्या द्वारा प्रभाचेन्य्र में अनुसार व्ययोज प्रभाचे में अनुसार क्रमांचे मांग्री साथान्य अनुसार.';
+
+  @override
+  String get privacyMinimalData => 'एनापांग द्वारा प्रभाचे';
+
+  @override
+  String get privacyFirstRun =>
+      'पार्जियम च्यांगां रुभाटी राज्या द्वारा प्रभाचेन्य संग्री तपाणी.';
+
+  @override
+  String get settingsPrivacyNotice => 'गढ़्राचे रुभाटी राज्या';
 }

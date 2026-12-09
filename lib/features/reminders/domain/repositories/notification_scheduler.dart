@@ -5,6 +5,8 @@ abstract interface class NotificationScheduler {
   Future<void> initialize();
   Future<void> rescheduleAll(List<MedicineSchedule> schedules);
   Future<void> replaceSchedule({required String medicineId, required String title, required String body, required List<DateTime> dates});
+  /// Cancels the single notification for one scheduled dose [at].
+  Future<void> cancelNotification({required String medicineId, required DateTime at});
   Future<void> cancelMedicine(String medicineId);
   Future<void> cancelAll();
 }

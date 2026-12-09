@@ -2713,6 +2713,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not remove the medicine photo. Please try again.'**
   String get photoRemoveFailed;
+
+  /// No description provided for @privacyNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Okhati stores your medicines, dose logs and photos on your device and in your private Firebase project. Minimal usage data is sent to the AI assistant only when you ask a question; dose and diagnosis questions are refused.'**
+  String get privacyNoticeBody;
+
+  /// No description provided for @privacyMinimalData.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimal data sent to AI'**
+  String get privacyMinimalData;
+
+  /// No description provided for @privacyFirstRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown at first run and in Settings.'**
+  String get privacyFirstRun;
+
+  /// No description provided for @settingsPrivacyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and data'**
+  String get settingsPrivacyNotice;
 }
 
 class _AppLocalizationsDelegate

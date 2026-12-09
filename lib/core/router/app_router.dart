@@ -25,6 +25,7 @@ import '../../features/settings/presentation/views/more_view.dart';
 import '../../features/settings/presentation/views/settings_view.dart';
 import '../../features/settings/presentation/views/reminder_help_view.dart';
 import '../../features/settings/presentation/views/delete_account_view.dart';
+import '../../features/settings/presentation/views/privacy_and_data_view.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/component_gallery.dart';
 import './app_routes.dart';
@@ -189,8 +190,7 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.privacyAndData,
-        builder: (context, state) =>
-            const PlaceholderView(title: 'Privacy and data'),
+        builder: (context, state) => const PrivacyAndDataView(),
       ),
       GoRoute(
         path: AppRoutes.deleteAccount,

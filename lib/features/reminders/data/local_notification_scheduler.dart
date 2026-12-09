@@ -86,4 +86,13 @@ class LocalNotificationScheduler implements NotificationScheduler {
   }
   @override
   Future<void> cancelAll() async { await plugin.cancelAll(); _ids.clear(); }
+
+  @override
+  Future<void> cancelNotification({required String medicineId, required DateTime at}) async {
+    final id = _stableId(medicineId, at);
+    await plugin.cancel(id);
+    final ids = _ids.putIfAbsent(medicineId, () => <int>{});
+    ids.remove(id);
+    if (ids.isEmpty) _ids.remove(medicineId);
+  }
 }

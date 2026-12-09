@@ -18,4 +18,14 @@ class FakeNotificationScheduler implements NotificationScheduler {
   Future<void> cancelMedicine(String medicineId) async => schedules.remove(medicineId);
   @override
   Future<void> cancelAll() async => schedules.clear();
+
+  @override
+  Future<void> cancelNotification({required String medicineId, required DateTime at}) async {
+    final dates = schedules[medicineId];
+    if (dates == null) return;
+    dates.removeWhere((d) =>
+        d.year == at.year && d.month == at.month && d.day == at.day &&
+        d.hour == at.hour && d.minute == at.minute);
+    if (dates.isEmpty) schedules.remove(medicineId);
+  }
 }

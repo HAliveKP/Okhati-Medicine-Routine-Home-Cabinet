@@ -563,5 +563,9 @@
   },
   "removePhoto": "Remove photo",
   "photoRemoved": "Medicine photo removed.",
-  "photoRemoveFailed": "Could not remove the medicine photo. Please try again."
+  "photoRemoveFailed": "Could not remove the medicine photo. Please try again.",
+  "privacyNoticeBody": "Okhati stores your medicines, dose logs and photos on your device and in your private Firebase project. Minimal usage data is sent to the AI assistant only when you ask a question; dose and diagnosis questions are refused.",
+  "privacyMinimalData": "Minimal data sent to AI",
+  "privacyFirstRun": "Shown at first run and in Settings.",
+  "settingsPrivacyNotice": "Privacy and data"
 }

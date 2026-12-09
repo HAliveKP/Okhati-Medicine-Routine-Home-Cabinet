@@ -1407,4 +1407,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photoRemoveFailed =>
       'Could not remove the medicine photo. Please try again.';
+
+  @override
+  String get privacyNoticeBody =>
+      'Okhati stores your medicines, dose logs and photos on your device and in your private Firebase project. Minimal usage data is sent to the AI assistant only when you ask a question; dose and diagnosis questions are refused.';
+
+  @override
+  String get privacyMinimalData => 'Minimal data sent to AI';
+
+  @override
+  String get privacyFirstRun => 'Shown at first run and in Settings.';
+
+  @override
+  String get settingsPrivacyNotice => 'Privacy and data';
 }
