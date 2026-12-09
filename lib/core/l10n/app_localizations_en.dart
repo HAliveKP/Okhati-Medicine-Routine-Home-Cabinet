@@ -208,10 +208,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleCourseInactive => 'Course ended';
 
   @override
-  String scheduleStartsOn(Object date) => 'Starts $date';
+  String scheduleStartsOn(String date) {
+    return 'Starts $date';
+  }
 
   @override
-  String scheduleEndsOn(Object date) => 'Ends $date';
+  String scheduleEndsOn(String date) {
+    return 'Ends $date';
+  }
 
   @override
   String get scheduleEditorDoseAmount => 'DOSE AMOUNT';
@@ -1354,4 +1358,73 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photoRemoveFailed =>
       'Could not remove the medicine photo. Please try again.';
+
+  @override
+  String get settingsPermissionHelp => 'Reminder help';
+
+  @override
+  String get permissionHelpTitle => 'Reminder help';
+
+  @override
+  String get permissionHelpIntro =>
+      'Check these phone settings so medicine reminders can reach you on time.';
+
+  @override
+  String get permissionHelpNotificationsTitle => '1. Allow notifications';
+
+  @override
+  String get permissionHelpNotificationsBody =>
+      'Let Okhati show a reminder when it is time for a medicine.';
+
+  @override
+  String get permissionHelpExactTitle => '2. Allow exact alarms';
+
+  @override
+  String get permissionHelpExactBody =>
+      'This lets reminders ring at the time you chose.';
+
+  @override
+  String get permissionHelpBatteryTitle => '3. Allow background use';
+
+  @override
+  String get permissionHelpBatteryBody =>
+      'Battery saving can pause Okhati and delay reminders.';
+
+  @override
+  String get permissionHelpAllowed => 'Allowed';
+
+  @override
+  String get permissionHelpNotAllowed => 'Not allowed';
+
+  @override
+  String get permissionHelpCannotCheck => 'Can\'t check';
+
+  @override
+  String get permissionHelpChecking => 'Checking…';
+
+  @override
+  String get permissionHelpOpenSettings => 'Open settings';
+
+  @override
+  String get permissionHelpManualTitle => 'If this page did not open';
+
+  @override
+  String get permissionHelpManualNotifications =>
+      'Open Settings, then Notifications, App notifications, and Okhati. Turn notifications on.';
+
+  @override
+  String get permissionHelpManualExact =>
+      'Open Settings, Apps, Special app access, Alarms & reminders, and Okhati. Allow alarms and reminders.';
+
+  @override
+  String get permissionHelpManualBattery =>
+      'Open Settings, Apps, Okhati, Battery, then choose Unrestricted or Allow background activity.';
+
+  @override
+  String get permissionHelpSamsung =>
+      'Samsung tip: Settings → Apps → Okhati → Battery. Choose Unrestricted. Also check Battery and device care → Background usage limits.';
+
+  @override
+  String get permissionHelpXiaomi =>
+      'Xiaomi tip: Settings → Apps → Manage apps → Okhati. Turn on Autostart, then set Battery saver to No restrictions.';
 }
