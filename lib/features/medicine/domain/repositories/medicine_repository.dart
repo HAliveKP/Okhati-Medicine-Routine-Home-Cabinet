@@ -11,6 +11,22 @@ abstract class MedicineRepository {
   Stream<List<Medicine>> watchMedicines();
 }
 
+extension MedicineDuplicateLookup on MedicineRepository {
+  Future<Medicine?> findPotentialDuplicate({
+    required String name,
+    required String strength,
+  }) async {
+    if (name.trim().isEmpty) return null;
+    final List<Medicine> matches = this is SimilarMedicineSearchRepository
+        ? await (this as SimilarMedicineSearchRepository).findSimilarMedicines(
+            name: name.trim(),
+            strength: strength.trim(),
+          )
+        : await listMedicines(filter: name.trim());
+    return matches.isEmpty ? null : matches.first;
+  }
+}
+
 abstract interface class SimilarMedicineSearchRepository {
   Future<List<Medicine>> findSimilarMedicines({
     required String name,

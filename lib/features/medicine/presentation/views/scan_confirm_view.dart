@@ -12,6 +12,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../viewmodels/medicine_entry_view_model.dart';
+import '../viewmodels/medicine_entry_provider.dart';
 import '../widgets/medicine_entry_field.dart';
 
 class ScanConfirmView extends ConsumerWidget {

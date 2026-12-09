@@ -60,6 +60,22 @@
   "scheduleEditorTimes": "समय",
   "scheduleEditorAddTime": "समय थप्नुहोस्",
   "scheduleEditorDays": "दिन",
+  "scheduleCourseDates": "औषधि कोर्स मिति",
+  "scheduleCourseStart": "सुरु मिति",
+  "scheduleCourseEnd": "अन्तिम मिति",
+  "scheduleNoEndDate": "अन्तिम मिति छैन",
+  "scheduleClearEndDate": "अन्तिम मिति हटाउनुहोस्",
+  "scheduleCourseInactive": "औषधि कोर्स समाप्त भयो",
+  "scheduleStartsOn": "सुरु {date}",
+  "@scheduleStartsOn": {
+    "description": "The date a medicine course begins.",
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "scheduleEndsOn": "समाप्त {date}",
+  "@scheduleEndsOn": {
+    "description": "The final active date of a medicine course.",
+    "placeholders": { "date": { "type": "String" } }
+  },
   "scheduleEditorDoseAmount": "खुराक मात्रा",
   "scheduleEditorAlertStyle": "सूचना शैली",
   "scheduleEditorNeverSuggests": "लेबल वा प्रिस्क्रिप्शनमा छापिएको मात्रा प्रयोग गर्नुहोस्। ओखतीले कुनै पनि खुराक सुझाव दिनँदैन।",

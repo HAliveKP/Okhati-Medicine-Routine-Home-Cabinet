@@ -9,6 +9,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../viewmodels/medicine_entry_view_model.dart';
+import '../viewmodels/medicine_entry_provider.dart';
 
 class ScanView extends ConsumerWidget {
   const ScanView({super.key});

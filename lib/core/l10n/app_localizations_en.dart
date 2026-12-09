@@ -190,6 +190,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleEditorDays => 'DAYS';
 
   @override
+  String get scheduleCourseDates => 'COURSE DATES';
+
+  @override
+  String get scheduleCourseStart => 'Start date';
+
+  @override
+  String get scheduleCourseEnd => 'End date';
+
+  @override
+  String get scheduleNoEndDate => 'No end date';
+
+  @override
+  String get scheduleClearEndDate => 'Clear end date';
+
+  @override
+  String get scheduleCourseInactive => 'Course ended';
+
+  @override
+  String scheduleStartsOn(Object date) => 'Starts $date';
+
+  @override
+  String scheduleEndsOn(Object date) => 'Ends $date';
+
+  @override
   String get scheduleEditorDoseAmount => 'DOSE AMOUNT';
 
   @override
