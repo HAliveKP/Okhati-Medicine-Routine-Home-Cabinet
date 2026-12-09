@@ -191,6 +191,30 @@ class AppLocalizationsNe extends AppLocalizations {
   String get scheduleEditorDays => 'दिन';
 
   @override
+  String get scheduleCourseDates => 'औषधि कोर्स मिति';
+
+  @override
+  String get scheduleCourseStart => 'सुरु मिति';
+
+  @override
+  String get scheduleCourseEnd => 'अन्तिम मिति';
+
+  @override
+  String get scheduleNoEndDate => 'अन्तिम मिति छैन';
+
+  @override
+  String get scheduleClearEndDate => 'अन्तिम मिति हटाउनुहोस्';
+
+  @override
+  String get scheduleCourseInactive => 'औषधि कोर्स समाप्त भयो';
+
+  @override
+  String scheduleStartsOn(Object date) => 'सुरु $date';
+
+  @override
+  String scheduleEndsOn(Object date) => 'समाप्त $date';
+
+  @override
   String get scheduleEditorDoseAmount => 'खुराक मात्रा';
 
   @override

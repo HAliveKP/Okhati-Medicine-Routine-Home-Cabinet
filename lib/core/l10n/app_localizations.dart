@@ -441,6 +441,15 @@ abstract class AppLocalizations {
   /// **'DAYS'**
   String get scheduleEditorDays;
 
+  String get scheduleCourseDates;
+  String get scheduleCourseStart;
+  String get scheduleCourseEnd;
+  String get scheduleNoEndDate;
+  String get scheduleClearEndDate;
+  String get scheduleCourseInactive;
+  String scheduleStartsOn(Object date);
+  String scheduleEndsOn(Object date);
+
   /// No description provided for @scheduleEditorDoseAmount.
   ///
   /// In en, this message translates to:

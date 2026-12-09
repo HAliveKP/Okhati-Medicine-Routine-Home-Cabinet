@@ -21,6 +21,11 @@ class Medicine {
     this.doseInstruction,
     this.alertAt = 10,
     this.reminderTimes = const <String>[],
+    this.reminderDays = const <int>{0, 1, 2, 3, 4, 5, 6},
+    this.doseAmount = 1,
+    this.alarmEnabled = true,
+    this.courseStartDate,
+    this.courseEndDate,
     this.takenLast7Days = 0,
     this.missedLast7Days = 0,
   });
@@ -35,7 +40,9 @@ class Medicine {
   final List<String> conditionTags;
   List<String> get allConditionTags => conditionTags.isNotEmpty
       ? conditionTags
-      : (conditionTag == null || conditionTag!.isEmpty ? const [] : [conditionTag!]);
+      : (conditionTag == null || conditionTag!.isEmpty
+          ? const []
+          : [conditionTag!]);
   final String? imageAsset;
   final String? imageUrl;
 
@@ -72,6 +79,36 @@ class Medicine {
 
   /// Reminder times in HH:mm order.
   final List<String> reminderTimes;
+  final Set<int> reminderDays;
+  final int doseAmount;
+  final bool alarmEnabled;
+  final DateTime? courseStartDate;
+  final DateTime? courseEndDate;
+
+  /// Mock schedule matching for a local date/time; it does not post an OS alert.
+  bool isReminderDueAt(DateTime dateTime) {
+    final String time = '${dateTime.hour.toString().padLeft(2, '0')}:'
+        '${dateTime.minute.toString().padLeft(2, '0')}';
+    return isScheduleActiveAt(dateTime) &&
+        reminderDays.contains(dateTime.weekday - 1) &&
+        reminderTimes.contains(time);
+  }
+
+  bool isScheduleActiveAt(DateTime dateTime) {
+    if (reminderDays.isEmpty || reminderTimes.isEmpty) return false;
+    final DateTime day = _dayOnly(dateTime);
+    final DateTime? start =
+        courseStartDate == null ? null : _dayOnly(courseStartDate!);
+    if (start != null && day.isBefore(start)) return false;
+    if (isCourseEndedAt(dateTime)) return false;
+    return true;
+  }
+
+  bool isCourseEndedAt(DateTime dateTime) {
+    final DateTime? end =
+        courseEndDate == null ? null : _dayOnly(courseEndDate!);
+    return end != null && _dayOnly(dateTime).isAfter(end);
+  }
 
   /// Mock adherence numbers for the "Last 7 days" row.
   final int takenLast7Days;
@@ -102,6 +139,12 @@ class Medicine {
     bool clearDoseInstruction = false,
     int? alertAt,
     List<String>? reminderTimes,
+    Set<int>? reminderDays,
+    int? doseAmount,
+    bool? alarmEnabled,
+    DateTime? courseStartDate,
+    DateTime? courseEndDate,
+    bool clearCourseEndDate = false,
     int? takenLast7Days,
     int? missedLast7Days,
   }) {
@@ -126,6 +169,12 @@ class Medicine {
           clearDoseInstruction ? null : doseInstruction ?? this.doseInstruction,
       alertAt: alertAt ?? this.alertAt,
       reminderTimes: reminderTimes ?? this.reminderTimes,
+      reminderDays: reminderDays ?? this.reminderDays,
+      doseAmount: doseAmount ?? this.doseAmount,
+      alarmEnabled: alarmEnabled ?? this.alarmEnabled,
+      courseStartDate: courseStartDate ?? this.courseStartDate,
+      courseEndDate:
+          clearCourseEndDate ? null : courseEndDate ?? this.courseEndDate,
       takenLast7Days: takenLast7Days ?? this.takenLast7Days,
       missedLast7Days: missedLast7Days ?? this.missedLast7Days,
     );
@@ -139,3 +188,5 @@ class Medicine {
     return expiryDate.isBefore(DateTime(today.year, today.month, today.day));
   }
 }
+
+DateTime _dayOnly(DateTime date) => DateTime(date.year, date.month, date.day);

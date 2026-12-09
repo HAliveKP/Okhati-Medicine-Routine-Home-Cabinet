@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/constants/sizes.dart';
 import '../../../../core/constants/spacing.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -8,7 +7,9 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../viewmodels/medicine_entry_view_model.dart';
+import 'schedule_course_dates.dart';
 import 'schedule_editor_controls.dart';
+import 'schedule_time_controls.dart';
 
 class ScheduleEditorPage extends StatelessWidget {
   const ScheduleEditorPage({
@@ -77,7 +78,7 @@ class ScheduleEditorList extends StatelessWidget {
         AppSpacing.l,
       ),
       children: [
-        _SectionTitle(text: l10n.scheduleEditorTimes),
+        ScheduleEditorSectionTitle(text: l10n.scheduleEditorTimes),
         const SizedBox(height: AppSpacing.s),
         ScheduleTimeEditor(
           times: state.reminderTimes,
@@ -87,7 +88,7 @@ class ScheduleEditorList extends StatelessWidget {
           onRemove: model.removeReminderTime,
         ),
         const SizedBox(height: AppSpacing.l),
-        _SectionTitle(text: l10n.scheduleEditorDays),
+        ScheduleEditorSectionTitle(text: l10n.scheduleEditorDays),
         const SizedBox(height: AppSpacing.s),
         ScheduleDayPicker(
           selected: state.days,
@@ -103,7 +104,17 @@ class ScheduleEditorList extends StatelessWidget {
           onToggle: model.toggleDay,
         ),
         const SizedBox(height: AppSpacing.l),
-        _SectionTitle(text: l10n.scheduleEditorDoseAmount),
+        ScheduleEditorSectionTitle(text: l10n.scheduleCourseDates),
+        const SizedBox(height: AppSpacing.s),
+        ScheduleCourseDates(
+          startDate: state.courseStartDate ?? DateTime.now(),
+          endDate: state.courseEndDate,
+          onStartDate: model.setCourseStartDate,
+          onEndDate: model.setCourseEndDate,
+          onClearEndDate: () => model.setCourseEndDate(null),
+        ),
+        const SizedBox(height: AppSpacing.l),
+        ScheduleEditorSectionTitle(text: l10n.scheduleEditorDoseAmount),
         const SizedBox(height: AppSpacing.s),
         ScheduleDoseStepper(
           amount: state.doseAmount,
@@ -113,7 +124,7 @@ class ScheduleEditorList extends StatelessWidget {
         const SizedBox(height: AppSpacing.m),
         Text(l10n.scheduleEditorNeverSuggests, style: AppTypography.body),
         const SizedBox(height: AppSpacing.l),
-        _SectionTitle(text: l10n.scheduleEditorAlertStyle),
+        ScheduleEditorSectionTitle(text: l10n.scheduleEditorAlertStyle),
         const SizedBox(height: AppSpacing.s),
         ScheduleAlertStylePicker(
           alarmEnabled: state.alarmEnabled,
@@ -123,74 +134,5 @@ class ScheduleEditorList extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.text});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: AppTypography.title.copyWith(color: AppColors.textSecondary),
-  );
-}
-
-class ScheduleTimeEditor extends StatelessWidget {
-  const ScheduleTimeEditor({
-    required this.times,
-    required this.addLabel,
-    required this.removeLabel,
-    required this.onAdd,
-    required this.onRemove,
-  });
-  final List<String> times;
-  final String addLabel;
-  final String removeLabel;
-  final ValueChanged<String> onAdd;
-  final ValueChanged<String> onRemove;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: AppSpacing.s,
-    runSpacing: AppSpacing.s,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      for (final String time in times)
-        InputChip(
-          label: Text(
-            time,
-            style: AppTypography.title.copyWith(color: AppColors.primary),
-          ),
-          backgroundColor: AppColors.primaryTint,
-          onDeleted: () => onRemove(time),
-          deleteButtonTooltipMessage: removeLabel,
-          side: BorderSide.none,
-          materialTapTargetSize: MaterialTapTargetSize.padded,
-        ),
-      IconButton(
-        tooltip: addLabel,
-        onPressed: () => _chooseTime(context),
-        icon: const Icon(Icons.add),
-        color: AppColors.primary,
-        constraints: const BoxConstraints(
-          minWidth: AppSizes.minTouch,
-          minHeight: AppSizes.minTouch,
-        ),
-      ),
-    ],
-  );
-
-  Future<void> _chooseTime(BuildContext context) async {
-    final TimeOfDay? selected = await showTimePicker(
-      context: context,
-      initialTime: const TimeOfDay(hour: 8, minute: 0),
-    );
-    if (selected == null) return;
-    final String time =
-        '${selected.hour.toString().padLeft(2, '0')}:'
-        '${selected.minute.toString().padLeft(2, '0')}';
-    onAdd(time);
   }
 }

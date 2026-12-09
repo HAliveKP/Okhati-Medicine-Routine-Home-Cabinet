@@ -99,6 +99,7 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
     state = state.copyWith(isSaving: true, hasError: false);
     try {
       await repository.updateMedicine(medicine);
+      await scheduler.replaceFutureReminders(medicine, from: clock.now());
       state = state.copyWith(isSaving: false, medicine: medicine);
       return true;
     } catch (_) {

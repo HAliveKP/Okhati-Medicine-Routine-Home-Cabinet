@@ -60,6 +60,22 @@
   "scheduleEditorTimes": "TIMES",
   "scheduleEditorAddTime": "Add time",
   "scheduleEditorDays": "DAYS",
+  "scheduleCourseDates": "COURSE DATES",
+  "scheduleCourseStart": "Start date",
+  "scheduleCourseEnd": "End date",
+  "scheduleNoEndDate": "No end date",
+  "scheduleClearEndDate": "Clear end date",
+  "scheduleCourseInactive": "Course ended",
+  "scheduleStartsOn": "Starts {date}",
+  "@scheduleStartsOn": {
+    "description": "The date a medicine course begins.",
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "scheduleEndsOn": "Ends {date}",
+  "@scheduleEndsOn": {
+    "description": "The final active date of a medicine course.",
+    "placeholders": { "date": { "type": "String" } }
+  },
   "scheduleEditorDoseAmount": "DOSE AMOUNT",
   "scheduleEditorAlertStyle": "ALERT STYLE",
   "scheduleEditorNeverSuggests": "Use the amount printed on your label or prescription. Okhati never suggests a dose.",
