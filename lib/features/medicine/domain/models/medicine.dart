@@ -13,6 +13,9 @@ class Medicine {
     this.imageAsset,
     this.imageUrl,
     this.notes,
+    this.remindersPaused = false,
+    this.resumeAt,
+    this.pausedAt,
     this.form,
     this.doseInstruction,
     this.alertAt = 10,
@@ -33,6 +36,25 @@ class Medicine {
 
   /// User supplied reminder or storage notes. Never generated advice.
   final String? notes;
+
+  /// Whether reminder delivery is paused for this medicine.
+  final bool remindersPaused;
+
+  /// Optional date on which reminders may resume.
+  final DateTime? resumeAt;
+  final DateTime? pausedAt;
+
+  bool remindersPausedAt(DateTime dateTime) {
+    if (!remindersPaused) return false;
+    final DateTime? paused = pausedAt;
+    if (paused != null && dateTime.isBefore(paused)) return false;
+    final DateTime? resume = resumeAt;
+    if (resume == null) return true;
+    return dateTime.isBefore(DateTime(resume.year, resume.month, resume.day));
+  }
+
+  bool shouldMarkMissedAt(DateTime scheduledAt) =>
+      !remindersPausedAt(scheduledAt);
 
   /// "Tablet", "Capsule", "Syrup", "Inhaler" — shown on the details screen.
   final String? form;
@@ -64,6 +86,11 @@ class Medicine {
     bool clearImageUrl = false,
     String? notes,
     bool clearNotes = false,
+    bool? remindersPaused,
+    DateTime? resumeAt,
+    bool clearResumeAt = false,
+    DateTime? pausedAt,
+    bool clearPausedAt = false,
     String? form,
     String? doseInstruction,
     bool clearDoseInstruction = false,
@@ -84,6 +111,9 @@ class Medicine {
       imageAsset: imageAsset ?? this.imageAsset,
       imageUrl: clearImageUrl ? null : imageUrl ?? this.imageUrl,
       notes: clearNotes ? null : notes ?? this.notes,
+      remindersPaused: remindersPaused ?? this.remindersPaused,
+      resumeAt: clearResumeAt ? null : resumeAt ?? this.resumeAt,
+      pausedAt: clearPausedAt ? null : pausedAt ?? this.pausedAt,
       form: form ?? this.form,
       doseInstruction:
           clearDoseInstruction ? null : doseInstruction ?? this.doseInstruction,

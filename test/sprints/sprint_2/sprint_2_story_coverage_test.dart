@@ -4,6 +4,7 @@ import 'package:okhati/features/medicine/data/mock_medicine_repository.dart';
 import 'package:okhati/features/medicine/domain/models/medicine.dart';
 import 'package:okhati/features/medicine/presentation/viewmodels/medicine_details_view_model.dart';
 import 'package:okhati/features/medicine/presentation/viewmodels/medicine_entry_view_model.dart';
+import 'package:okhati/features/reminders/data/mock_reminder_scheduler.dart';
 import 'package:okhati/features/today/data/mock_today_repository.dart';
 import 'package:okhati/features/today/presentation/viewmodels/today_view_model.dart';
 
@@ -78,6 +79,8 @@ void main() {
     final model = MedicineDetailsViewModel(
       repository: medicines,
       medicineId: 'm2',
+      scheduler: MockReminderScheduler(),
+      clock: clock,
     );
     await model.load();
     final Medicine changed = model.state.medicine!.copyWith(quantity: 9);
