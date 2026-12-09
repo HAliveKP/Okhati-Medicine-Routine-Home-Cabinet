@@ -16,6 +16,7 @@ class OkhatiApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(medicineReminderSyncControllerProvider);
     final GoRouter router = ref.watch(appRouterProvider);
     final Locale locale = ref.watch(localeProvider);
     final double textScale = ref.watch(textScaleProvider);
