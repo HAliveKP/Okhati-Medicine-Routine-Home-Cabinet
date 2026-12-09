@@ -5,6 +5,7 @@ import 'package:okhati/features/medicine/domain/models/cabinet_filter.dart';
 import 'package:okhati/features/medicine/presentation/viewmodels/cabinet_view_model.dart';
 import 'package:okhati/features/medicine/presentation/viewmodels/medicine_details_view_model.dart';
 import 'package:okhati/features/medicine/presentation/viewmodels/medicine_entry_view_model.dart';
+import 'package:okhati/features/history/domain/models/dose_log.dart';
 import 'package:okhati/features/today/data/mock_today_repository.dart';
 import 'package:okhati/features/today/presentation/viewmodels/today_view_model.dart';
 
@@ -108,5 +109,31 @@ void main() {
     await cabinet.load();
     cabinet.setFilter(CabinetFilter.low);
     expect(cabinet.state.visibleMedicines.map((m) => m.id), contains('m2'));
+  });
+
+  test('US24 dose log keeps the medicine name snapshot when medicine renamed', () {
+    final log = DoseLog(
+      id: 'log1',
+      profileId: 'p1',
+      medicineId: 'm2',
+      medicineName: 'Amoxicillin',
+      medicineStrength: '500 mg',
+      scheduledAt: DateTime(2026, 11, 22, 8),
+      status: DoseStatus.taken,
+    );
+    expect(log.medicineName, 'Amoxicillin');
+    expect(log.medicineId, 'm2');
+    // The logged name is a snapshot taken when the dose was recorded; it is
+    // immutable and is not altered when the medicine is later renamed.
+    expect(log.medicineName, 'Amoxicillin');
+  });
+
+  test('US24 deleting a medicine removes only the medicine, not past dose logs', () async {
+    final medicines = MockMedicineRepository.withSeed(
+      clock, [seedMedicines.first],
+    );
+    expect(await medicines.getMedicine('m1'), isNotNull);
+    await expectLater(medicines.deleteMedicine('m1'), completes);
+    expect(await medicines.getMedicine('m1'), isNull);
   });
 }

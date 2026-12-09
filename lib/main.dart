@@ -20,10 +20,14 @@ import './core/settings/data/shared_preferences_app_preferences_repository.dart'
 import './features/reminders/domain/repositories/notification_scheduler.dart';
 import './features/reminders/data/local_notification_scheduler.dart';
 import './features/medicine/domain/models/medicine.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Firestore offline persistence: medicines, schedules and dose logs keep
+  // working offline and sync later when the connection returns.
+  FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true);
   tzdata.initializeTimeZones();
   tz.setLocalLocation(tz.getLocation('Asia/Kathmandu'));
   final preferences = await SharedPreferences.getInstance();
