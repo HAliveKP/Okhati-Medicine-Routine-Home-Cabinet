@@ -441,15 +441,53 @@ abstract class AppLocalizations {
   /// **'DAYS'**
   String get scheduleEditorDays;
 
+  /// No description provided for @scheduleCourseDates.
+  ///
+  /// In en, this message translates to:
+  /// **'COURSE DATES'**
   String get scheduleCourseDates;
+
+  /// No description provided for @scheduleCourseStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
   String get scheduleCourseStart;
+
+  /// No description provided for @scheduleCourseEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
   String get scheduleCourseEnd;
+
+  /// No description provided for @scheduleNoEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
   String get scheduleNoEndDate;
+
+  /// No description provided for @scheduleClearEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear end date'**
   String get scheduleClearEndDate;
+
+  /// No description provided for @scheduleCourseInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Course ended'**
   String get scheduleCourseInactive;
 
-  String scheduleStartsOn(Object date);
-  String scheduleEndsOn(Object date);
+  /// The date a medicine course begins.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String scheduleStartsOn(String date);
+
+  /// The final active date of a medicine course.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String scheduleEndsOn(String date);
 
   /// No description provided for @scheduleEditorDoseAmount.
   ///
@@ -1447,8 +1485,22 @@ abstract class AppLocalizations {
   /// **'Expired'**
   String get statusExpired;
 
+  /// No description provided for @statusTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
   String get statusTaken;
+
+  /// No description provided for @statusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
   String get statusMissed;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
   String get statusCompleted;
 
   /// No description provided for @commonTryAgain.
@@ -2513,7 +2565,16 @@ abstract class AppLocalizations {
   /// **'This dose is already logged'**
   String get doseAlreadyLogged;
 
+  /// No description provided for @cabinetConditionAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All conditions'**
   String get cabinetConditionAll;
+
+  /// No description provided for @cabinetConditionFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by condition'**
   String get cabinetConditionFilter;
 
   /// No description provided for @selectPhoto.
@@ -2581,6 +2642,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not remove the medicine photo. Please try again.'**
   String get photoRemoveFailed;
+
+  /// No description provided for @settingsPermissionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder help'**
+  String get settingsPermissionHelp;
+
+  /// No description provided for @permissionHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help reminders work'**
+  String get permissionHelpTitle;
+
+  /// No description provided for @permissionHelpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Check these phone settings so medicine reminders can reach you on time.'**
+  String get permissionHelpIntro;
+
+  /// No description provided for @permissionHelpNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Allow notifications'**
+  String get permissionHelpNotificationsTitle;
+
+  /// No description provided for @permissionHelpNotificationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Let Okhati show a reminder when it is time for a medicine.'**
+  String get permissionHelpNotificationsBody;
+
+  /// No description provided for @permissionHelpExactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Allow exact alarms'**
+  String get permissionHelpExactTitle;
+
+  /// No description provided for @permissionHelpExactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This lets reminders ring at the time you chose.'**
+  String get permissionHelpExactBody;
+
+  /// No description provided for @permissionHelpBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Allow background use'**
+  String get permissionHelpBatteryTitle;
+
+  /// No description provided for @permissionHelpBatteryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery saving can pause Okhati and delay reminders.'**
+  String get permissionHelpBatteryBody;
+
+  /// No description provided for @permissionHelpAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get permissionHelpAllowed;
+
+  /// No description provided for @permissionHelpNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed'**
+  String get permissionHelpNotAllowed;
+
+  /// No description provided for @permissionHelpCannotCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t check'**
+  String get permissionHelpCannotCheck;
+
+  /// No description provided for @permissionHelpChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get permissionHelpChecking;
+
+  /// No description provided for @permissionHelpOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get permissionHelpOpenSettings;
+
+  /// No description provided for @permissionHelpManualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If this page did not open'**
+  String get permissionHelpManualTitle;
+
+  /// No description provided for @permissionHelpManualNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings, then Notifications, App notifications, and Okhati. Turn notifications on.'**
+  String get permissionHelpManualNotifications;
+
+  /// No description provided for @permissionHelpManualExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings, Apps, Special app access, Alarms & reminders, and Okhati. Allow alarms and reminders.'**
+  String get permissionHelpManualExact;
+
+  /// No description provided for @permissionHelpManualBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings, Apps, Okhati, Battery, then choose Unrestricted or Allow background activity.'**
+  String get permissionHelpManualBattery;
+
+  /// No description provided for @permissionHelpSamsung.
+  ///
+  /// In en, this message translates to:
+  /// **'Samsung tip: Settings → Apps → Okhati → Battery. Choose Unrestricted. Also check Battery and device care → Background usage limits.'**
+  String get permissionHelpSamsung;
+
+  /// No description provided for @permissionHelpXiaomi.
+  ///
+  /// In en, this message translates to:
+  /// **'Xiaomi tip: Settings → Apps → Manage apps → Okhati. Turn on Autostart, then set Battery saver to No restrictions.'**
+  String get permissionHelpXiaomi;
 }
 
 class _AppLocalizationsDelegate

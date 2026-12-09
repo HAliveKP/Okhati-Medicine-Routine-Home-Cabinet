@@ -9,6 +9,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_top_bar.dart';
+import '../../../../core/widgets/app_settings_tile.dart';
 
 class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
@@ -22,9 +23,9 @@ class SettingsView extends ConsumerWidget {
     final AppSettingsController settings = ref.read(
       appSettingsControllerProvider,
     );
-    return ColoredBox(
-      color: AppColors.background,
-      child: SafeArea(
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -38,61 +39,70 @@ class SettingsView extends ConsumerWidget {
                 onBack: () => context.go(AppRoutes.more),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.pageInset),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.settingsLanguage, style: AppTypography.meta),
-                  const SizedBox(height: AppSpacing.m),
-                  _LanguageOption(
-                    label: l10n.moreEnglish,
-                    selected: current.languageCode == 'en',
-                    onTap: () => settings.setLocale(const Locale('en')),
-                  ),
-                  const SizedBox(height: AppSpacing.s),
-                  _LanguageOption(
-                    label: l10n.moreNepali,
-                    selected: current.languageCode == 'ne',
-                    onTap: () => settings.setLocale(const Locale('ne')),
-                  ),
-                  const SizedBox(height: AppSpacing.l),
-                  Text(l10n.settingsTextSize, style: AppTypography.meta),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.settingsTextSizeLabel),
-                    value: largeText,
-                    onChanged: settings.setLargeText,
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.settingsHighContrast),
-                    subtitle: Text(l10n.settingsHighContrastDesc),
-                    value: highContrast,
-                    onChanged: settings.setHighContrast,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(l10n.settingsAccount, style: AppTypography.meta),
-                  const SizedBox(height: AppSpacing.m),
-                  Material(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    child: ListTile(
-                      leading: const Icon(
-                        Icons.delete_outline,
-                        color: AppColors.statusExpiring,
-                      ),
-                      title: Text(
-                        l10n.settingsDeleteAccount,
-                        style: AppTypography.title.copyWith(
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.pageInset),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.settingsLanguage, style: AppTypography.meta),
+                    const SizedBox(height: AppSpacing.m),
+                    _LanguageOption(
+                      label: l10n.moreEnglish,
+                      selected: current.languageCode == 'en',
+                      onTap: () => settings.setLocale(const Locale('en')),
+                    ),
+                    const SizedBox(height: AppSpacing.s),
+                    _LanguageOption(
+                      label: l10n.moreNepali,
+                      selected: current.languageCode == 'ne',
+                      onTap: () => settings.setLocale(const Locale('ne')),
+                    ),
+                    const SizedBox(height: AppSpacing.l),
+                    Text(l10n.settingsTextSize, style: AppTypography.meta),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.settingsTextSizeLabel),
+                      value: largeText,
+                      onChanged: settings.setLargeText,
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.settingsHighContrast),
+                      subtitle: Text(l10n.settingsHighContrastDesc),
+                      value: highContrast,
+                      onChanged: settings.setHighContrast,
+                    ),
+                    const SizedBox(height: AppSpacing.l),
+                    AppSettingsTile(
+                      title: l10n.settingsPermissionHelp,
+                      semanticLabel: l10n.settingsPermissionHelp,
+                      icon: Icons.notifications_active_outlined,
+                      onTap: () => context.go(AppRoutes.permissionHelp),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Text(l10n.settingsAccount, style: AppTypography.meta),
+                    const SizedBox(height: AppSpacing.m),
+                    Material(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      child: ListTile(
+                        leading: const Icon(
+                          Icons.delete_outline,
                           color: AppColors.statusExpiring,
                         ),
+                        title: Text(
+                          l10n.settingsDeleteAccount,
+                          style: AppTypography.title.copyWith(
+                            color: AppColors.statusExpiring,
+                          ),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.go(AppRoutes.deleteAccount),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.go(AppRoutes.deleteAccount),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -115,32 +125,34 @@ class _LanguageOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    child: Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-            child: Row(
-              children: [
-                Expanded(child: Text(label, style: AppTypography.title)),
-                Icon(
-                  selected
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_off,
-                  color: selected ? AppColors.primary : AppColors.textSecondary,
+        button: true,
+        selected: selected,
+        child: Material(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(label, style: AppTypography.title)),
+                    Icon(
+                      selected
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_off,
+                      color: selected
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
