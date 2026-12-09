@@ -166,6 +166,16 @@ class FirebaseMedicineRepository
       reminderTimes: (data['reminderTimes'] as List<dynamic>? ?? const [])
           .whereType<String>()
           .toList(growable: false),
+      reminderDays: (data['reminderDays'] as List<dynamic>? ??
+              const <int>[0, 1, 2, 3, 4, 5, 6])
+          .whereType<num>()
+          .map((day) => day.toInt())
+          .where((day) => day >= 0 && day <= 6)
+          .toSet(),
+      doseAmount: (data['doseAmount'] as num?)?.toInt() ?? 1,
+      alarmEnabled: data['alarmEnabled'] as bool? ?? true,
+      courseStartDate: _readDate(data['courseStartDate']),
+      courseEndDate: _readDate(data['courseEndDate']),
       remindersPaused: data['remindersPaused'] as bool? ?? false,
       resumeAt: _readDate(data['resumeAt']),
       pausedAt: _readDate(data['pausedAt']),
@@ -189,6 +199,15 @@ class FirebaseMedicineRepository
         'doseInstruction': medicine.doseInstruction,
         'alertAt': medicine.alertAt,
         'reminderTimes': medicine.reminderTimes,
+        'reminderDays': medicine.reminderDays.toList()..sort(),
+        'doseAmount': medicine.doseAmount,
+        'alarmEnabled': medicine.alarmEnabled,
+        'courseStartDate': medicine.courseStartDate == null
+            ? null
+            : Timestamp.fromDate(medicine.courseStartDate!),
+        'courseEndDate': medicine.courseEndDate == null
+            ? null
+            : Timestamp.fromDate(medicine.courseEndDate!),
         'remindersPaused': medicine.remindersPaused,
         'resumeAt': medicine.resumeAt == null
             ? null

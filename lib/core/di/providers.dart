@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/history/presentation/history_provider.dart';
+import '../../features/reminders/presentation/medicine_reminder_sync_controller.dart';
 import '../utils/clock.dart';
 import '../../features/medicine/data/firebase_medicine_repository.dart';
 import '../../features/medicine/domain/repositories/medicine_repository.dart';
@@ -20,6 +21,11 @@ final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
 /// Text scale factor (1.0 = normal, 1.5 = 150%). Settings writes to this.
 final textScaleProvider = StateProvider<double>((ref) => 1.0);
 final highContrastProvider = StateProvider<bool>((ref) => false);
+
+/// The app entry point overrides this with the live medicine reminder sync.
+/// It remains a no-op in isolated widget tests that do not initialize Firebase.
+final medicineReminderSyncControllerProvider =
+    Provider<MedicineReminderSyncController?>((ref) => null);
 
 /// App-wide settings actions. Views call these; no view writes provider state.
 class AppSettingsController {

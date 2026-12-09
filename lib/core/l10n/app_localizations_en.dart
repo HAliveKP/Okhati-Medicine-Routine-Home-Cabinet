@@ -657,11 +657,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'To remind you when a dose is due.';
 
   @override
-  String get permissionsAlarms => 'Exact alarms';
+  String get permissionsAlarms => 'Restart-safe reminders';
 
   @override
   String get permissionsAlarmsBody =>
-      'So reminders fire on time, even offline or after restart.';
+      'So scheduled medicine reminders return after your device restarts.';
+
+  @override
+  String get permissionsNotificationsDenied =>
+      'Notifications are off. You can allow them in your phone settings.';
 
   @override
   String get permissionsCamera => 'Camera';
