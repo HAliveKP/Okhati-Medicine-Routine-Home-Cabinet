@@ -211,8 +211,9 @@
   "onboardingGetStarted": "Get started",
   "permissionsNotifications": "Notifications",
   "permissionsNotificationsBody": "To remind you when a dose is due.",
-  "permissionsAlarms": "Exact alarms",
-  "permissionsAlarmsBody": "So reminders fire on time, even offline or after restart.",
+  "permissionsAlarms": "Restart-safe reminders",
+  "permissionsAlarmsBody": "So scheduled medicine reminders return after your device restarts.",
+  "permissionsNotificationsDenied": "Notifications are off. You can allow them in your phone settings.",
   "permissionsCamera": "Camera",
   "permissionsCameraBody": "Only when you scan a medicine package.",
   "permissionsAllowContinue": "Allow and continue",
@@ -567,5 +568,15 @@
   "permissionHelpManualExact": "Open Settings, Apps, Special app access, Alarms & reminders, and Okhati. Allow alarms and reminders.",
   "permissionHelpManualBattery": "Open Settings, Apps, Okhati, Battery, then choose Unrestricted or Allow background activity.",
   "permissionHelpSamsung": "Samsung tip: Settings → Apps → Okhati → Battery. Choose Unrestricted. Also check Battery and device care → Background usage limits.",
-  "permissionHelpXiaomi": "Xiaomi tip: Settings → Apps → Manage apps → Okhati. Turn on Autostart, then set Battery saver to No restrictions."
+  "permissionHelpXiaomi": "Xiaomi tip: Settings → Apps → Manage apps → Okhati. Turn on Autostart, then set Battery saver to No restrictions.",
+  "scheduleEditorRemoveTime": "Remove reminder time",
+  "medicineDetailsPauseReminders": "Pause reminders",
+  "medicineDetailsRemindersPaused": "Reminders are paused",
+  "medicineDetailsRemindersActive": "Reminders are active",
+  "medicineDetailsSetResumeDate": "Set resume date",
+  "medicineDetailsClearResumeDate": "Clear resume date",
+  "medicineDetailsResumeOn": "Resume on {date}",
+  "@medicineDetailsResumeOn": {
+    "placeholders": {"date": {"type": "String"}}
+  }
 }

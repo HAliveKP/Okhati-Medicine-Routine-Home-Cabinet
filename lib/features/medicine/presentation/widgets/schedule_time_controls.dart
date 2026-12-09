@@ -22,12 +22,14 @@ class ScheduleTimeEditor extends StatelessWidget {
     super.key,
     required this.times,
     required this.addLabel,
+    required this.removeLabel,
     required this.onAdd,
     required this.onRemove,
   });
 
   final List<String> times;
   final String addLabel;
+  final String removeLabel;
   final ValueChanged<String> onAdd;
   final ValueChanged<String> onRemove;
 
@@ -45,7 +47,7 @@ class ScheduleTimeEditor extends StatelessWidget {
               ),
               backgroundColor: AppColors.primaryTint,
               onDeleted: () => onRemove(time),
-              deleteButtonTooltipMessage: addLabel,
+              deleteButtonTooltipMessage: removeLabel,
               side: BorderSide.none,
               materialTapTargetSize: MaterialTapTargetSize.padded,
             ),

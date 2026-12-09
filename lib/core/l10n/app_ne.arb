@@ -211,8 +211,9 @@
   "onboardingGetStarted": "सुरु गर्नुहोस्",
   "permissionsNotifications": "सूचनाहरू",
   "permissionsNotificationsBody": "मात्रा लिने समय हुँदा सम्झाउन।",
-  "permissionsAlarms": "ठ्याक्कै समयका अलार्म",
-  "permissionsAlarmsBody": "इन्टरनेट नभए पनि वा फोन फेरि सुरु हुँदा पनि समयमा सम्झना आउन।",
+  "permissionsAlarms": "पुनः सुरु भएपछि पनि रिमाइन्डर",
+  "permissionsAlarmsBody": "फोन पुनः सुरु भएपछि पनि औषधिका रिमाइन्डर फर्काउन।",
+  "permissionsNotificationsDenied": "सूचना बन्द छन्। फोनको सेटिङबाट अनुमति दिन सक्नुहुन्छ।",
   "permissionsCamera": "क्यामेरा",
   "permissionsCameraBody": "औषधिको प्याकेट स्क्यान गर्दा मात्र।",
   "permissionsAllowContinue": "अनुमति दिएर जारी राख्नुहोस्",
@@ -458,5 +459,15 @@
   "permissionHelpManualExact": "सेटिङ खोल्नुहोस्, एपहरू, विशेष एप पहुँच, अलार्म र रिमाइन्डर, अनि ओखती छान्नुहोस्। अनुमति दिनुहोस्।",
   "permissionHelpManualBattery": "सेटिङ खोल्नुहोस्, एपहरू, ओखती, ब्याट्री छान्नुहोस्। त्यसपछि रोकटोक नगर्ने वा ब्याकग्राउन्ड चल्न दिने छान्नुहोस्।",
   "permissionHelpSamsung": "Samsung सुझाव: सेटिङ → एपहरू → ओखती → ब्याट्रीमा गएर रोकटोक नगर्ने छान्नुहोस्। ब्याट्री र डिभाइस केयर → ब्याकग्राउन्ड प्रयोग सीमा पनि जाँच्नुहोस्।",
-  "permissionHelpXiaomi": "Xiaomi सुझाव: सेटिङ → एपहरू → एप व्यवस्थापन → ओखतीमा जानुहोस्। अटोस्टार्ट खुला गर्नुहोस् र ब्याट्री सेभरमा रोकटोक नगर्ने छान्नुहोस्।"
+  "permissionHelpXiaomi": "Xiaomi सुझाव: सेटिङ → एपहरू → एप व्यवस्थापन → ओखतीमा जानुहोस्। अटोस्टार्ट खुला गर्नुहोस् र ब्याट्री सेभरमा रोकटोक नगर्ने छान्नुहोस्।",
+  "scheduleEditorRemoveTime": "रिमाइन्डर समय हटाउनुहोस्",
+  "medicineDetailsPauseReminders": "रिमाइन्डर रोक्नुहोस्",
+  "medicineDetailsRemindersPaused": "रिमाइन्डर रोकिएको छ",
+  "medicineDetailsRemindersActive": "रिमाइन्डर सक्रिय छ",
+  "medicineDetailsSetResumeDate": "पुनः सुरु हुने मिति छान्नुहोस्",
+  "medicineDetailsClearResumeDate": "पुनः सुरु हुने मिति हटाउनुहोस्",
+  "medicineDetailsResumeOn": "{date} मा पुनः सुरु हुन्छ",
+  "@medicineDetailsResumeOn": {
+    "placeholders": {"date": {"type": "String"}}
+  }
 }
