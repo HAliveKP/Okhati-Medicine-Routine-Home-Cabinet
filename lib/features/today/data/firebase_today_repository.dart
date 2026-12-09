@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../../core/utils/clock.dart';
 import '../../history/domain/models/dose_log.dart' as history;
 import '../../history/domain/repositories/dose_history_repository.dart';
+import '../../reminders/domain/models/dose_log_request.dart';
 import '../../medicine/domain/models/medicine.dart';
 import '../../medicine/domain/repositories/medicine_repository.dart';
 import '../domain/models/dose.dart';
@@ -44,8 +45,8 @@ class FirebaseTodayRepository implements TodayRepository {
 
     for (final Medicine medicine in medicines) {
       if (medicine.remindersPaused &&
-          (medicine.remindersResumeAt == null ||
-              !now.isBefore(medicine.remindersResumeAt!))) {
+          medicine.remindersResumeAt != null &&
+          !now.isBefore(medicine.remindersResumeAt!)) {
         await medicineRepository.updateMedicine(
           medicine.copyWith(
             remindersPaused: false,
@@ -168,10 +169,16 @@ class FirebaseTodayRepository implements TodayRepository {
   }
 
   String _doseId(DateTime day, String medicineId, String time) =>
-      '${day.year.toString().padLeft(4, '0')}'
-      '${day.month.toString().padLeft(2, '0')}'
-      '${day.day.toString().padLeft(2, '0')}_$medicineId'
-      '_${time.replaceAll(':', '')}';
+      doseScheduleId(
+        medicineId,
+        DateTime(
+          day.year,
+          day.month,
+          day.day,
+          int.parse(time.split(':')[0]),
+          int.parse(time.split(':')[1]),
+        ),
+      );
 
   String _doseLabel(Medicine medicine) {
     final String? instruction = medicine.doseInstruction?.trim();

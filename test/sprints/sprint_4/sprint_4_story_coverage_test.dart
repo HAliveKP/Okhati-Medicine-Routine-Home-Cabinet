@@ -9,6 +9,7 @@ import 'package:okhati/features/reminders/data/dose_notification_coordinator.dar
 import 'package:okhati/features/reminders/data/fake_notification_scheduler.dart';
 import 'package:okhati/features/reminders/data/in_memory_dose_action_repository.dart';
 import 'package:okhati/features/reminders/domain/models/dose_log_request.dart';
+import 'package:okhati/features/reminders/presentation/reminder_action_handler.dart';
 import 'package:okhati/features/reminders/domain/repositories/notification_scheduler.dart';
 import 'package:okhati/features/settings/domain/repositories/account_deletion_repository.dart';
 import 'package:okhati/features/settings/presentation/views/privacy_and_data_view.dart';
@@ -54,9 +55,7 @@ void main() {
     expect(medicine.isScheduleActiveAt(DateTime(2026, 11, 24)), isFalse);
   });
 
-  test(
-      'US12 pausing schedule prevents reminders and missed candidates',
-      () {
+  test('US12 pausing schedule prevents reminders and missed candidates', () {
     final medicine = seedMedicines.first.copyWith(reminderDays: const {});
     expect(medicine.isScheduleActiveAt(clock.now()), isFalse);
     expect(medicine.isReminderDueAt(DateTime(2026, 11, 23, 8)), isFalse);
@@ -92,15 +91,28 @@ void main() {
     expect((await medicines.getMedicine('m1'))?.reminderTimes, ['06:45']);
     final scheduler = FakeNotificationScheduler();
     await scheduler.rescheduleAll([
-      MedicineSchedule(id: 'm1', title: 'Cetirizine', body: '10 mg', dates: [DateTime(2026, 11, 23, 6, 45)]),
+      MedicineSchedule(
+          id: 'm1',
+          title: 'Cetirizine',
+          body: '10 mg',
+          dates: [DateTime(2026, 11, 23, 6, 45)]),
     ]);
     expect(scheduler.schedules['m1'], [DateTime(2026, 11, 23, 6, 45)]);
   });
 
-  test('US15 replacing one schedule retains no old notification dates', () async {
+  test('US15 replacing one schedule retains no old notification dates',
+      () async {
     final scheduler = FakeNotificationScheduler();
-    await scheduler.replaceSchedule(medicineId: 'm1', title: 'A', body: '', dates: [DateTime(2026, 11, 23, 8)]);
-    await scheduler.replaceSchedule(medicineId: 'm1', title: 'A', body: '', dates: [DateTime(2026, 11, 24, 9)]);
+    await scheduler.replaceSchedule(
+        medicineId: 'm1',
+        title: 'A',
+        body: '',
+        dates: [DateTime(2026, 11, 23, 8)]);
+    await scheduler.replaceSchedule(
+        medicineId: 'm1',
+        title: 'A',
+        body: '',
+        dates: [DateTime(2026, 11, 24, 9)]);
     expect(scheduler.schedules['m1'], [DateTime(2026, 11, 24, 9)]);
   });
 
@@ -112,7 +124,8 @@ void main() {
     final schedule = <DateTime>[];
     for (var offset = 0; offset < 4; offset++) {
       final day = DateTime(2026, 11, 22 + offset);
-      if (medicine.isScheduleActiveAt(day) && medicine.reminderDays.contains(day.weekday - 1)) {
+      if (medicine.isScheduleActiveAt(day) &&
+          medicine.reminderDays.contains(day.weekday - 1)) {
         schedule.add(DateTime(day.year, day.month, day.day, 8));
       }
     }
@@ -120,17 +133,25 @@ void main() {
   });
 
   test('US12 paused schedule has no restored pending dates', () async {
-    final medicine = (await medicines.getMedicine('m1'))!.copyWith(remindersPaused: true);
+    final medicine =
+        (await medicines.getMedicine('m1'))!.copyWith(remindersPaused: true);
     final scheduler = FakeNotificationScheduler();
     await scheduler.rescheduleAll([
-      MedicineSchedule(id: medicine.id, title: medicine.name, body: medicine.strength, dates: medicine.remindersPaused ? [] : [clock.now().add(const Duration(days: 1))]),
+      MedicineSchedule(
+          id: medicine.id,
+          title: medicine.name,
+          body: medicine.strength,
+          dates: medicine.remindersPaused
+              ? []
+              : [clock.now().add(const Duration(days: 1))]),
     ]);
     expect(scheduler.schedules[medicine.id], isEmpty);
   });
 
   test('US01 settings preferences survive repository reload', () async {
     final repository = MemoryAppPreferencesRepository();
-    await repository.save(const AppPreferences(languageCode: 'ne', textScale: 1.5, highContrast: true));
+    await repository.save(const AppPreferences(
+        languageCode: 'ne', textScale: 1.5, highContrast: true));
     final loaded = await repository.load();
     expect(loaded.languageCode, 'ne');
     expect(loaded.textScale, 1.5);
@@ -156,23 +177,34 @@ void main() {
     expect(saved.isScheduleActiveAt(DateTime(2026, 11, 23)), isTrue);
   });
 
-  test('US15 taken dose is logged, cancels its notification, and is skipped on reschedule', () async {
+  test(
+      'US15 taken dose is logged, cancels its notification, and is skipped on reschedule',
+      () async {
     final clock = FakeClock(DateTime(2026, 11, 22, 10));
-    final logs = InMemoryDoseActionRepository(quantities: <String, int>{'m1': 5});
+    final logs =
+        InMemoryDoseActionRepository(quantities: <String, int>{'m1': 5});
     final scheduler = FakeNotificationScheduler();
     final coordinator = DoseNotificationCoordinator(
-      clock: clock, scheduler: scheduler, logs: logs,
+      clock: clock,
+      scheduler: scheduler,
+      logs: logs,
     );
 
     await scheduler.replaceSchedule(
-      medicineId: 'm1', title: 'A', body: '',
+      medicineId: 'm1',
+      title: 'A',
+      body: '',
       dates: <DateTime>[DateTime(2026, 11, 22, 8, 0)],
     );
     expect(scheduler.schedules['m1'], [DateTime(2026, 11, 22, 8, 0)]);
 
     final request = DoseLogRequest(
-      medicineId: 'm1', scheduleId: 's1', profileId: 'p1',
-      scheduledAt: DateTime(2026, 11, 22, 8, 0), doseAmount: 1, loggedBy: 'p1',
+      medicineId: 'm1',
+      scheduleId: 's1',
+      profileId: 'p1',
+      scheduledAt: DateTime(2026, 11, 22, 8, 0),
+      doseAmount: 1,
+      loggedBy: 'p1',
     );
     expect(await coordinator.recordTaken(request), isTrue);
     expect(scheduler.schedules['m1'] ?? <DateTime>[], isEmpty);
@@ -180,7 +212,9 @@ void main() {
 
     await coordinator.rescheduleAll(<MedicineSchedule>[
       MedicineSchedule(
-        id: 'm1', title: 'A', body: '',
+        id: 'm1',
+        title: 'A',
+        body: '',
         dates: <DateTime>[
           DateTime(2026, 11, 22, 8, 0),
           DateTime(2026, 11, 23, 8, 0),
@@ -190,57 +224,143 @@ void main() {
     expect(scheduler.schedules['m1'], [DateTime(2026, 11, 23, 8, 0)]);
   });
 
-  test('US15 skipped dose also cancels its notification', () async {
-    final clock = FakeClock(DateTime(2026, 11, 22, 10));
-    final logs = InMemoryDoseActionRepository(quantities: <String, int>{'m1': 5});
+  test(
+      'US15 notification Taken and Skip actions log the scheduled dose and cancel its alert',
+      () async {
+    final logs =
+        InMemoryDoseActionRepository(quantities: <String, int>{'m1': 5});
     final scheduler = FakeNotificationScheduler();
-    final coordinator = DoseNotificationCoordinator(
-      clock: clock, scheduler: scheduler, logs: logs,
+    final handler = ReminderActionHandler(logs, scheduler);
+    final request = DoseLogRequest(
+      medicineId: 'm1',
+      scheduleId: doseScheduleId('m1', DateTime(2026, 11, 22, 8)),
+      profileId: 'p1',
+      scheduledAt: DateTime(2026, 11, 22, 8),
+      doseAmount: 1,
+      loggedBy: 'p1',
     );
     await scheduler.replaceSchedule(
-      medicineId: 'm1', title: 'A', body: '',
+      medicineId: 'm1',
+      title: 'A',
+      body: '',
+      dates: <DateTime>[request.scheduledAt],
+    );
+
+    expect(
+      await handler.handle(
+          action: 'taken', payload: encodeDoseRequest(request)),
+      isTrue,
+    );
+    expect(scheduler.schedules['m1'], isNull);
+    expect(logs.quantities['m1'], 4);
+    expect(
+      await handler.handle(
+          action: 'taken', payload: encodeDoseRequest(request)),
+      isFalse,
+    );
+    expect(logs.quantities['m1'], 4);
+
+    final skipAt = DateTime(2026, 11, 22, 9);
+    final skipRequest = DoseLogRequest(
+      medicineId: 'm1',
+      scheduleId: doseScheduleId('m1', skipAt),
+      profileId: 'p1',
+      scheduledAt: skipAt,
+      doseAmount: 1,
+      loggedBy: 'p1',
+    );
+    await scheduler.replaceSchedule(
+      medicineId: 'm1',
+      title: 'A',
+      body: '',
+      dates: <DateTime>[skipAt],
+    );
+    expect(
+      await handler.handle(
+          action: 'skip', payload: encodeDoseRequest(skipRequest)),
+      isTrue,
+    );
+    expect(scheduler.schedules['m1'], isNull);
+    expect(logs.quantities['m1'], 4);
+  });
+
+  test('US15 skipped dose also cancels its notification', () async {
+    final clock = FakeClock(DateTime(2026, 11, 22, 10));
+    final logs =
+        InMemoryDoseActionRepository(quantities: <String, int>{'m1': 5});
+    final scheduler = FakeNotificationScheduler();
+    final coordinator = DoseNotificationCoordinator(
+      clock: clock,
+      scheduler: scheduler,
+      logs: logs,
+    );
+    await scheduler.replaceSchedule(
+      medicineId: 'm1',
+      title: 'A',
+      body: '',
       dates: <DateTime>[DateTime(2026, 11, 22, 9, 0)],
     );
     final request = DoseLogRequest(
-      medicineId: 'm1', scheduleId: 's1', profileId: 'p1',
-      scheduledAt: DateTime(2026, 11, 22, 9, 0), doseAmount: 1, loggedBy: 'p1',
+      medicineId: 'm1',
+      scheduleId: 's1',
+      profileId: 'p1',
+      scheduledAt: DateTime(2026, 11, 22, 9, 0),
+      doseAmount: 1,
+      loggedBy: 'p1',
     );
     expect(await coordinator.recordSkipped(request), isTrue);
     expect(scheduler.schedules['m1'] ?? <DateTime>[], isEmpty);
   });
 
-  test('US15 doses logged on another day are not skipped on reschedule today', () async {
+  test('US15 doses logged on another day are not skipped on reschedule today',
+      () async {
     final clock = FakeClock(DateTime(2026, 11, 22, 10));
-    final logs = InMemoryDoseActionRepository(quantities: <String, int>{'m1': 5});
+    final logs =
+        InMemoryDoseActionRepository(quantities: <String, int>{'m1': 5});
     final scheduler = FakeNotificationScheduler();
     final coordinator = DoseNotificationCoordinator(
-      clock: clock, scheduler: scheduler, logs: logs,
+      clock: clock,
+      scheduler: scheduler,
+      logs: logs,
     );
     final yesterday = DateTime(2026, 11, 21, 8, 0);
     final request = DoseLogRequest(
-      medicineId: 'm1', scheduleId: 's1', profileId: 'p1',
-      scheduledAt: yesterday, doseAmount: 1, loggedBy: 'p1',
+      medicineId: 'm1',
+      scheduleId: 's1',
+      profileId: 'p1',
+      scheduledAt: yesterday,
+      doseAmount: 1,
+      loggedBy: 'p1',
     );
     expect(await coordinator.recordTaken(request), isTrue);
     expect(coordinator.isLoggedToday('m1', yesterday), isFalse);
     await coordinator.rescheduleAll(<MedicineSchedule>[
-      MedicineSchedule(id: 'm1', title: 'A', body: '', dates: <DateTime>[yesterday]),
+      MedicineSchedule(
+          id: 'm1', title: 'A', body: '', dates: <DateTime>[yesterday]),
     ]);
     expect(scheduler.schedules['m1'], [yesterday]);
   });
 
-  test('US12 pausing cancels notifications and resume schedules future doses only', () async {
+  test(
+      'US12 pausing cancels notifications and resume schedules future doses only',
+      () async {
     final clock = FakeClock(DateTime(2026, 11, 22, 10));
     final medicines = MockMedicineRepository.withSeed(
-      clock, <Medicine>[seedMedicines.first],
+      clock,
+      <Medicine>[seedMedicines.first],
     );
     final scheduler = FakeNotificationScheduler();
     final model = MedicineDetailsViewModel(
-      repository: medicines, medicineId: 'm1', scheduler: scheduler, clock: clock,
+      repository: medicines,
+      medicineId: 'm1',
+      scheduler: scheduler,
+      clock: clock,
     );
     await model.load();
     await scheduler.replaceSchedule(
-      medicineId: 'm1', title: 'Cetirizine', body: '10 mg',
+      medicineId: 'm1',
+      title: 'Cetirizine',
+      body: '10 mg',
       dates: <DateTime>[DateTime(2026, 11, 23, 8, 0)],
     );
     expect(scheduler.schedules['m1'] ?? <DateTime>[], isNotEmpty);
@@ -256,14 +376,19 @@ void main() {
     expect(scheduled.every((d) => d.isAfter(clock.now())), isTrue);
   });
 
-  test('US12 dated resume keeps medicine paused until the resume date', () async {
+  test('US12 dated resume keeps medicine paused until the resume date',
+      () async {
     final clock = FakeClock(DateTime(2026, 11, 22, 10));
     final medicines = MockMedicineRepository.withSeed(
-      clock, <Medicine>[seedMedicines.first],
+      clock,
+      <Medicine>[seedMedicines.first],
     );
     final scheduler = FakeNotificationScheduler();
     final model = MedicineDetailsViewModel(
-      repository: medicines, medicineId: 'm1', scheduler: scheduler, clock: clock,
+      repository: medicines,
+      medicineId: 'm1',
+      scheduler: scheduler,
+      clock: clock,
     );
     await model.load();
     final resumeAt = DateTime(2026, 11, 25);
@@ -275,12 +400,14 @@ void main() {
 
   test('US59 account deletion failure enum covers every outcome', () {
     expect(AccountDeletionFailure.values, hasLength(4));
-    expect(AccountDeletionFailure.values, containsAll(<AccountDeletionFailure>[
-      AccountDeletionFailure.signedOut,
-      AccountDeletionFailure.transferFamilyOwnership,
-      AccountDeletionFailure.reauthenticationRequired,
-      AccountDeletionFailure.failed,
-    ]));
+    expect(
+        AccountDeletionFailure.values,
+        containsAll(<AccountDeletionFailure>[
+          AccountDeletionFailure.signedOut,
+          AccountDeletionFailure.transferFamilyOwnership,
+          AccountDeletionFailure.reauthenticationRequired,
+          AccountDeletionFailure.failed,
+        ]));
   });
 
   test('US59 account deletion exception carries its failure', () {
@@ -293,7 +420,8 @@ void main() {
   testWidgets('US60 privacy notice is rendered in English', (tester) async {
     await pumpWidgetWithL10n(tester, const PrivacyAndDataView());
     expect(find.textContaining('Minimal data sent to AI'), findsOneWidget);
-    expect(find.textContaining('Shown at first run and in Settings'), findsOneWidget);
+    expect(find.textContaining('Shown at first run and in Settings'),
+        findsOneWidget);
   });
 
   test('US60 privacy notice exists in both localizations', () {

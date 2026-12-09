@@ -12,7 +12,8 @@ class ReminderActionHandler {
   final DoseActionRepository repository;
   final NotificationScheduler scheduler;
 
-  Future<bool> handle({required String action, required String? payload}) async {
+  Future<bool> handle(
+      {required String action, required String? payload}) async {
     if (payload == null || payload.isEmpty) return false;
     final DoseLogRequest request = decodeDoseRequest(payload);
     final bool logged = action == 'taken'
@@ -43,3 +44,12 @@ DoseLogRequest decodeDoseRequest(String payload) {
     loggedBy: parts[5],
   );
 }
+
+String encodeDoseRequest(DoseLogRequest request) => <String>[
+      request.medicineId,
+      request.scheduleId,
+      request.profileId,
+      request.scheduledAt.toIso8601String(),
+      request.doseAmount.toString(),
+      request.loggedBy,
+    ].join('|');

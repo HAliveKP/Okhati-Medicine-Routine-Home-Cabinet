@@ -835,6 +835,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSkip => 'Skip';
 
   @override
+  String get doseActionTaken => 'Taken';
+
+  @override
   String get commonSearch => 'Search';
 
   @override

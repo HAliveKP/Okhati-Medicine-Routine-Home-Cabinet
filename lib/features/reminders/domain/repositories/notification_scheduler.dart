@@ -1,5 +1,3 @@
-import '../../../medicine/domain/models/medicine.dart';
-
 abstract interface class NotificationScheduler {
   Future<bool> requestPermissions();
   Future<void> initialize();

@@ -1628,6 +1628,12 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get commonSkip;
 
+  /// No description provided for @doseActionTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get doseActionTaken;
+
   /// No description provided for @commonSearch.
   ///
   /// In en, this message translates to:

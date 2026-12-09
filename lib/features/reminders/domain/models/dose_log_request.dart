@@ -16,3 +16,11 @@ class DoseLogRequest {
   final int doseAmount;
   final String loggedBy;
 }
+
+/// Stable daily dose document ID shared by Today and notification scheduling.
+String doseScheduleId(String medicineId, DateTime at) =>
+    '${at.year.toString().padLeft(4, '0')}'
+    '${at.month.toString().padLeft(2, '0')}'
+    '${at.day.toString().padLeft(2, '0')}_$medicineId'
+    '_${at.hour.toString().padLeft(2, '0')}'
+    '${at.minute.toString().padLeft(2, '0')}';

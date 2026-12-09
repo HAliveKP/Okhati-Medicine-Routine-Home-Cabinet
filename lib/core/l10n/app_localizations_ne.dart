@@ -831,6 +831,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get commonSkip => 'छोड्नुहोस्';
 
   @override
+  String get doseActionTaken => 'लिइयो';
+
+  @override
   String get commonSearch => 'खोज्नुहोस्';
 
   @override
@@ -1409,14 +1412,14 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get privacyNoticeBody =>
-      'ओोकुटी तपाणी कुमाँ राज्य नाम फित्या रुभाटी नाम उपाट्य फाइमेन्यु राज्या तस्ट्रिमाचेन्य राज्या राज्या द्वाराणी प्रभाचे में गढ़्राच्यित्र में इसंख्या द्वारा प्रभाचेन्य्र में अनुसार व्ययोज प्रभाचे में अनुसार क्रमांचे मांग्री साथान्य अनुसार.';
+      'Okhati ले तपाईंका औषधि, खुराकको अभिलेख र तस्बिरहरू तपाईंको यन्त्रमा र तपाईंको निजी Firebase परियोजनामा सुरक्षित राख्छ। तपाईंले प्रश्न सोध्दा मात्र न्यूनतम प्रयोगसम्बन्धी जानकारी AI सहायकलाई पठाइन्छ; खुराक र निदानसम्बन्धी प्रश्नहरूको उत्तर दिइँदैन।';
 
   @override
   String get privacyMinimalData => 'एनापांग द्वारा प्रभाचे';
 
   @override
   String get privacyFirstRun =>
-      'पार्जियम च्यांगां रुभाटी राज्या द्वारा प्रभाचेन्य संग्री तपाणी.';
+      'यो सूचना पहिलो पटक प्रयोग गर्दा र सेटिङ्समा देखाइन्छ।';
 
   @override
   String get settingsPrivacyNotice => 'गढ़्राचे रुभाटी राज्या';
