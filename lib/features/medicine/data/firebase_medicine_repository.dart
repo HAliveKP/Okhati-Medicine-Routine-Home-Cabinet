@@ -166,6 +166,9 @@ class FirebaseMedicineRepository
       reminderTimes: (data['reminderTimes'] as List<dynamic>? ?? const [])
           .whereType<String>()
           .toList(growable: false),
+      remindersPaused: data['remindersPaused'] as bool? ?? false,
+      resumeAt: _readDate(data['resumeAt']),
+      pausedAt: _readDate(data['pausedAt']),
       takenLast7Days: (data['takenLast7Days'] as num?)?.toInt() ?? 0,
       missedLast7Days: (data['missedLast7Days'] as num?)?.toInt() ?? 0,
     );
@@ -186,6 +189,13 @@ class FirebaseMedicineRepository
         'doseInstruction': medicine.doseInstruction,
         'alertAt': medicine.alertAt,
         'reminderTimes': medicine.reminderTimes,
+        'remindersPaused': medicine.remindersPaused,
+        'resumeAt': medicine.resumeAt == null
+            ? null
+            : Timestamp.fromDate(medicine.resumeAt!),
+        'pausedAt': medicine.pausedAt == null
+            ? null
+            : Timestamp.fromDate(medicine.pausedAt!),
         'takenLast7Days': medicine.takenLast7Days,
         'missedLast7Days': medicine.missedLast7Days,
       };

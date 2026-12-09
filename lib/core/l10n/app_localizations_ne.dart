@@ -185,6 +185,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get scheduleEditorAddTime => 'समय थप्नुहोस्';
 
   @override
+  String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
+
+  @override
   String get scheduleEditorDays => 'दिन';
 
   @override
@@ -890,6 +893,24 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get medicineDetailsReminders => 'रिमाइन्डरहरू';
+
+  @override
+  String get medicineDetailsPauseReminders => 'रिमाइन्डर रोक्नुहोस्';
+
+  @override
+  String get medicineDetailsRemindersPaused => 'रिमाइन्डर रोकिएको छ';
+
+  @override
+  String get medicineDetailsRemindersActive => 'रिमाइन्डर सक्रिय छ';
+
+  @override
+  String get medicineDetailsSetResumeDate => 'पुनः सुरु हुने मिति छान्नुहोस्';
+
+  @override
+  String get medicineDetailsClearResumeDate => 'पुनः सुरु हुने मिति हटाउनुहोस्';
+
+  @override
+  String medicineDetailsResumeOn(String date) => '$date मा पुनः सुरु हुन्छ';
 
   @override
   String medicineDetailsTakenMissed(int taken, int missed) {

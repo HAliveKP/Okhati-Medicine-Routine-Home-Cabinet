@@ -187,6 +187,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleEditorAddTime => 'Add time';
 
   @override
+  String get scheduleEditorRemoveTime => 'Remove reminder time';
+
+  @override
   String get scheduleEditorDays => 'DAYS';
 
   @override
@@ -894,6 +897,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get medicineDetailsReminders => 'Reminders';
+
+  @override
+  String get medicineDetailsPauseReminders => 'Pause reminders';
+
+  @override
+  String get medicineDetailsRemindersPaused => 'Reminders are paused';
+
+  @override
+  String get medicineDetailsRemindersActive => 'Reminders are active';
+
+  @override
+  String get medicineDetailsSetResumeDate => 'Set resume date';
+
+  @override
+  String get medicineDetailsClearResumeDate => 'Clear resume date';
+
+  @override
+  String medicineDetailsResumeOn(String date) => 'Resume on $date';
 
   @override
   String medicineDetailsTakenMissed(int taken, int missed) {
