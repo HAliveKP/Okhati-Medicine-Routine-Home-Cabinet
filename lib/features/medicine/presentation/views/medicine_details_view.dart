@@ -63,9 +63,12 @@ class MedicineDetailsView extends ConsumerWidget {
                               icon: Icons.sell_outlined,
                               title: l10n.medicineDetailsConditionTag,
                               subtitle: l10n.medicineDetailsNotDiagnosis,
-                              trailing: medicine.conditionTag,
-                              onTap: () =>
-                                  context.push(AppRoutes.conditionTags),
+                              trailing: medicine.allConditionTags.isEmpty
+                                  ? null
+                                  : medicine.allConditionTags.join(', '),
+                              onTap: () => context.push(
+                                AppRoutes.conditionTagsFor(medicineId),
+                              ),
                             ),
                             const SizedBox(height: 12),
                             MedicineDetailsActionRow(

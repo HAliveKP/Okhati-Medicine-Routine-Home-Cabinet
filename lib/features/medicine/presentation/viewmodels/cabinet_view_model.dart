@@ -29,8 +29,8 @@ class CabinetState {
   final List<Medicine> medicines;
 
   List<String> get conditions => medicines
-      .map((Medicine medicine) => medicine.conditionTag?.trim())
-      .whereType<String>()
+      .expand((Medicine medicine) => medicine.allConditionTags)
+      .map((String tag) => tag.trim())
       .where((String tag) => tag.isNotEmpty)
       .toSet()
       .toList(growable: false)
@@ -47,16 +47,26 @@ class CabinetState {
             CabinetFilter.expiring =>
               medicine.status == MedicineStatus.expiring,
             CabinetFilter.expired => medicine.status == MedicineStatus.expired,
+            CabinetFilter.good => medicine.status == MedicineStatus.good,
+            CabinetFilter.due => medicine.status == MedicineStatus.due,
+            CabinetFilter.taken => medicine.status == MedicineStatus.taken,
+            CabinetFilter.missed => medicine.status == MedicineStatus.missed,
+            CabinetFilter.completed => medicine.status == MedicineStatus.completed,
           };
           if (!matchesFilter) return false;
           if (conditionFilter != null &&
-              medicine.conditionTag?.trim().toLowerCase() !=
-                  conditionFilter!.trim().toLowerCase()) {
+              !medicine.allConditionTags.any(
+                (String tag) =>
+                    tag.trim().toLowerCase() ==
+                    conditionFilter!.trim().toLowerCase(),
+              )) {
             return false;
           }
           if (needle.isEmpty) return true;
           return medicine.name.toLowerCase().contains(needle) ||
-              (medicine.conditionTag?.toLowerCase().contains(needle) ?? false);
+              medicine.allConditionTags.any(
+                (tag) => tag.toLowerCase().contains(needle),
+              );
         })
         .toList(growable: false);
   }

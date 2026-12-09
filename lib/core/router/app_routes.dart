@@ -40,6 +40,8 @@ abstract class AppRoutes {
   static String medicine(String id) => '/medicine/$id';
   static String scheduleEditorForMedicine(String id) =>
       '/schedule-editor?medicineId=${Uri.encodeComponent(id)}';
+  static String conditionTagsFor(String medicineId) =>
+      '$conditionTags?medicineId=${Uri.encodeComponent(medicineId)}';
   static String member(String id) => '/member/$id';
   static String snoozeAt(int minutes) => '/snooze?minutes=$minutes';
 }

@@ -1,5 +1,5 @@
 /// Import this enum instead of redefining it. Pure Dart — no Flutter import.
-enum MedicineStatus { good, due, lowStock, expiring, expired }
+enum MedicineStatus { good, due, lowStock, expiring, expired, taken, missed, completed }
 
 /// Display-ready label ARB key for each status. Keep these in sync with ARB.
 extension MedicineStatusLabel on MedicineStatus {
@@ -9,12 +9,15 @@ extension MedicineStatusLabel on MedicineStatus {
     MedicineStatus.lowStock => 'statusLowStock',
     MedicineStatus.expiring => 'statusExpiring',
     MedicineStatus.expired => 'statusExpired',
+    MedicineStatus.taken => 'statusTaken',
+    MedicineStatus.missed => 'statusMissed',
+    MedicineStatus.completed => 'statusCompleted',
   };
 }
 
-/// Derives the cabinet status from the quantity and expiry date.
+/// Derives the inventory status from the quantity and expiry date.
 ///
-/// Expired wins over expiring, which wins over low stock.
+/// Completed wins over expired, which wins over expiring and low stock.
 MedicineStatus statusFor({
   required int quantity,
   required DateTime expiryDate,
@@ -27,6 +30,7 @@ MedicineStatus statusFor({
     expiryDate.month,
     expiryDate.day,
   );
+  if (quantity <= 0) return MedicineStatus.completed;
   if (expiryDay.isBefore(today)) return MedicineStatus.expired;
   if (expiryDay.difference(today).inDays <= 30) {
     return MedicineStatus.expiring;

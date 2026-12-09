@@ -69,8 +69,8 @@ class MedicineDetailsSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String? tag = medicine.conditionTag;
-    final String subtitle = tag == null || tag.isEmpty
+    final String tag = medicine.allConditionTags.join(', ');
+    final String subtitle = tag.isEmpty
         ? l10n.medicineDetailsFormOnly(medicine.form ?? '')
         : l10n.medicineDetailsFormTag(medicine.form ?? '', tag);
 
