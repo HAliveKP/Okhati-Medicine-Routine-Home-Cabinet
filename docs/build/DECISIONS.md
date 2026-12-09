@@ -1,4 +1,4 @@
-﻿# Decisions
+# Decisions
 
 - 2026-11-23: The current design source is the offline export folder `Okhati_desgn`; do not call Figma MCP. All 39 readable PNGs were copied without altering originals to `docs/design/screens/`.
 - 2026-11-23: The 35 portrait exports are exactly 780 × 1688 px. The common device frame is 390 × 844 dp at 2× (780/390 = 2); four landscape title strips are flow notes and their scale is unknown.
@@ -13,3 +13,6 @@
 - 2026-11-23: Follow-up outside the sandbox completed `flutter analyze --no-pub` with no issues and `flutter test` with all 36 existing tests passing; this supersedes the earlier stalled analyzer attempt.
 - 2026-11-23: Local AVD creation using the already-installed API 37 image was requested for Android QA and rejected at the permission gate. Do not retry; use available test artifacts and report emulator QA as blocked.
 - 2026-11-23: Measured Invite.png QR frame as about 458 × 458 px (229 dp) and black QR mark as 392 × 392 px (196 dp) on the 2× export; added `AppSizes.inviteQrTile=230` and `AppSizes.inviteQrCode=196`.
+
+- 2026-12-07: Implement US04 and US05 from `Okhati.xlsx` as mock schedule configuration. The supplied UI-only scope prohibits real notifications, so offline background delivery and schedule restoration after process restart remain open.
+- 2026-12-07: The Codex kit says commits are made by the human, but the user explicitly requested two commits for US04 and US05. Follow the latest direct request, create two local commits, and do not push because this request does not ask for a push.

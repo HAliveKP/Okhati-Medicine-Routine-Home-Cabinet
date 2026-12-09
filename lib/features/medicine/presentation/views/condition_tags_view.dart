@@ -10,10 +10,17 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_top_bar.dart';
+import '../../domain/models/medicine.dart';
+import '../viewmodels/medicine_details_view_model.dart';
+import '../viewmodels/medicine_entry_provider.dart';
 import '../viewmodels/medicine_entry_view_model.dart';
+import '../widgets/condition_tag_widgets.dart';
 
 class ConditionTagsView extends ConsumerStatefulWidget {
-  const ConditionTagsView({super.key});
+  const ConditionTagsView({super.key, this.medicineId});
+
+  final String? medicineId;
+
   @override
   ConsumerState<ConditionTagsView> createState() => _ConditionTagsViewState();
 }
@@ -21,6 +28,8 @@ class ConditionTagsView extends ConsumerStatefulWidget {
 class _ConditionTagsViewState extends ConsumerState<ConditionTagsView> {
   final TextEditingController _search = TextEditingController();
   String _query = '';
+  List<String>? _editingTags;
+  bool _isSaving = false;
   @override
   void dispose() {
     _search.dispose();
@@ -34,8 +43,22 @@ class _ConditionTagsViewState extends ConsumerState<ConditionTagsView> {
     final MedicineEntryViewModel model = ref.read(
       medicineEntryViewModelProvider.notifier,
     );
-    final List<_TagOption> options = _options(l10n);
-    final List<_TagOption> visible = options
+    final MedicineDetailsState? detailsState = widget.medicineId == null
+        ? null
+        : ref.watch(medicineDetailsViewModelProvider(widget.medicineId!));
+    final MedicineDetailsViewModel? detailsModel = widget.medicineId == null
+        ? null
+        : ref.read(
+            medicineDetailsViewModelProvider(widget.medicineId!).notifier);
+    final Medicine? editingMedicine = detailsState?.medicine;
+    if (editingMedicine != null && _editingTags == null) {
+      _editingTags = List<String>.of(editingMedicine.allConditionTags);
+    }
+    final List<String> selectedTags = widget.medicineId == null
+        ? state.conditionTags
+        : (_editingTags ?? const <String>[]);
+    final List<ConditionTagOption> options = conditionTagOptions(l10n);
+    final List<ConditionTagOption> visible = options
         .where((tag) => tag.label.toLowerCase().contains(_query.toLowerCase()))
         .toList();
     return Scaffold(
@@ -50,7 +73,7 @@ class _ConditionTagsViewState extends ConsumerState<ConditionTagsView> {
               child: AppTopBar(
                 title: l10n.conditionTagsTitle,
                 backLabel: l10n.commonBack,
-                onBack: () => context.go(AppRoutes.addMedicine),
+                onBack: () => _back(context),
               ),
             ),
             Expanded(
@@ -86,18 +109,16 @@ class _ConditionTagsViewState extends ConsumerState<ConditionTagsView> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.l),
-                  for (final _TagOption option in visible) ...[
-                    _TagTile(
+                  for (final ConditionTagOption option in visible) ...[
+                    ConditionTagTile(
                       option: option,
-                      selected: state.conditionTag == option.label,
-                      onTap: () => model.setConditionTag(option.label),
+                      selected: selectedTags.contains(option.label),
+                      onTap: () => _toggleTag(option.label, model),
                     ),
                     const SizedBox(height: AppSpacing.s),
                   ],
-                  TextButton.icon(
-                    onPressed: () => _createTag(context, model),
-                    icon: const Icon(Icons.add),
-                    label: Text(l10n.conditionTagsNewTag),
+                  ConditionTagCreateButton(
+                    onCreate: (value) => _toggleTag(value, model),
                   ),
                 ],
               ),
@@ -106,7 +127,10 @@ class _ConditionTagsViewState extends ConsumerState<ConditionTagsView> {
               padding: const EdgeInsets.all(AppSpacing.pageInset),
               child: AppButton(
                 text: l10n.commonDone,
-                onPressed: () => context.go(AppRoutes.addMedicine),
+                onPressed: _isSaving ||
+                        (widget.medicineId != null && editingMedicine == null)
+                    ? null
+                    : () => _finish(context, editingMedicine, detailsModel),
               ),
             ),
           ],
@@ -115,88 +139,52 @@ class _ConditionTagsViewState extends ConsumerState<ConditionTagsView> {
     );
   }
 
-  List<_TagOption> _options(AppLocalizations l10n) => <_TagOption>[
-    _TagOption(l10n.conditionTagCold, AppColors.statusLowStock),
-    _TagOption(l10n.conditionTagAllergy, AppColors.statusGood),
-    _TagOption(l10n.conditionTagPain, AppColors.statusExpiring),
-    _TagOption(l10n.conditionTagVitamin, AppColors.statusDue),
-    _TagOption(l10n.conditionTagBloodPressure, AppColors.primary),
-  ];
-  Future<void> _createTag(
+  void _back(BuildContext context) {
+    if (widget.medicineId == null) {
+      context.go(AppRoutes.addMedicine);
+    } else {
+      context.pop();
+    }
+  }
+
+  void _toggleTag(String value, MedicineEntryViewModel model) {
+    if (widget.medicineId == null) {
+      model.toggleConditionTag(value);
+      return;
+    }
+    setState(() {
+      final List<String> tags = List<String>.of(_editingTags ?? const []);
+      if (!tags.remove(value)) tags.add(value);
+      _editingTags = tags;
+    });
+  }
+
+  Future<void> _finish(
     BuildContext context,
-    MedicineEntryViewModel model,
+    Medicine? medicine,
+    MedicineDetailsViewModel? detailsModel,
   ) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final TextEditingController controller = TextEditingController();
-    final String? value = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.conditionTagsNewTag),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(labelText: l10n.conditionTagsTitle),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => context.pop(),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => context.pop(controller.text.trim()),
-            child: Text(l10n.commonSave),
-          ),
-        ],
+    if (medicine == null || detailsModel == null) {
+      context.go(AppRoutes.addMedicine);
+      return;
+    }
+    setState(() => _isSaving = true);
+    final bool saved = await detailsModel.updateMedicine(
+      medicine.copyWith(
+        conditionTag: _editingTags == null || _editingTags!.isEmpty
+            ? ''
+            : _editingTags!.first,
+        conditionTags: List<String>.of(_editingTags ?? const []),
       ),
     );
-    controller.dispose();
-    if (value != null && value.isNotEmpty) model.setConditionTag(value);
+    if (!context.mounted) return;
+    setState(() => _isSaving = false);
+    if (saved) {
+      context.pop();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).commonErrorBody)),
+      );
+    }
   }
-}
-
-class _TagOption {
-  const _TagOption(this.label, this.color);
-  final String label;
-  final Color color;
-}
-
-class _TagTile extends StatelessWidget {
-  const _TagTile({
-    required this.option,
-    required this.selected,
-    required this.onTap,
-  });
-  final _TagOption option;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Material(
-    color: AppColors.surface,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-      side: BorderSide(
-        color: selected ? AppColors.primary : AppColors.line,
-        width: selected ? AppSizes.selectedBorderWidth : 1,
-      ),
-    ),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-      child: SizedBox(
-        height: AppSizes.buttonHeight,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-          child: Row(
-            children: [
-              Icon(Icons.circle, size: AppSpacing.l, color: option.color),
-              const SizedBox(width: AppSpacing.l),
-              Expanded(child: Text(option.label, style: AppTypography.title)),
-              if (selected) const Icon(Icons.check, color: AppColors.primary),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }

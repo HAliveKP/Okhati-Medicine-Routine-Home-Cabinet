@@ -12,6 +12,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../domain/models/medicine.dart';
+import '../viewmodels/medicine_entry_provider.dart';
 import '../viewmodels/medicine_entry_view_model.dart';
 import '../widgets/medicine_entry_field.dart';
 import '../widgets/medicine_photo_picker_widget.dart';
@@ -182,7 +183,7 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                   const SizedBox(height: AppSpacing.l),
                   MedicineEntryTile(
                     icon: Icons.sell_outlined,
-                    title: state.conditionTag ?? l10n.addMedicineConditionTag,
+                    title: state.conditionTags.isEmpty ? l10n.addMedicineConditionTag : state.conditionTags.join(', '),
                     subtitle: l10n.conditionTagsTitle,
                     onTap: () => context.go(AppRoutes.conditionTags),
                   ),

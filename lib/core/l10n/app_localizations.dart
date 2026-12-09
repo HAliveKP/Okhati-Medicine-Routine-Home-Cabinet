@@ -440,6 +440,15 @@ abstract class AppLocalizations {
   /// **'DAYS'**
   String get scheduleEditorDays;
 
+  String get scheduleCourseDates;
+  String get scheduleCourseStart;
+  String get scheduleCourseEnd;
+  String get scheduleNoEndDate;
+  String get scheduleClearEndDate;
+  String get scheduleCourseInactive;
+  String scheduleStartsOn(Object date);
+  String scheduleEndsOn(Object date);
+
   /// No description provided for @scheduleEditorDoseAmount.
   ///
   /// In en, this message translates to:
@@ -1429,6 +1438,10 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expired'**
   String get statusExpired;
+
+  String get statusTaken;
+  String get statusMissed;
+  String get statusCompleted;
 
   /// No description provided for @commonTryAgain.
   ///
@@ -2485,6 +2498,9 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This dose is already logged'**
   String get doseAlreadyLogged;
+
+  String get cabinetConditionAll;
+  String get cabinetConditionFilter;
 
   /// No description provided for @selectPhoto.
   ///

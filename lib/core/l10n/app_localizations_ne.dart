@@ -188,6 +188,30 @@ class AppLocalizationsNe extends AppLocalizations {
   String get scheduleEditorDays => 'दिन';
 
   @override
+  String get scheduleCourseDates => 'औषधि कोर्स मिति';
+
+  @override
+  String get scheduleCourseStart => 'सुरु मिति';
+
+  @override
+  String get scheduleCourseEnd => 'अन्तिम मिति';
+
+  @override
+  String get scheduleNoEndDate => 'अन्तिम मिति छैन';
+
+  @override
+  String get scheduleClearEndDate => 'अन्तिम मिति हटाउनुहोस्';
+
+  @override
+  String get scheduleCourseInactive => 'औषधि कोर्स समाप्त भयो';
+
+  @override
+  String scheduleStartsOn(Object date) => 'सुरु $date';
+
+  @override
+  String scheduleEndsOn(Object date) => 'समाप्त $date';
+
+  @override
   String get scheduleEditorDoseAmount => 'खुराक मात्रा';
 
   @override
@@ -719,6 +743,15 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get statusExpired => 'सकिएको';
+
+  @override
+  String get statusTaken => 'लिइयो';
+
+  @override
+  String get statusMissed => 'छुट्यो';
+
+  @override
+  String get statusCompleted => 'सम्पन्न';
 
   @override
   String get commonTryAgain => 'फेरि प्रयास गर्नुहोस्';
@@ -1276,6 +1309,12 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get doseAlreadyLogged => 'यो खुराक पहिले नै दर्ता छ';
+
+  @override
+  String get cabinetConditionAll => 'सबै अवस्था';
+
+  @override
+  String get cabinetConditionFilter => 'अवस्थाअनुसार छान्नुहोस्';
 
   @override
   String get selectPhoto => 'फोटो चयन गर्नुहोस्';

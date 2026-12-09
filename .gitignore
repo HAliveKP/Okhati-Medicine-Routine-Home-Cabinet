@@ -40,6 +40,8 @@ pubspec.lock.bak
 lib/firebase_options.dart
 .env
 .env.*
+!.env.example
+*.env
 *.secret
 firebase/functions/node_modules/
 firebase/functions/lib/
@@ -48,6 +50,12 @@ firebase-debug.log
 firestore-debug.log
 ui-debug.log
 serviceAccountKey*.json
+client_secret*.json
+**/*service-account*.json
+**/*service_account*.json
+*.p12
+*.pem
+*.key
 
 # Local browser profiles created during UI inspection
 docs/build/chrome-profile*/
@@ -77,3 +85,18 @@ Thumbs.db
 *.tmp
 *.swp
 node_modules/
+
+# Local credentials and signing material (never commit real values).
+.env
+.env.*
+!.env.example
+*.env
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+key.properties
+client_secret*.json
+**/*service-account*.json
+**/*service_account*.json

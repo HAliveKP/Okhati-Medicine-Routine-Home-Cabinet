@@ -17,6 +17,8 @@ class SettingsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final Locale current = ref.watch(localeProvider);
+    final bool largeText = ref.watch(textScaleProvider) > 1.0;
+    final bool highContrast = ref.watch(highContrastProvider);
     final AppSettingsController settings = ref.read(
       appSettingsControllerProvider,
     );
@@ -53,6 +55,21 @@ class SettingsView extends ConsumerWidget {
                     label: l10n.moreNepali,
                     selected: current.languageCode == 'ne',
                     onTap: () => settings.setLocale(const Locale('ne')),
+                  ),
+                  const SizedBox(height: AppSpacing.l),
+                  Text(l10n.settingsTextSize, style: AppTypography.meta),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.settingsTextSizeLabel),
+                    value: largeText,
+                    onChanged: settings.setLargeText,
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.settingsHighContrast),
+                    subtitle: Text(l10n.settingsHighContrastDesc),
+                    value: highContrast,
+                    onChanged: settings.setHighContrast,
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Text(l10n.settingsAccount, style: AppTypography.meta),

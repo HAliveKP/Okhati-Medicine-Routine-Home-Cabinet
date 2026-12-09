@@ -190,6 +190,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleEditorDays => 'DAYS';
 
   @override
+  String get scheduleCourseDates => 'COURSE DATES';
+
+  @override
+  String get scheduleCourseStart => 'Start date';
+
+  @override
+  String get scheduleCourseEnd => 'End date';
+
+  @override
+  String get scheduleNoEndDate => 'No end date';
+
+  @override
+  String get scheduleClearEndDate => 'Clear end date';
+
+  @override
+  String get scheduleCourseInactive => 'Course ended';
+
+  @override
+  String scheduleStartsOn(Object date) => 'Starts $date';
+
+  @override
+  String scheduleEndsOn(Object date) => 'Ends $date';
+
+  @override
   String get scheduleEditorDoseAmount => 'DOSE AMOUNT';
 
   @override
@@ -723,6 +747,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusExpired => 'Expired';
+
+  @override
+  String get statusTaken => 'Taken';
+
+  @override
+  String get statusMissed => 'Missed';
+
+  @override
+  String get statusCompleted => 'Completed';
 
   @override
   String get commonTryAgain => 'Try again';
@@ -1277,6 +1310,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doseAlreadyLogged => 'This dose is already logged';
+
+  @override
+  String get cabinetConditionAll => 'All conditions';
+
+  @override
+  String get cabinetConditionFilter => 'Filter by condition';
 
   @override
   String get selectPhoto => 'Select Photo';

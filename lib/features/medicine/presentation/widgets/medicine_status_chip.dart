@@ -13,6 +13,9 @@ extension MedicineStatusStyle on MedicineStatus {
     MedicineStatus.lowStock => AppColors.statusLowStock,
     MedicineStatus.expiring => AppColors.statusExpiring,
     MedicineStatus.expired => AppColors.statusExpired,
+    MedicineStatus.taken => AppColors.statusGood,
+    MedicineStatus.missed => AppColors.statusExpiring,
+    MedicineStatus.completed => AppColors.textSecondary,
   };
 
   Color get backgroundColor => switch (this) {
@@ -21,6 +24,9 @@ extension MedicineStatusStyle on MedicineStatus {
     MedicineStatus.lowStock => AppColors.statusLowStockBackground,
     MedicineStatus.expiring => AppColors.statusExpiringBackground,
     MedicineStatus.expired => AppColors.statusExpiredBackground,
+    MedicineStatus.taken => AppColors.statusGoodBackground,
+    MedicineStatus.missed => AppColors.statusExpiringBackground,
+    MedicineStatus.completed => AppColors.statusExpiredBackground,
   };
 
   IconData get icon => switch (this) {
@@ -29,6 +35,9 @@ extension MedicineStatusStyle on MedicineStatus {
     MedicineStatus.lowStock => Icons.warning_amber_rounded,
     MedicineStatus.expiring => Icons.warning_amber_rounded,
     MedicineStatus.expired => Icons.close,
+    MedicineStatus.taken => Icons.check,
+    MedicineStatus.missed => Icons.warning_amber_rounded,
+    MedicineStatus.completed => Icons.done_all,
   };
 
   String label(AppLocalizations l10n) => switch (this) {
@@ -37,6 +46,9 @@ extension MedicineStatusStyle on MedicineStatus {
     MedicineStatus.lowStock => l10n.statusLowStock,
     MedicineStatus.expiring => l10n.statusExpiring,
     MedicineStatus.expired => l10n.statusExpired,
+    MedicineStatus.taken => l10n.statusTaken,
+    MedicineStatus.missed => l10n.statusMissed,
+    MedicineStatus.completed => l10n.statusCompleted,
   };
 }
 
