@@ -38,6 +38,8 @@ abstract class AppRoutes {
   static const String componentGalleryName = 'componentGallery';
 
   static String medicine(String id) => '/medicine/$id';
+  static String scheduleEditorForMedicine(String id) =>
+      '/schedule-editor?medicineId=${Uri.encodeComponent(id)}';
   static String conditionTagsFor(String medicineId) =>
       '$conditionTags?medicineId=${Uri.encodeComponent(medicineId)}';
   static String scheduleEditorFor(String medicineId) =>

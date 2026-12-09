@@ -6,6 +6,8 @@ import '../../features/reminders/presentation/medicine_reminder_sync_controller.
 import '../utils/clock.dart';
 import '../../features/medicine/data/firebase_medicine_repository.dart';
 import '../../features/medicine/domain/repositories/medicine_repository.dart';
+import '../../features/reminders/data/mock_reminder_scheduler.dart';
+import '../../features/reminders/domain/reminder_scheduler.dart';
 import '../../features/today/data/firebase_today_repository.dart';
 import '../../features/today/domain/repositories/today_repository.dart';
 
@@ -55,6 +57,10 @@ class AppSettingsController {
 
 final appSettingsControllerProvider = Provider<AppSettingsController>(
   (ref) => AppSettingsController(ref),
+);
+
+final reminderSchedulerProvider = Provider<ReminderScheduler>(
+  (ref) => MockReminderScheduler(),
 );
 
 /// Each signed-in user's medicine cabinet is stored in their Firestore record.

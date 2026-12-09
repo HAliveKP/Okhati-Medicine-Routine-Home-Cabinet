@@ -548,5 +548,15 @@
   },
   "removePhoto": "Remove photo",
   "photoRemoved": "Medicine photo removed.",
-  "photoRemoveFailed": "Could not remove the medicine photo. Please try again."
+  "photoRemoveFailed": "Could not remove the medicine photo. Please try again.",
+  "scheduleEditorRemoveTime": "Remove reminder time",
+  "medicineDetailsPauseReminders": "Pause reminders",
+  "medicineDetailsRemindersPaused": "Reminders are paused",
+  "medicineDetailsRemindersActive": "Reminders are active",
+  "medicineDetailsSetResumeDate": "Set resume date",
+  "medicineDetailsClearResumeDate": "Clear resume date",
+  "medicineDetailsResumeOn": "Resume on {date}",
+  "@medicineDetailsResumeOn": {
+    "placeholders": {"date": {"type": "String"}}
+  }
 }

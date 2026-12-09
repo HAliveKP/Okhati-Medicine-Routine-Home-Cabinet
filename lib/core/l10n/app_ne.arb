@@ -439,5 +439,15 @@
   },
   "removePhoto": "फोटो हटाउनुहोस्",
   "photoRemoved": "औषधिको फोटो हटाइयो।",
-  "photoRemoveFailed": "औषधिको फोटो हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।"
+  "photoRemoveFailed": "औषधिको फोटो हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।",
+  "scheduleEditorRemoveTime": "रिमाइन्डर समय हटाउनुहोस्",
+  "medicineDetailsPauseReminders": "रिमाइन्डर रोक्नुहोस्",
+  "medicineDetailsRemindersPaused": "रिमाइन्डर रोकिएको छ",
+  "medicineDetailsRemindersActive": "रिमाइन्डर सक्रिय छ",
+  "medicineDetailsSetResumeDate": "पुनः सुरु हुने मिति छान्नुहोस्",
+  "medicineDetailsClearResumeDate": "पुनः सुरु हुने मिति हटाउनुहोस्",
+  "medicineDetailsResumeOn": "{date} मा पुनः सुरु हुन्छ",
+  "@medicineDetailsResumeOn": {
+    "placeholders": {"date": {"type": "String"}}
+  }
 }
