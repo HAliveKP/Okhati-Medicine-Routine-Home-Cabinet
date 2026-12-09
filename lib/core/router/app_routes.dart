@@ -34,6 +34,7 @@ abstract class AppRoutes {
   static const String reminderHelp = '/reminder-help';
   static const String notificationSettings = '/notification-settings';
   static const String privacyAndData = '/privacy-and-data';
+  static const String privacyFirstRun = '/privacy-and-data/first-run';
   static const String deleteAccount = '/delete-account';
   static const String componentGallery = '/debug/components';
   static const String componentGalleryName = 'componentGallery';

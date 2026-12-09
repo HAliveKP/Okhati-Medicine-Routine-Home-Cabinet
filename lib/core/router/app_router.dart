@@ -193,6 +193,10 @@ class AppRouter {
         builder: (context, state) => const PrivacyAndDataView(),
       ),
       GoRoute(
+        path: AppRoutes.privacyFirstRun,
+        builder: (context, state) => const PrivacyAndDataView(firstRun: true),
+      ),
+      GoRoute(
         path: AppRoutes.deleteAccount,
         builder: (context, state) => const DeleteAccountView(),
       ),

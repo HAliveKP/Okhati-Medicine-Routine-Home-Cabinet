@@ -14,7 +14,9 @@ import '../../../../core/widgets/app_top_bar.dart';
 /// States what is stored locally, what is sent to Firebase, and that only
 /// minimal usage data is sent to the AI assistant.
 class PrivacyAndDataView extends ConsumerWidget {
-  const PrivacyAndDataView({super.key});
+  const PrivacyAndDataView({super.key, this.firstRun = false});
+
+  final bool firstRun;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,11 +27,14 @@ class PrivacyAndDataView extends ConsumerWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageInset),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: AppSpacing.pageInset),
               child: AppTopBar(
                 title: l10n.privacyAndDataTitle,
                 backLabel: l10n.commonBack,
-                onBack: () => context.go(AppRoutes.settings),
+                onBack: () => context.go(
+                  firstRun ? AppRoutes.language : AppRoutes.settings,
+                ),
               ),
             ),
             Expanded(
@@ -63,7 +68,9 @@ class PrivacyAndDataView extends ConsumerWidget {
                       width: double.infinity,
                       height: 56,
                       child: OutlinedButton(
-                        onPressed: () => context.go(AppRoutes.settings),
+                        onPressed: () => context.go(
+                          firstRun ? AppRoutes.onboarding : AppRoutes.settings,
+                        ),
                         child: Text(l10n.commonDone),
                       ),
                     ),
