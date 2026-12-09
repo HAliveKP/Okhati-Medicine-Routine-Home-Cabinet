@@ -92,23 +92,23 @@ class CabinetSearchEmptyHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
-    child: SizedBox(
-      height: AppSizes.topBarHeight,
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: onBack,
-            tooltip: AppLocalizations.of(context).cabinetBack,
-            icon: const Icon(Icons.arrow_back),
-            color: AppColors.textPrimary,
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+        child: SizedBox(
+          height: AppSizes.topBarHeight,
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: onBack,
+                tooltip: AppLocalizations.of(context).cabinetBack,
+                icon: const Icon(Icons.arrow_back),
+                color: AppColors.textPrimary,
+              ),
+              const SizedBox(width: AppSpacing.s),
+              Expanded(child: Text(title, style: AppTypography.heading)),
+            ],
           ),
-          const SizedBox(width: AppSpacing.s),
-          Expanded(child: Text(title, style: AppTypography.heading)),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 class CabinetSearchForm extends StatefulWidget {
@@ -155,48 +155,48 @@ class CabinetSearchFormState extends State<CabinetSearchForm> {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(widget.label, style: AppTypography.body),
-      const SizedBox(height: AppSpacing.s),
-      SizedBox(
-        height: AppSizes.inputHeight,
-        child: TextField(
-          controller: _controller,
-          autofocus: true,
-          onChanged: widget.onChanged,
-          textInputAction: TextInputAction.search,
-          style: AppTypography.body.copyWith(color: AppColors.textPrimary),
-          decoration: InputDecoration(
-            hintText: widget.label,
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: IconButton(
-              onPressed: () {
-                _controller.clear();
-                widget.onChanged('');
-              },
-              tooltip: AppLocalizations.of(context).commonClose,
-              icon: const Icon(Icons.close),
-            ),
-            filled: true,
-            fillColor: AppColors.surface,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSizes.controlRadius),
-              borderSide: const BorderSide(color: AppColors.line),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSizes.controlRadius),
-              borderSide: const BorderSide(color: AppColors.line),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSizes.controlRadius),
-              borderSide: const BorderSide(color: AppColors.primary),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.label, style: AppTypography.body),
+          const SizedBox(height: AppSpacing.s),
+          SizedBox(
+            height: AppSizes.inputHeight,
+            child: TextField(
+              controller: _controller,
+              autofocus: true,
+              onChanged: widget.onChanged,
+              textInputAction: TextInputAction.search,
+              style: AppTypography.body.copyWith(color: AppColors.textPrimary),
+              decoration: InputDecoration(
+                hintText: widget.label,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: IconButton(
+                  onPressed: () {
+                    _controller.clear();
+                    widget.onChanged('');
+                  },
+                  tooltip: AppLocalizations.of(context).commonClose,
+                  icon: const Icon(Icons.close),
+                ),
+                filled: true,
+                fillColor: AppColors.surface,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppSizes.controlRadius),
+                  borderSide: const BorderSide(color: AppColors.line),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppSizes.controlRadius),
+                  borderSide: const BorderSide(color: AppColors.line),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppSizes.controlRadius),
+                  borderSide: const BorderSide(color: AppColors.primary),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    ],
-  );
+        ],
+      );
 }
 
 class CabinetEmptySearchMessage extends StatelessWidget {
@@ -211,39 +211,40 @@ class CabinetEmptySearchMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: AppSizes.emptyStateIllustration,
-          height: AppSizes.emptyStateIllustration,
-          decoration: const BoxDecoration(
-            color: AppColors.primaryTint,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.search,
-            size: AppSizes.emptyStateIcon,
-            color: AppColors.primary,
-          ),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: AppSizes.emptyStateIllustration,
+              height: AppSizes.emptyStateIllustration,
+              decoration: const BoxDecoration(
+                color: AppColors.primaryTint,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: const Icon(
+                Icons.search,
+                size: AppSizes.emptyStateIcon,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.l),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: AppTypography.title.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: AppSpacing.m),
+            Text(
+              body,
+              textAlign: TextAlign.center,
+              style:
+                  AppTypography.body.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.l),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: AppTypography.title.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: AppSpacing.m),
-        Text(
-          body,
-          textAlign: TextAlign.center,
-          style: AppTypography.body.copyWith(color: AppColors.textSecondary),
-        ),
-      ],
-    ),
-  );
+      );
 }
 
 class CabinetSearchEmptyActions extends StatelessWidget {
@@ -262,17 +263,17 @@ class CabinetSearchEmptyActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      AppButton(text: addLabel, onPressed: onAddMedicine),
-      const SizedBox(height: AppSpacing.l),
-      AppButton(
-        text: backLabel,
-        onPressed: onBack,
-        variant: AppButtonVariant.secondary,
-      ),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppButton(text: addLabel, onPressed: onAddMedicine),
+          const SizedBox(height: AppSpacing.l),
+          AppButton(
+            text: backLabel,
+            onPressed: onBack,
+            variant: AppButtonVariant.secondary,
+          ),
+        ],
+      );
 }
 
 class CabinetHeader extends StatelessWidget {
@@ -290,17 +291,23 @@ class CabinetHeader extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
-          Text(l10n.cabinetTitle, style: AppTypography.heading),
-          const SizedBox(height: 8),
-          CabinetSearchField(
-            hint: l10n.cabinetSearch,
-            query: query,
-            onChanged: onQueryChanged,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.cabinetTitle, style: AppTypography.heading),
+                const SizedBox(height: 8),
+                CabinetSearchField(
+                  hint: l10n.cabinetSearch,
+                  query: query,
+                  onChanged: onQueryChanged,
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -371,16 +378,17 @@ class CabinetFilters extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<({CabinetFilter filter, String label})> filters =
         <({CabinetFilter filter, String label})>[
-          (filter: CabinetFilter.all, label: l10n.cabinetFilterAll),
-          (filter: CabinetFilter.low, label: l10n.cabinetFilterLow),
-          (filter: CabinetFilter.expiring, label: l10n.cabinetFilterExpiring),
-          (filter: CabinetFilter.expired, label: l10n.cabinetFilterExpired),
-          (filter: CabinetFilter.good, label: l10n.statusGood),
-          (filter: CabinetFilter.due, label: l10n.statusDue),
-          (filter: CabinetFilter.taken, label: l10n.statusTaken),
-          (filter: CabinetFilter.missed, label: l10n.statusMissed),
-          (filter: CabinetFilter.completed, label: l10n.statusCompleted),
-        ];
+      (filter: CabinetFilter.all, label: l10n.cabinetFilterAll),
+      (filter: CabinetFilter.problems, label: l10n.cabinetFilterProblems),
+      (filter: CabinetFilter.low, label: l10n.cabinetFilterLow),
+      (filter: CabinetFilter.expiring, label: l10n.cabinetFilterExpiring),
+      (filter: CabinetFilter.expired, label: l10n.cabinetFilterExpired),
+      (filter: CabinetFilter.good, label: l10n.statusGood),
+      (filter: CabinetFilter.due, label: l10n.statusDue),
+      (filter: CabinetFilter.taken, label: l10n.statusTaken),
+      (filter: CabinetFilter.missed, label: l10n.statusMissed),
+      (filter: CabinetFilter.completed, label: l10n.statusCompleted),
+    ];
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

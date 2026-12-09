@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/di/providers.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/async_state_view.dart';
 import '../widgets/medicine_details_widgets.dart';
@@ -74,7 +75,11 @@ class MedicineDetailsView extends ConsumerWidget {
                             MedicineDetailsActionRow(
                               icon: Icons.alarm,
                               title: l10n.medicineDetailsReminders,
-                              subtitle: _reminderSummary(medicine, l10n),
+                              subtitle: _reminderSummary(
+                                medicine,
+                                l10n,
+                                ref.read(clockProvider).now(),
+                              ),
                               onTap: () => context.push(
                                 AppRoutes.scheduleEditorFor(medicineId),
                               ),
@@ -197,8 +202,12 @@ class MedicineDetailsView extends ConsumerWidget {
     }
   }
 
-  String _reminderSummary(Medicine medicine, AppLocalizations l10n) {
-    if (medicine.isCourseEndedAt(DateTime.now())) {
+  String _reminderSummary(
+    Medicine medicine,
+    AppLocalizations l10n,
+    DateTime now,
+  ) {
+    if (medicine.isCourseEndedAt(now)) {
       return l10n.scheduleCourseInactive;
     }
     if (medicine.reminderTimes.isEmpty) return l10n.medicineDetailsNotSet;

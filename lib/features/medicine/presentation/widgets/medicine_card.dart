@@ -102,14 +102,16 @@ class _MedicinePhoto extends StatelessWidget {
               width: AppSizes.medicineThumb,
               height: AppSizes.medicineThumb,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const _MedicinePhotoPlaceholder(),
+              errorBuilder: (context, error, stackTrace) =>
+                  const _MedicinePhotoPlaceholder(),
             )
           : Image.asset(
               source,
               width: AppSizes.medicineThumb,
               height: AppSizes.medicineThumb,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const _MedicinePhotoPlaceholder(),
+              errorBuilder: (context, error, stackTrace) =>
+                  const _MedicinePhotoPlaceholder(),
             );
       photo = image;
     }

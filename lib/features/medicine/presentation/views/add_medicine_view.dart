@@ -9,6 +9,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/di/providers.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../domain/models/medicine.dart';
@@ -183,7 +184,9 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                   const SizedBox(height: AppSpacing.l),
                   MedicineEntryTile(
                     icon: Icons.sell_outlined,
-                    title: state.conditionTags.isEmpty ? l10n.addMedicineConditionTag : state.conditionTags.join(', '),
+                    title: state.conditionTags.isEmpty
+                        ? l10n.addMedicineConditionTag
+                        : state.conditionTags.join(', '),
                     subtitle: l10n.conditionTagsTitle,
                     onTap: () => context.go(AppRoutes.conditionTags),
                   ),
@@ -276,7 +279,7 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
     BuildContext context,
     MedicineEntryViewModel model,
   ) async {
-    final DateTime now = DateTime.now();
+    final DateTime now = ref.read(clockProvider).now();
     final DateTime? date = await showDatePicker(
       context: context,
       initialDate: DateTime(now.year + 1, now.month, now.day),

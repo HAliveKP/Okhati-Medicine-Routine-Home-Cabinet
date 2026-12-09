@@ -176,6 +176,12 @@ abstract class AppLocalizations {
   /// **'All'**
   String get cabinetFilterAll;
 
+  /// No description provided for @cabinetFilterProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get cabinetFilterProblems;
+
   /// No description provided for @cabinetFilterLow.
   ///
   /// In en, this message translates to:
@@ -440,14 +446,53 @@ abstract class AppLocalizations {
   /// **'DAYS'**
   String get scheduleEditorDays;
 
+  /// No description provided for @scheduleCourseDates.
+  ///
+  /// In en, this message translates to:
+  /// **'COURSE DATES'**
   String get scheduleCourseDates;
+
+  /// No description provided for @scheduleCourseStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
   String get scheduleCourseStart;
+
+  /// No description provided for @scheduleCourseEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
   String get scheduleCourseEnd;
+
+  /// No description provided for @scheduleNoEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
   String get scheduleNoEndDate;
+
+  /// No description provided for @scheduleClearEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear end date'**
   String get scheduleClearEndDate;
+
+  /// No description provided for @scheduleCourseInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Course ended'**
   String get scheduleCourseInactive;
-  String scheduleStartsOn(Object date);
-  String scheduleEndsOn(Object date);
+
+  /// The date a medicine course begins.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String scheduleStartsOn(String date);
+
+  /// The final active date of a medicine course.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String scheduleEndsOn(String date);
 
   /// No description provided for @scheduleEditorDoseAmount.
   ///
@@ -1439,8 +1484,22 @@ abstract class AppLocalizations {
   /// **'Expired'**
   String get statusExpired;
 
+  /// No description provided for @statusTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
   String get statusTaken;
+
+  /// No description provided for @statusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
   String get statusMissed;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
   String get statusCompleted;
 
   /// No description provided for @commonTryAgain.
@@ -2499,7 +2558,16 @@ abstract class AppLocalizations {
   /// **'This dose is already logged'**
   String get doseAlreadyLogged;
 
+  /// No description provided for @cabinetConditionAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All conditions'**
   String get cabinetConditionAll;
+
+  /// No description provided for @cabinetConditionFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by condition'**
   String get cabinetConditionFilter;
 
   /// No description provided for @selectPhoto.

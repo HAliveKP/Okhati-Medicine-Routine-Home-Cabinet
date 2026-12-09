@@ -106,7 +106,7 @@ class ScheduleEditorList extends StatelessWidget {
         ScheduleEditorSectionTitle(text: l10n.scheduleCourseDates),
         const SizedBox(height: AppSpacing.s),
         ScheduleCourseDates(
-          startDate: state.courseStartDate ?? DateTime.now(),
+          startDate: state.courseStartDate ?? DateTime(2000),
           endDate: state.courseEndDate,
           onStartDate: model.setCourseStartDate,
           onEndDate: model.setCourseEndDate,

@@ -50,6 +50,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get cabinetFilterAll => 'सबै';
 
   @override
+  String get cabinetFilterProblems => 'ध्यान दिनुपर्ने';
+
+  @override
   String get cabinetFilterLow => 'कम';
 
   @override
@@ -206,10 +209,14 @@ class AppLocalizationsNe extends AppLocalizations {
   String get scheduleCourseInactive => 'औषधि कोर्स समाप्त भयो';
 
   @override
-  String scheduleStartsOn(Object date) => 'सुरु $date';
+  String scheduleStartsOn(String date) {
+    return 'सुरु $date';
+  }
 
   @override
-  String scheduleEndsOn(Object date) => 'समाप्त $date';
+  String scheduleEndsOn(String date) {
+    return 'समाप्त $date';
+  }
 
   @override
   String get scheduleEditorDoseAmount => 'खुराक मात्रा';

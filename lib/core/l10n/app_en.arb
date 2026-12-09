@@ -13,6 +13,8 @@
   "cabinetTitle": "My medicines",
   "cabinetSearch": "Search",
   "cabinetFilterAll": "All",
+  "cabinetFilterProblems": "Needs attention",
+  "cabinetFilterProblems": "Needs attention",
   "cabinetFilterLow": "Low",
   "cabinetFilterExpiring": "Expiring",
   "cabinetFilterExpired": "Expired",
