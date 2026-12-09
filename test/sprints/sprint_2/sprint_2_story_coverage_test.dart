@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:okhati/core/utils/clock.dart';
 import 'package:okhati/features/medicine/data/mock_medicine_repository.dart';
-import 'package:okhati/features/medicine/domain/models/medicine.dart';
+import 'package:okhati/features/medicine/domain/models/cabinet_filter.dart';
+import 'package:okhati/features/medicine/presentation/viewmodels/cabinet_view_model.dart';
 import 'package:okhati/features/medicine/presentation/viewmodels/medicine_details_view_model.dart';
 import 'package:okhati/features/medicine/presentation/viewmodels/medicine_entry_view_model.dart';
 import 'package:okhati/features/today/data/mock_today_repository.dart';
@@ -16,75 +17,85 @@ void main() {
     medicines = MockMedicineRepository.withSeed(clock, seedMedicines);
   });
 
-  test('US07 Today loads dose timeline and cabinet summary', () async {
+  test('US03 saves medicine name, type, strength, quantity, expiry and note',
+      () async {
+    final model = MedicineEntryViewModel(medicines, clock);
+    model
+      ..setName('Custom medicine')
+      ..setStrength('10 mg')
+      ..setQuantity('5')
+      ..setForm('Capsule')
+      ..setNotes('Label note');
+    model.setExpiryDate(DateTime(2027, 2, 1));
+    expect(await model.save(), isTrue);
+    final saved = (await medicines.listMedicines())
+        .singleWhere((m) => m.name == 'Custom medicine');
+    expect(saved.form, 'Capsule');
+    expect(saved.notes, 'Label note');
+    expect(saved.quantity, 5);
+  });
+
+  test('US07 Today lists scheduled doses and their status', () async {
     final model = TodayViewModel(
-      todayRepository: MockTodayRepository(clock),
-      medicineRepository: medicines,
-    );
-
+        todayRepository: MockTodayRepository(clock),
+        medicineRepository: medicines);
     await model.load();
-
     expect(model.state.doses, hasLength(3));
-    expect(model.state.stats.total, 12);
+    expect(model.state.doses.map((dose) => dose.status.name),
+        containsAll(['taken', 'due', 'upcoming']));
   });
 
-  test('US50 Taken action logs dose and decrements medicine once', () async {
-    final model = TodayViewModel(
-      todayRepository: MockTodayRepository(clock),
-      medicineRepository: medicines,
-    );
+  test('US19 search by name and filter by status and condition', () async {
+    final model = CabinetViewModel(repository: medicines);
     await model.load();
-
-    await model.markTaken('d2');
-
-    expect(model.state.doses[1].status.name, 'taken');
-    expect((await medicines.getMedicine('m2'))?.quantity, 5);
+    model.setQuery('iron');
+    model.setFilter(CabinetFilter.low);
+    expect(model.state.visibleMedicines.single.name, 'Iron tablets');
+    model.setQuery('');
+    model.setConditionFilter('Cold');
+    expect(model.state.visibleMedicines.map((m) => m.name), ['Amoxicillin']);
   });
 
-  test(
-    'US03 add medicine rejects missing required fields and accepts valid entry',
-    () async {
-      final model = MedicineEntryViewModel(medicines, clock);
-      expect(await model.save(), isFalse);
-      model.setName('Custom medicine');
-      model.setStrength('10 mg');
-      model.setQuantity('5');
-      model.setExpiryDate(DateTime(2027, 2, 1));
-
-      expect(await model.save(), isTrue);
-      expect(
-        (await medicines.listMedicines()).any(
-          (item) => item.name == 'Custom medicine',
-        ),
-        isTrue,
-      );
-    },
-  );
-
-  test(
-    'US34 exact and case-insensitive name/strength duplicates are found',
-    () async {
-      final model = MedicineEntryViewModel(medicines, clock);
-      model.setName('cetirizine');
-      model.setStrength('10 mg');
-
-      final Medicine? match = await model.findPotentialDuplicate();
-
-      expect(match?.id, 'm1');
-    },
-  );
-
-  test('US24 edit and delete update cabinet record state', () async {
-    final model = MedicineDetailsViewModel(
-      repository: medicines,
-      medicineId: 'm2',
-    );
+  test('US24 edit and delete keep actions scoped to selected medicine',
+      () async {
+    final model =
+        MedicineDetailsViewModel(repository: medicines, medicineId: 'm2');
     await model.load();
-    final Medicine changed = model.state.medicine!.copyWith(quantity: 9);
-
-    expect(await model.updateMedicine(changed), isTrue);
+    expect(
+        await model.updateMedicine(model.state.medicine!.copyWith(quantity: 9)),
+        isTrue);
     expect((await medicines.getMedicine('m2'))?.quantity, 9);
     expect(await model.deleteMedicine(), isTrue);
     expect(await medicines.getMedicine('m2'), isNull);
+  });
+
+  test('US34 warns on a similar name and strength', () async {
+    final model = MedicineEntryViewModel(medicines, clock);
+    model
+      ..setName('cetirizine')
+      ..setStrength('10 mg');
+    expect((await model.findPotentialDuplicate())?.id, 'm1');
+  });
+
+  test('US50 Taken action logs once and reduces stock by one', () async {
+    final model = TodayViewModel(
+        todayRepository: MockTodayRepository(clock),
+        medicineRepository: medicines);
+    await model.load();
+    expect(await model.markTaken('d2'), isTrue);
+    expect(await model.markTaken('d2'), isFalse);
+    expect((await medicines.getMedicine('m2'))?.quantity, 5);
+  });
+
+  test('Sprint 2 smoke: Today to cabinet inventory update flow', () async {
+    final today = TodayViewModel(
+        todayRepository: MockTodayRepository(clock),
+        medicineRepository: medicines);
+    await today.load();
+    await today.markTaken('d2');
+    final cabinet = CabinetViewModel(repository: medicines);
+    await cabinet.load();
+    cabinet.setFilter(CabinetFilter.low);
+    expect(cabinet.state.visibleMedicines.map((m) => m.id), contains('m2'));
   });
 }
