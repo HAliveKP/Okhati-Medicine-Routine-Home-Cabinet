@@ -43,9 +43,24 @@ class FirebaseTodayRepository implements TodayRepository {
     final List<Dose> doses = <Dose>[];
 
     for (final Medicine medicine in medicines) {
+      if (medicine.remindersPaused &&
+          (medicine.remindersResumeAt == null ||
+              !now.isBefore(medicine.remindersResumeAt!))) {
+        await medicineRepository.updateMedicine(
+          medicine.copyWith(
+            remindersPaused: false,
+            clearRemindersResumeAt: true,
+          ),
+        );
+      } else if (medicine.remindersPaused) {
+        continue;
+      }
+      if (!medicine.isScheduleActiveAt(now)) continue;
       for (final String time in medicine.reminderTimes) {
         final DateTime? scheduledAt = _scheduledAt(dayStart, time);
         if (scheduledAt == null) continue;
+        if (!medicine.reminderDays.contains(now.weekday - 1)) continue;
+        if (!medicine.isScheduleActiveAt(scheduledAt)) continue;
         final String doseId = _doseId(dayStart, medicine.id, time);
         final history.DoseLog? log = logsByDoseId[doseId];
         final DateTime? snoozedUntil =

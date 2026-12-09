@@ -6,6 +6,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_top_bar.dart';
+import '../../../../core/utils/clock.dart';
+import '../../../../core/router/app_routes.dart';
+import 'package:go_router/go_router.dart';
 import '../viewmodels/medicine_entry_view_model.dart';
 import 'schedule_course_dates.dart';
 import 'schedule_editor_controls.dart';
@@ -106,7 +109,7 @@ class ScheduleEditorList extends StatelessWidget {
         ScheduleEditorSectionTitle(text: l10n.scheduleCourseDates),
         const SizedBox(height: AppSpacing.s),
         ScheduleCourseDates(
-          startDate: state.courseStartDate ?? DateTime(2000),
+          startDate: state.courseStartDate ?? const RealClock().now(),
           endDate: state.courseEndDate,
           onStartDate: model.setCourseStartDate,
           onEndDate: model.setCourseEndDate,
@@ -130,6 +133,12 @@ class ScheduleEditorList extends StatelessWidget {
           alarmLabel: l10n.scheduleAlarm,
           notificationLabel: l10n.scheduleNotification,
           onChanged: model.setAlarmEnabled,
+        ),
+        const SizedBox(height: AppSpacing.m),
+        TextButton.icon(
+          onPressed: () => GoRouter.of(context).push(AppRoutes.reminderHelp),
+          icon: const Icon(Icons.help_outline),
+          label: Text(l10n.reminderHelpTitle),
         ),
       ],
     );

@@ -85,6 +85,52 @@ class MedicineDetailsView extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 12),
+                            Material(
+                              color: AppColors.background,
+                              child: SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(medicine.remindersPaused
+                                    ? l10n.reminderPausedLabel
+                                    : l10n.reminderPauseLabel),
+                                subtitle: medicine.remindersPaused &&
+                                        medicine.remindersResumeAt != null
+                                    ? Text(l10n.reminderResumeDate(
+                                        DateFormat.yMMMd(l10n.localeName)
+                                            .format(medicine.remindersResumeAt!),
+                                      ))
+                                    : null,
+                                value: medicine.remindersPaused,
+                                onChanged: (paused) async {
+                                DateTime? resumeAt;
+                                if (paused) {
+                                  resumeAt = await showDatePicker(
+                                    context: context,
+                                    initialDate: ref.read(clockProvider).now(),
+                                    firstDate: DateTime(
+                                      ref.read(clockProvider).now().year,
+                                      ref.read(clockProvider).now().month,
+                                      ref.read(clockProvider).now().day,
+                                    ),
+                                    lastDate: DateTime(2100),
+                                  );
+                                  if (resumeAt == null) return;
+                                }
+                                  final success = await viewModel
+                                      .setRemindersPaused(
+                                    paused,
+                                    resumeAt: resumeAt,
+                                  );
+                                if (!success && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.scheduleSaveFailed),
+                                    ),
+                                  );
+                                }
+                                },
+                              ),
+                            ),
+                            const SizedBox(height: 12),
                             MedicineDetailsActionRow(
                               icon: Icons.history,
                               title: l10n.medicineDetailsLast7Days,

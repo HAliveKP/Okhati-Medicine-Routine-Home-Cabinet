@@ -23,6 +23,7 @@ import '../../features/reminders/presentation/views/lock_screen_notification_vie
 import '../../features/reminders/presentation/views/snooze_view.dart';
 import '../../features/settings/presentation/views/more_view.dart';
 import '../../features/settings/presentation/views/settings_view.dart';
+import '../../features/settings/presentation/views/reminder_help_view.dart';
 import '../../features/settings/presentation/views/delete_account_view.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/component_gallery.dart';
@@ -176,6 +177,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsView(),
+      ),
+      GoRoute(
+        path: AppRoutes.reminderHelp,
+        builder: (context, state) => const ReminderHelpView(),
       ),
       GoRoute(
         path: AppRoutes.notificationSettings,

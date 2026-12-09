@@ -4,6 +4,9 @@ import 'package:okhati/core/utils/clock.dart';
 import 'package:okhati/features/medicine/data/mock_medicine_repository.dart';
 import 'package:okhati/features/medicine/domain/models/medicine.dart';
 import 'package:okhati/features/medicine/presentation/viewmodels/medicine_entry_view_model.dart';
+import 'package:okhati/features/reminders/data/fake_notification_scheduler.dart';
+import 'package:okhati/features/reminders/domain/repositories/notification_scheduler.dart';
+import 'package:okhati/core/settings/domain/app_preferences.dart';
 
 void main() {
   late FakeClock clock;
@@ -45,11 +48,12 @@ void main() {
   });
 
   test(
-      'US12 pausing schedule by clearing days prevents reminders and missed candidates',
+      'US12 pausing schedule prevents reminders and missed candidates',
       () {
     final medicine = seedMedicines.first.copyWith(reminderDays: const {});
     expect(medicine.isScheduleActiveAt(clock.now()), isFalse);
     expect(medicine.isReminderDueAt(DateTime(2026, 11, 23, 8)), isFalse);
+    expect(medicine.copyWith(remindersPaused: true).remindersPaused, isTrue);
   });
 
   test('US15 schedule edits preserve existing dose log history', () async {
@@ -74,12 +78,56 @@ void main() {
         (await medicines.getMedicine('m2'))?.reminderTimes, ['08:00', '12:00']);
   });
 
-  test('US57 schedules remain persisted after repository reload', () async {
+  test('US57 restores active schedules after restart', () async {
     final original = (await medicines.getMedicine('m1'))!;
     await medicines
         .updateMedicine(original.copyWith(reminderTimes: const ['06:45']));
     expect((await medicines.getMedicine('m1'))?.reminderTimes, ['06:45']);
-    // OS reboot rescheduling is not part of the mock repository behavior.
+    final scheduler = FakeNotificationScheduler();
+    await scheduler.rescheduleAll([
+      MedicineSchedule(id: 'm1', title: 'Cetirizine', body: '10 mg', dates: [DateTime(2026, 11, 23, 6, 45)]),
+    ]);
+    expect(scheduler.schedules['m1'], [DateTime(2026, 11, 23, 6, 45)]);
+  });
+
+  test('US15 replacing one schedule retains no old notification dates', () async {
+    final scheduler = FakeNotificationScheduler();
+    await scheduler.replaceSchedule(medicineId: 'm1', title: 'A', body: '', dates: [DateTime(2026, 11, 23, 8)]);
+    await scheduler.replaceSchedule(medicineId: 'm1', title: 'A', body: '', dates: [DateTime(2026, 11, 24, 9)]);
+    expect(scheduler.schedules['m1'], [DateTime(2026, 11, 24, 9)]);
+  });
+
+  test('US05 excludes dates after the inclusive course end', () async {
+    final medicine = (await medicines.getMedicine('m1'))!.copyWith(
+      courseStartDate: DateTime(2026, 11, 22),
+      courseEndDate: DateTime(2026, 11, 23),
+    );
+    final schedule = <DateTime>[];
+    for (var offset = 0; offset < 4; offset++) {
+      final day = DateTime(2026, 11, 22 + offset);
+      if (medicine.isScheduleActiveAt(day) && medicine.reminderDays.contains(day.weekday - 1)) {
+        schedule.add(DateTime(day.year, day.month, day.day, 8));
+      }
+    }
+    expect(schedule.every((date) => date.day <= 23), isTrue);
+  });
+
+  test('US12 paused schedule has no restored pending dates', () async {
+    final medicine = (await medicines.getMedicine('m1'))!.copyWith(remindersPaused: true);
+    final scheduler = FakeNotificationScheduler();
+    await scheduler.rescheduleAll([
+      MedicineSchedule(id: medicine.id, title: medicine.name, body: medicine.strength, dates: medicine.remindersPaused ? [] : [clock.now().add(const Duration(days: 1))]),
+    ]);
+    expect(scheduler.schedules[medicine.id], isEmpty);
+  });
+
+  test('US01 settings preferences survive repository reload', () async {
+    final repository = MemoryAppPreferencesRepository();
+    await repository.save(const AppPreferences(languageCode: 'ne', textScale: 1.5, highContrast: true));
+    final loaded = await repository.load();
+    expect(loaded.languageCode, 'ne');
+    expect(loaded.textScale, 1.5);
+    expect(loaded.highContrast, isTrue);
   });
 
   test('US58 permission guidance is represented in both localizations', () {

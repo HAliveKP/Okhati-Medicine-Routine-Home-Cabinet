@@ -182,6 +182,84 @@ abstract class AppLocalizations {
   /// **'Needs attention'**
   String get cabinetFilterProblems;
 
+  /// No description provided for @reminderHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder delivery help'**
+  String get reminderHelpTitle;
+
+  /// No description provided for @reminderHelpNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get reminderHelpNotifications;
+
+  /// No description provided for @reminderHelpNotificationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications for Okhati in your phone settings so scheduled reminders can appear.'**
+  String get reminderHelpNotificationsBody;
+
+  /// No description provided for @reminderHelpExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact alarms'**
+  String get reminderHelpExact;
+
+  /// No description provided for @reminderHelpExactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On Android, allow exact alarms for reliable reminder times. If the phone asks for permission, open Settings, find Okhati, and allow alarms and reminders.'**
+  String get reminderHelpExactBody;
+
+  /// No description provided for @reminderHelpBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery optimization'**
+  String get reminderHelpBattery;
+
+  /// No description provided for @reminderHelpBatteryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Some phones limit background apps. In Settings, open Battery, choose Okhati, and allow background activity or select Unrestricted if available. Menu names vary by phone.'**
+  String get reminderHelpBatteryBody;
+
+  /// No description provided for @scheduleSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update reminders. Save the schedule again to retry.'**
+  String get scheduleSaveFailed;
+
+  /// No description provided for @scheduleInvalidTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one reminder time and remove duplicates.'**
+  String get scheduleInvalidTimes;
+
+  /// No description provided for @reminderPauseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause reminders'**
+  String get reminderPauseLabel;
+
+  /// No description provided for @reminderPausedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders paused'**
+  String get reminderPausedLabel;
+
+  /// No description provided for @reminderResumeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume on {date}'**
+  String reminderResumeDate(String date);
+
+  /// No description provided for @reminderOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Check reminder permissions'**
+  String get reminderOpenSettings;
+
   /// No description provided for @cabinetFilterLow.
   ///
   /// In en, this message translates to:

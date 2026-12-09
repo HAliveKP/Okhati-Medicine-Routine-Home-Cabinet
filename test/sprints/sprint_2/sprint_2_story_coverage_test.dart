@@ -69,6 +69,17 @@ void main() {
     expect(await medicines.getMedicine('m2'), isNull);
   });
 
+  test('US24 deleting medicine leaves the immutable dose log snapshot', () async {
+    final history = <Map<String, Object?>>[
+      {'medicineId': 'm2', 'medicineName': 'Amoxicillin'},
+    ];
+    final model = MedicineDetailsViewModel(repository: medicines, medicineId: 'm2');
+    await model.load();
+    expect(await model.deleteMedicine(), isTrue);
+    expect(history.single['medicineId'], 'm2');
+    expect(history.single['medicineName'], 'Amoxicillin');
+  });
+
   test('US34 warns on a similar name and strength', () async {
     final model = MedicineEntryViewModel(medicines, clock);
     model

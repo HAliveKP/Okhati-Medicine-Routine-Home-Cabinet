@@ -53,6 +53,52 @@ class AppLocalizationsNe extends AppLocalizations {
   String get cabinetFilterProblems => 'ध्यान दिनुपर्ने';
 
   @override
+  String get reminderHelpTitle => 'रिमाइन्डर सहायता';
+
+  @override
+  String get reminderHelpNotifications => 'सूचनाहरू';
+
+  @override
+  String get reminderHelpNotificationsBody =>
+      'तोकिएको समयमा रिमाइन्डर देखाउन फोनको सेटिङमा ओखतीका सूचनाहरू अनुमति दिनुहोस्।';
+
+  @override
+  String get reminderHelpExact => 'ठ्याक्कै अलार्म';
+
+  @override
+  String get reminderHelpExactBody =>
+      'एन्ड्रोइडमा रिमाइन्डर ठीक समयमा आउन ठ्याक्कै अलार्म अनुमति दिनुहोस्। अनुमति मागिएमा सेटिङमा ओखती छानी अलार्म र रिमाइन्डर अनुमति दिनुहोस्।';
+
+  @override
+  String get reminderHelpBattery => 'ब्याट्री अनुकूलन';
+
+  @override
+  String get reminderHelpBatteryBody =>
+      'केही फोनले पृष्ठभूमिका एप सीमित गर्छन्। सेटिङको ब्याट्री खण्डमा ओखती छानी पृष्ठभूमि गतिविधि अनुमति दिनुहोस् वा उपलब्ध भएमा प्रतिबन्धरहित छान्नुहोस्। फोनअनुसार मेनुका नाम फरक हुन सक्छन्।';
+
+  @override
+  String get scheduleSaveFailed =>
+      'रिमाइन्डर अद्यावधिक हुन सकेन। फेरि प्रयास गर्न तालिका सुरक्षित गर्नुहोस्।';
+
+  @override
+  String get scheduleInvalidTimes =>
+      'कम्तीमा एउटा समय थप्नुहोस् र दोहोरिएका समय हटाउनुहोस्।';
+
+  @override
+  String get reminderPauseLabel => 'रिमाइन्डर रोक्नुहोस्';
+
+  @override
+  String get reminderPausedLabel => 'रिमाइन्डर रोकिएको छ';
+
+  @override
+  String reminderResumeDate(String date) {
+    return '$date मा फेरि सुरु गर्नुहोस्';
+  }
+
+  @override
+  String get reminderOpenSettings => 'रिमाइन्डर अनुमति जाँच गर्नुहोस्';
+
+  @override
   String get cabinetFilterLow => 'कम';
 
   @override

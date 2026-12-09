@@ -58,18 +58,29 @@ class SettingsView extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.l),
                   Text(l10n.settingsTextSize, style: AppTypography.meta),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.settingsTextSizeLabel),
-                    value: largeText,
-                    onChanged: settings.setLargeText,
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.settingsHighContrast),
-                    subtitle: Text(l10n.settingsHighContrastDesc),
-                    value: highContrast,
-                    onChanged: settings.setHighContrast,
+                  Material(
+                    color: AppColors.background,
+                    child: Column(children: [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.settingsTextSizeLabel),
+                        value: largeText,
+                        onChanged: settings.setLargeText,
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.notifications_active_outlined),
+                        title: Text(l10n.reminderHelpTitle),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.go(AppRoutes.reminderHelp),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.settingsHighContrast),
+                        subtitle: Text(l10n.settingsHighContrastDesc),
+                        value: highContrast,
+                        onChanged: settings.setHighContrast,
+                      ),
+                    ]),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Text(l10n.settingsAccount, style: AppTypography.meta),

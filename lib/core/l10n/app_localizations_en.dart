@@ -53,6 +53,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cabinetFilterProblems => 'Needs attention';
 
   @override
+  String get reminderHelpTitle => 'Reminder delivery help';
+
+  @override
+  String get reminderHelpNotifications => 'Notifications';
+
+  @override
+  String get reminderHelpNotificationsBody =>
+      'Allow notifications for Okhati in your phone settings so scheduled reminders can appear.';
+
+  @override
+  String get reminderHelpExact => 'Exact alarms';
+
+  @override
+  String get reminderHelpExactBody =>
+      'On Android, allow exact alarms for reliable reminder times. If the phone asks for permission, open Settings, find Okhati, and allow alarms and reminders.';
+
+  @override
+  String get reminderHelpBattery => 'Battery optimization';
+
+  @override
+  String get reminderHelpBatteryBody =>
+      'Some phones limit background apps. In Settings, open Battery, choose Okhati, and allow background activity or select Unrestricted if available. Menu names vary by phone.';
+
+  @override
+  String get scheduleSaveFailed =>
+      'Could not update reminders. Save the schedule again to retry.';
+
+  @override
+  String get scheduleInvalidTimes =>
+      'Add at least one reminder time and remove duplicates.';
+
+  @override
+  String get reminderPauseLabel => 'Pause reminders';
+
+  @override
+  String get reminderPausedLabel => 'Reminders paused';
+
+  @override
+  String reminderResumeDate(String date) {
+    return 'Resume on $date';
+  }
+
+  @override
+  String get reminderOpenSettings => 'Check reminder permissions';
+
+  @override
   String get cabinetFilterLow => 'Low';
 
   @override

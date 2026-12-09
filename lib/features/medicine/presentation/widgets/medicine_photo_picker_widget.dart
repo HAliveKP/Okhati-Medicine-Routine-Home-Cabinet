@@ -59,7 +59,9 @@ class _MedicinePhotoPickerWidgetState extends State<MedicinePhotoPickerWidget> {
     try {
       final picked = await _picker.pickImage(
         source: source,
-        imageQuality: 85,
+        maxWidth: 1280,
+        maxHeight: 1280,
+        imageQuality: 80,
       );
       if (picked == null || !mounted) return;
 
