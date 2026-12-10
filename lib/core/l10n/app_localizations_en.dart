@@ -787,6 +787,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a valid email and a password with at least 8 characters.';
 
   @override
+  String get authInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get authInvalidCredentials => 'That email or password is incorrect.';
+
+  @override
+  String get authEmailInUse => 'An account already exists for that email.';
+
+  @override
+  String get authWeakPassword =>
+      'Choose a stronger password with at least 8 characters.';
+
+  @override
+  String get authNetworkError =>
+      'Check your internet connection and try again.';
+
+  @override
+  String get authTooManyRequests =>
+      'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get authProviderConflict =>
+      'This email is registered with another sign-in method.';
+
+  @override
+  String get authGoogleError =>
+      'Google sign-in could not be completed. Please try again.';
+
+  @override
+  String get authGenericError =>
+      'Sign-in could not be completed. Please try again.';
+
+  @override
   String get statusGood => 'Good';
 
   @override

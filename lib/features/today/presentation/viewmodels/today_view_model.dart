@@ -12,7 +12,7 @@ class TodayState {
   const TodayState({
     this.isLoading = true,
     this.hasError = false,
-    this.profileName = 'Sita',
+    this.profileName = '',
     this.doses = const <Dose>[],
     this.stats = MedicineStats.empty,
   });

@@ -42,7 +42,7 @@ class ScanConfirmView extends ConsumerWidget {
               child: AppTopBar(
                 title: l10n.scanConfirm,
                 backLabel: l10n.commonBack,
-                onBack: () => context.go(AppRoutes.scan),
+                onBack: () => context.pop(),
               ),
             ),
             Expanded(
@@ -106,7 +106,7 @@ class ScanConfirmView extends ConsumerWidget {
                         ? null
                         : () async {
                             if (await model.save() && context.mounted) {
-                              context.go(AppRoutes.cabinet);
+                              context.pop(true);
                             }
                           },
                   ),
@@ -114,7 +114,7 @@ class ScanConfirmView extends ConsumerWidget {
                   AppButton(
                     text: l10n.scanConfirmEditManual,
                     variant: AppButtonVariant.secondary,
-                    onPressed: () => context.go(AppRoutes.addMedicine),
+                    onPressed: () => context.pop(),
                   ),
                 ],
               ),

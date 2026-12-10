@@ -34,8 +34,8 @@ class _ScheduleEditorViewState extends ConsumerState<ScheduleEditorView> {
       return _page(
         state,
         model,
-        onBack: () => context.go(AppRoutes.addMedicine),
-        onSave: () => context.go(AppRoutes.addMedicine),
+        onBack: () => context.pop(),
+        onSave: () => context.pop(),
       );
     }
 

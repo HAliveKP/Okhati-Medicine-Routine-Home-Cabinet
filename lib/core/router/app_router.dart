@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,7 +33,13 @@ import './app_routes.dart';
 
 /// The router is exposed through Riverpod so tests can override it and
 /// `MaterialApp.router` can rebuild when the configuration changes.
-final appRouterProvider = Provider<GoRouter>((ref) => AppRouter.router);
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final router = AppRouter.create(
+    isSignedIn: () => FirebaseAuth.instance.currentUser != null,
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
 
 /// go_router configuration. Named routes map 1:1 to Figma prototype flows.
 ///
@@ -40,8 +47,8 @@ final appRouterProvider = Provider<GoRouter>((ref) => AppRouter.router);
 /// Navigator.push directly.
 class AppRouter {
   AppRouter._();
-  static final GoRouter router = GoRouter(
-    initialLocation: AppRoutes.splash,
+  static GoRouter create({required bool Function() isSignedIn}) => GoRouter(
+    initialLocation: isSignedIn() ? AppRoutes.today : AppRoutes.splash,
     routes: <RouteBase>[
       GoRoute(
         path: AppRoutes.splash,

@@ -73,6 +73,7 @@ Future<void> main() async {
         appPreferencesRepositoryProvider.overrideWithValue(
           preferencesRepository,
         ),
+        sharedPreferencesProvider.overrideWithValue(preferences),
         localeProvider.overrideWith((ref) => appPreferences.locale),
         textScaleProvider.overrideWith((ref) => appPreferences.textScale),
         highContrastProvider.overrideWith((ref) => appPreferences.highContrast),

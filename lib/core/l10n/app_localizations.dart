@@ -1532,6 +1532,60 @@ abstract class AppLocalizations {
   /// **'Enter a valid email and a password with at least 8 characters.'**
   String get authInvalidForm;
 
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get authInvalidEmail;
+
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'That email or password is incorrect.'**
+  String get authInvalidCredentials;
+
+  /// No description provided for @authEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already exists for that email.'**
+  String get authEmailInUse;
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a stronger password with at least 8 characters.'**
+  String get authWeakPassword;
+
+  /// No description provided for @authNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection and try again.'**
+  String get authNetworkError;
+
+  /// No description provided for @authTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a moment and try again.'**
+  String get authTooManyRequests;
+
+  /// No description provided for @authProviderConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is registered with another sign-in method.'**
+  String get authProviderConflict;
+
+  /// No description provided for @authGoogleError.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in could not be completed. Please try again.'**
+  String get authGoogleError;
+
+  /// No description provided for @authGenericError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in could not be completed. Please try again.'**
+  String get authGenericError;
+
   /// No description provided for @statusGood.
   ///
   /// In en, this message translates to:

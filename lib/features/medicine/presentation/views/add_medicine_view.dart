@@ -36,7 +36,9 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
       final model = ref.read(medicineEntryViewModelProvider.notifier);
       final medicineId = widget.medicineId;
       if (medicineId == null) {
-        model.resetForAdd();
+        if (model.state.editingMedicineId == null && model.state.name.isEmpty) {
+          model.resetForAdd();
+        }
       } else {
         model.loadForEdit(medicineId);
       }
@@ -93,7 +95,7 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                     ? l10n.addMedicineTitle
                     : l10n.medicineDetailsEdit,
                 backLabel: l10n.commonClose,
-                onBack: () => context.go(AppRoutes.cabinet),
+                onBack: () => context.pop(),
               ),
             ),
             Expanded(
@@ -188,7 +190,7 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                         ? l10n.addMedicineConditionTag
                         : state.conditionTags.join(', '),
                     subtitle: l10n.conditionTagsTitle,
-                    onTap: () => context.go(AppRoutes.conditionTags),
+                    onTap: () => context.push(AppRoutes.conditionTags),
                   ),
                   const SizedBox(height: AppSpacing.l),
                   MedicineEntryTile(
@@ -197,7 +199,7 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                     subtitle: state.reminderTimes.isEmpty
                         ? l10n.scheduleEditorTitle
                         : state.reminderTimes.join(' · '),
-                    onTap: () => context.go(AppRoutes.scheduleEditor),
+                    onTap: () => context.push(AppRoutes.scheduleEditor),
                   ),
                   if (state.error)
                     Padding(
@@ -270,7 +272,7 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
         );
         context.pop(true);
       } else {
-        context.go(AppRoutes.cabinet);
+        context.pop(true);
       }
     }
   }

@@ -19,7 +19,7 @@ class AuthView extends ConsumerWidget {
     return AuthFormScreen(
       createAccount: createAccount,
       state: state,
-      onBack: () => context.go(AppRoutes.signIn),
+      onBack: () => context.pop(),
       onNameChanged: model.setName,
       onEmailChanged: model.setEmail,
       onPasswordChanged: model.setPassword,

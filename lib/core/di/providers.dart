@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/history/presentation/history_provider.dart';
 import '../../features/medicine/data/firebase_medicine_repository.dart';
@@ -10,6 +12,7 @@ import '../../features/medicine/domain/repositories/medicine_repository.dart';
 import '../../features/today/data/firebase_today_repository.dart';
 import '../../features/today/domain/repositories/today_repository.dart';
 import '../settings/domain/app_preferences.dart';
+import '../settings/data/shared_preferences_app_preferences_repository.dart';
 import '../../features/reminders/domain/repositories/notification_scheduler.dart';
 import '../../features/reminders/data/local_notification_scheduler.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -20,7 +23,17 @@ final clockProvider = Provider<Clock>((ref) => const RealClock());
 
 /// App language. Settings writes to this provider.
 final appPreferencesRepositoryProvider = Provider<AppPreferencesRepository>(
-  (ref) => MemoryAppPreferencesRepository(),
+  (ref) => SharedPreferencesAppPreferencesRepository(
+    ref.watch(sharedPreferencesProvider),
+  ),
+);
+final sharedPreferencesProvider = Provider<SharedPreferences>(
+  (ref) => throw StateError(
+    'SharedPreferences must be provided by the app composition root.',
+  ),
+);
+final authUserProvider = StreamProvider<User?>(
+  (ref) => FirebaseAuth.instance.authStateChanges(),
 );
 final notificationSchedulerProvider = Provider<NotificationScheduler>(
   (ref) => LocalNotificationScheduler(
@@ -33,6 +46,17 @@ final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
 /// Text scale factor (1.0 = normal, 1.5 = 150%). Settings writes to this.
 final textScaleProvider = StateProvider<double>((ref) => 1.0);
 final highContrastProvider = StateProvider<bool>((ref) => false);
+final profileNameProvider = Provider<String>(
+  (ref) {
+    try {
+      return FirebaseAuth.instance.currentUser?.displayName ?? '';
+    } on FirebaseException {
+      return '';
+    } on StateError {
+      return '';
+    }
+  },
+);
 
 /// App-wide settings actions. Views call these; no view writes provider state.
 class AppSettingsController {
@@ -40,11 +64,16 @@ class AppSettingsController {
 
   final Ref _ref;
   Future<void> _persist() async {
-    await _ref.read(appPreferencesRepositoryProvider).save(AppPreferences(
-      languageCode: _ref.read(localeProvider).languageCode,
-      textScale: _ref.read(textScaleProvider),
-      highContrast: _ref.read(highContrastProvider),
-    ));
+    try {
+      await _ref.read(appPreferencesRepositoryProvider).save(AppPreferences(
+        languageCode: _ref.read(localeProvider).languageCode,
+        textScale: _ref.read(textScaleProvider),
+        highContrast: _ref.read(highContrastProvider),
+      ));
+    } on StateError {
+      // The app root supplies SharedPreferences; isolated provider tests may
+      // exercise live setting state without platform storage.
+    }
   }
 
   void setLocale(Locale locale) {

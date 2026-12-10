@@ -783,6 +783,35 @@ class AppLocalizationsNe extends AppLocalizations {
       'सही इमेल र कम्तीमा ८ अक्षरको पासवर्ड लेख्नुहोस्।';
 
   @override
+  String get authInvalidEmail => 'मान्य इमेल ठेगाना लेख्नुहोस्।';
+
+  @override
+  String get authInvalidCredentials => 'यो इमेल वा पासवर्ड मिलेन।';
+
+  @override
+  String get authEmailInUse => 'यो इमेलमा पहिले नै खाता छ।';
+
+  @override
+  String get authWeakPassword => 'कम्तीमा ८ अक्षरको बलियो पासवर्ड छान्नुहोस्।';
+
+  @override
+  String get authNetworkError => 'इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get authTooManyRequests =>
+      'धेरै पटक प्रयास भयो। केही बेरपछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get authProviderConflict => 'यो इमेल अर्को साइन-इन विधिमा दर्ता छ।';
+
+  @override
+  String get authGoogleError =>
+      'Google बाट साइन इन हुन सकेन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get authGenericError => 'साइन इन पूरा भएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
   String get statusGood => 'राम्रो';
 
   @override

@@ -29,7 +29,7 @@ class ScanView extends ConsumerWidget {
               _ScanHeader(
                 title: l10n.scanTitle,
                 closeLabel: l10n.commonClose,
-                onClose: () => context.go(AppRoutes.addMedicine),
+        onClose: () => context.pop(),
               ),
               const SizedBox(height: AppSpacing.l),
               Expanded(
@@ -100,7 +100,7 @@ class ScanView extends ConsumerWidget {
                     child: InkWell(
                       onTap: () {
                         model.prepareScanDraft();
-                        context.go(AppRoutes.scanConfirm);
+                        context.push(AppRoutes.scanConfirm);
                       },
                       customBorder: const CircleBorder(),
                       child: Container(
@@ -121,7 +121,7 @@ class ScanView extends ConsumerWidget {
                   _ScanControl(
                     icon: Icons.edit_outlined,
                     label: l10n.scanManualEntry,
-                    onTap: () => context.go(AppRoutes.addMedicine),
+                    onTap: () => context.pop(),
                   ),
                 ],
               ),
