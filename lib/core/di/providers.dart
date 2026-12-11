@@ -73,10 +73,10 @@ class AppSettingsController {
   Future<void> _persist() async {
     try {
       await _ref.read(appPreferencesRepositoryProvider).save(AppPreferences(
-        languageCode: _ref.read(localeProvider).languageCode,
-        textScale: _ref.read(textScaleProvider),
-        highContrast: _ref.read(highContrastProvider),
-      ));
+            languageCode: _ref.read(localeProvider).languageCode,
+            textScale: _ref.read(textScaleProvider),
+            highContrast: _ref.read(highContrastProvider),
+          ));
     } on StateError {
       // The app root supplies SharedPreferences; isolated provider tests may
       // exercise live setting state without platform storage.

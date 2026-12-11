@@ -32,15 +32,16 @@ class AuthState {
     String? errorMessage,
     bool clearError = false,
     bool? isSubmitting,
-  }) => AuthState(
-    name: name ?? this.name,
-    email: email ?? this.email,
-    password: password ?? this.password,
-    accepted: accepted ?? this.accepted,
-    passwordVisible: passwordVisible ?? this.passwordVisible,
-    errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
-    isSubmitting: isSubmitting ?? this.isSubmitting,
-  );
+  }) =>
+      AuthState(
+        name: name ?? this.name,
+        email: email ?? this.email,
+        password: password ?? this.password,
+        accepted: accepted ?? this.accepted,
+        passwordVisible: passwordVisible ?? this.passwordVisible,
+        errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+        isSubmitting: isSubmitting ?? this.isSubmitting,
+      );
 }
 
 class AuthViewModel extends StateNotifier<AuthState> {
@@ -75,8 +76,7 @@ class AuthViewModel extends StateNotifier<AuthState> {
 
   Future<bool> submit({required bool createAccount}) async {
     final bool validEmail = RegExp(r'^.+@.+\..+$').hasMatch(state.email.trim());
-    final bool valid =
-        validEmail &&
+    final bool valid = validEmail &&
         (createAccount
             ? state.password.length >= 8
             : state.password.isNotEmpty) &&
@@ -90,15 +90,15 @@ class AuthViewModel extends StateNotifier<AuthState> {
     try {
       if (createAccount) {
         await _repository.createAccount(
-            name: state.name.trim(),
-            email: state.email.trim(),
-            password: state.password,
-          );
+          name: state.name.trim(),
+          email: state.email.trim(),
+          password: state.password,
+        );
       } else {
         await _repository.signIn(
-            email: state.email.trim(),
-            password: state.password,
-          );
+          email: state.email.trim(),
+          password: state.password,
+        );
       }
       state = state.copyWith(isSubmitting: false);
       return true;
@@ -115,7 +115,9 @@ class AuthViewModel extends StateNotifier<AuthState> {
     if (error is FirebaseAuthException) {
       return switch (error.code) {
         'invalid-email' => _AuthError.invalidEmail.name,
-        'user-not-found' || 'wrong-password' || 'invalid-credential' =>
+        'user-not-found' ||
+        'wrong-password' ||
+        'invalid-credential' =>
           _AuthError.invalidCredentials.name,
         'email-already-in-use' => _AuthError.emailInUse.name,
         'weak-password' => _AuthError.weakPassword.name,
