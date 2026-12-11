@@ -86,6 +86,7 @@ class ScheduleEditorList extends StatelessWidget {
         ScheduleTimeEditor(
           times: state.reminderTimes,
           addLabel: l10n.scheduleEditorAddTime,
+          removeLabel: l10n.scheduleEditorRemoveTime,
           onAdd: model.addReminderTime,
           onRemove: model.removeReminderTime,
         ),

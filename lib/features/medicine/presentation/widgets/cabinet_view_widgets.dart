@@ -279,10 +279,14 @@ class CabinetSearchEmptyActions extends StatelessWidget {
 class CabinetHeader extends StatelessWidget {
   const CabinetHeader({
     super.key,
+    required this.isSearching,
+    required this.onToggleSearch,
     required this.query,
     required this.onQueryChanged,
   });
 
+  final bool isSearching;
+  final VoidCallback onToggleSearch;
   final String query;
   final ValueChanged<String> onQueryChanged;
 

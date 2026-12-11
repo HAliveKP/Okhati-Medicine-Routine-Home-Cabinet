@@ -87,10 +87,8 @@ class _MedicinePhoto extends StatelessWidget {
   Widget build(BuildContext context) {
     final String? imageUrl = medicine.imageUrl?.trim();
     final String? imageAsset = medicine.imageAsset?.trim();
-    final String? source =
-        imageUrl?.isNotEmpty == true ? imageUrl : imageAsset;
-    final BorderRadius radius =
-        BorderRadius.circular(AppSizes.cardRadius);
+    final String? source = imageUrl?.isNotEmpty == true ? imageUrl : imageAsset;
+    final BorderRadius radius = BorderRadius.circular(AppSizes.cardRadius);
     final Widget photo;
     if (source == null || source.isEmpty) {
       photo = const _MedicinePhotoPlaceholder();
@@ -132,13 +130,13 @@ class _MedicinePhotoPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: AppColors.primaryTint,
-    child: const Center(
-      child: Icon(
-        Icons.medication_outlined,
-        size: AppSizes.medicineThumbIcon,
-        color: AppColors.primary,
-      ),
-    ),
-  );
+        color: AppColors.primaryTint,
+        child: const Center(
+          child: Icon(
+            Icons.medication_outlined,
+            size: AppSizes.medicineThumbIcon,
+            color: AppColors.primary,
+          ),
+        ),
+      );
 }

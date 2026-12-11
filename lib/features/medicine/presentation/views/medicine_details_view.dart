@@ -8,6 +8,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_toggle.dart';
 import '../../../../core/widgets/async_state_view.dart';
 import '../widgets/medicine_details_widgets.dart';
 import '../../domain/models/medicine.dart';

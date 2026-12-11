@@ -9,6 +9,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_top_bar.dart';
+import '../../../../core/widgets/app_settings_tile.dart';
 
 class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
@@ -105,12 +106,18 @@ class SettingsView extends ConsumerWidget {
                         style: AppTypography.title.copyWith(
                           color: AppColors.statusExpiring,
                         ),
+                        title: Text(
+                          l10n.settingsDeleteAccount,
+                          style: AppTypography.title.copyWith(
+                            color: AppColors.statusExpiring,
+                          ),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.go(AppRoutes.deleteAccount),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.go(AppRoutes.deleteAccount),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -134,32 +141,34 @@ class _LanguageOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    child: Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-            child: Row(
-              children: [
-                Expanded(child: Text(label, style: AppTypography.title)),
-                Icon(
-                  selected
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_off,
-                  color: selected ? AppColors.primary : AppColors.textSecondary,
+        button: true,
+        selected: selected,
+        child: Material(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(label, style: AppTypography.title)),
+                    Icon(
+                      selected
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_off,
+                      color: selected
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }

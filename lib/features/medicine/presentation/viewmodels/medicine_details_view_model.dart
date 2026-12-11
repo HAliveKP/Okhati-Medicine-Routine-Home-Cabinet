@@ -99,6 +99,20 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
     state = state.copyWith(isLoading: true, hasError: false);
     try {
       final Medicine? medicine = await repository.getMedicine(medicineId);
+      if (medicine != null &&
+          medicine.remindersPaused &&
+          medicine.resumeAt != null &&
+          !medicine.resumeAt!.isAfter(clock.now())) {
+        final Medicine resumed = medicine.copyWith(
+          remindersPaused: false,
+          clearResumeAt: true,
+          clearPausedAt: true,
+        );
+        await repository.updateMedicine(resumed);
+        await scheduler.resumeMedicine(resumed, from: clock.now());
+        state = state.copyWith(isLoading: false, medicine: resumed);
+        return;
+      }
       state = state.copyWith(isLoading: false, medicine: medicine);
     } catch (_) {
       state = state.copyWith(isLoading: false, hasError: true);
@@ -133,7 +147,56 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
     state = state.copyWith(isSaving: true, hasError: false);
     try {
       await repository.updateMedicine(medicine);
+      await scheduler.replaceFutureReminders(medicine, from: clock.now());
       state = state.copyWith(isSaving: false, medicine: medicine);
+      return true;
+    } catch (_) {
+      state = state.copyWith(isSaving: false, hasError: true);
+      return false;
+    }
+  }
+
+  Future<bool> setRemindersPaused(bool paused, {DateTime? resumeAt}) async {
+    final Medicine? medicine = state.medicine;
+    if (medicine == null || state.isSaving) return false;
+    final Medicine updated = medicine.copyWith(
+      remindersPaused: paused,
+      resumeAt: paused ? resumeAt : null,
+      clearResumeAt: !paused || resumeAt == null,
+      pausedAt: paused ? medicine.pausedAt ?? clock.now() : null,
+      clearPausedAt: !paused,
+    );
+    state = state.copyWith(isSaving: true, hasError: false);
+    try {
+      await repository.updateMedicine(updated);
+      if (paused) {
+        await scheduler.pauseMedicine(
+          medicineId,
+          from: clock.now(),
+          resumeAt: resumeAt,
+        );
+      } else {
+        await scheduler.resumeMedicine(updated, from: clock.now());
+      }
+      state = state.copyWith(isSaving: false, medicine: updated);
+      return true;
+    } catch (_) {
+      state = state.copyWith(isSaving: false, hasError: true);
+      return false;
+    }
+  }
+
+  Future<bool> updateReminderTimes(List<String> times) async {
+    final Medicine? medicine = state.medicine;
+    if (medicine == null || state.isSaving) return false;
+    final List<String> normalized = times.toSet().toList()..sort();
+    if (normalized.any((String time) => !_isValidTime(time))) return false;
+    final Medicine updated = medicine.copyWith(reminderTimes: normalized);
+    state = state.copyWith(isSaving: true, hasError: false);
+    try {
+      await repository.updateMedicine(updated);
+      await scheduler.replaceFutureReminders(updated, from: clock.now());
+      state = state.copyWith(isSaving: false, medicine: updated);
       return true;
     } catch (_) {
       state = state.copyWith(isSaving: false, hasError: true);

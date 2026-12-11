@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,6 +93,22 @@ Future<void> main() async {
             medicineRepository: ref.watch(medicineRepositoryProvider),
           ),
         ),
+        medicineReminderSyncControllerProvider.overrideWith((ref) {
+          final MedicineReminderSyncController controller =
+              MedicineReminderSyncController(
+            medicines: ref.watch(medicineRepositoryProvider),
+            auth: FirebaseAuth.instance,
+            notifications: MedicineReminderNotificationService(),
+            now: () => const RealClock().now(),
+            notificationTitle: () =>
+                ref.read(localeProvider).languageCode == 'ne'
+                    ? AppLocalizationsNe().alarmTitle
+                    : AppLocalizationsEn().alarmTitle,
+          );
+          unawaited(controller.start());
+          ref.onDispose(() => unawaited(controller.dispose()));
+          return controller;
+        }),
       ],
       child: _NotificationBootstrap(notifications: notifications),
     ),
