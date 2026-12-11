@@ -107,7 +107,8 @@ class AuthFormContent extends StatelessWidget {
   final Future<void> Function() onContinueDemo;
   final VoidCallback onSwitchMode;
 
-  String _authErrorText(AppLocalizations l10n, String? error) => switch (error) {
+  String _authErrorText(AppLocalizations l10n, String? error) =>
+      switch (error) {
         'invalidInput' => l10n.authInvalidForm,
         'invalidEmail' => l10n.authInvalidEmail,
         'invalidCredentials' => l10n.authInvalidCredentials,
@@ -123,44 +124,46 @@ class AuthFormContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      AuthFormHeading(
-        createAccount: createAccount,
-        onBack: onBack,
-        title: createAccount ? l10n.signUpTitle : l10n.signInTitle,
-        subtitle: createAccount
-            ? l10n.authSignUpSubtitle
-            : l10n.authSignInSubtitle,
-      ),
-      const SizedBox(height: AppSpacing.l),
-      AuthFormFields(
-        createAccount: createAccount,
-        state: state,
-        onNameChanged: onNameChanged,
-        onEmailChanged: onEmailChanged,
-        onPasswordChanged: onPasswordChanged,
-        onAcceptedChanged: onAcceptedChanged,
-        onPasswordVisibilityChanged: onPasswordVisibilityChanged,
-      ),
-      if (state.error) ...[
-        const SizedBox(height: AppSpacing.m),
-        Text(
-          _authErrorText(l10n, state.errorMessage),
-          style: AppTypography.body.copyWith(color: AppColors.statusExpiring),
-        ),
-      ],
-      const SizedBox(height: AppSpacing.l),
-      AuthFormActions(
-        createAccount: createAccount,
-        isSubmitting: state.isSubmitting,
-        onSubmit: onSubmit,
-        onContinueDemo: onContinueDemo,
-      ),
-      const SizedBox(height: AppSpacing.xxl),
-      AuthFormFooter(createAccount: createAccount, onSwitchMode: onSwitchMode),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AuthFormHeading(
+            createAccount: createAccount,
+            onBack: onBack,
+            title: createAccount ? l10n.signUpTitle : l10n.signInTitle,
+            subtitle: createAccount
+                ? l10n.authSignUpSubtitle
+                : l10n.authSignInSubtitle,
+          ),
+          const SizedBox(height: AppSpacing.l),
+          AuthFormFields(
+            createAccount: createAccount,
+            state: state,
+            onNameChanged: onNameChanged,
+            onEmailChanged: onEmailChanged,
+            onPasswordChanged: onPasswordChanged,
+            onAcceptedChanged: onAcceptedChanged,
+            onPasswordVisibilityChanged: onPasswordVisibilityChanged,
+          ),
+          if (state.error) ...[
+            const SizedBox(height: AppSpacing.m),
+            Text(
+              _authErrorText(l10n, state.errorMessage),
+              style:
+                  AppTypography.body.copyWith(color: AppColors.statusExpiring),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.l),
+          AuthFormActions(
+            createAccount: createAccount,
+            isSubmitting: state.isSubmitting,
+            onSubmit: onSubmit,
+            onContinueDemo: onContinueDemo,
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          AuthFormFooter(
+              createAccount: createAccount, onSwitchMode: onSwitchMode),
+        ],
+      );
 }
 
 class AuthFormHeading extends StatelessWidget {
@@ -179,26 +182,26 @@ class AuthFormHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      if (createAccount)
-        IconButton(
-          onPressed: onBack,
-          tooltip: AppLocalizations.of(context).commonBack,
-          icon: const Icon(Icons.arrow_back),
-        )
-      else ...[
-        AppLogo(
-          semanticLabel: AppLocalizations.of(context).appTitle,
-          size: AppSizes.authLogo,
-        ),
-        const SizedBox(height: AppSpacing.l),
-      ],
-      Text(title, style: AppTypography.display),
-      const SizedBox(height: AppSpacing.m),
-      Text(subtitle, style: AppTypography.body),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (createAccount)
+            IconButton(
+              onPressed: onBack,
+              tooltip: AppLocalizations.of(context).commonBack,
+              icon: const Icon(Icons.arrow_back),
+            )
+          else ...[
+            AppLogo(
+              semanticLabel: AppLocalizations.of(context).appTitle,
+              size: AppSizes.authLogo,
+            ),
+            const SizedBox(height: AppSpacing.l),
+          ],
+          Text(title, style: AppTypography.display),
+          const SizedBox(height: AppSpacing.m),
+          Text(subtitle, style: AppTypography.body),
+        ],
+      );
 }
 
 class AuthFormFields extends StatelessWidget {
@@ -275,7 +278,6 @@ class AuthFormFields extends StatelessWidget {
       ],
     );
   }
-
 }
 
 class AuthFormActions extends StatelessWidget {

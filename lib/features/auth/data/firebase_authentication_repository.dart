@@ -5,8 +5,8 @@ import '../domain/repositories/authentication_repository.dart';
 
 class FirebaseAuthenticationRepository implements AuthenticationRepository {
   FirebaseAuthenticationRepository({FirebaseAuth? auth, GoogleSignIn? google})
-    : _auth = auth ?? FirebaseAuth.instance,
-      _google = google ?? GoogleSignIn.instance;
+      : _auth = auth ?? FirebaseAuth.instance,
+        _google = google ?? GoogleSignIn.instance;
 
   final FirebaseAuth _auth;
   final GoogleSignIn _google;

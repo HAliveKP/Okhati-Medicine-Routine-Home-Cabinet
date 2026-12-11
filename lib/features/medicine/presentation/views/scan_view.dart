@@ -29,7 +29,7 @@ class ScanView extends ConsumerWidget {
               _ScanHeader(
                 title: l10n.scanTitle,
                 closeLabel: l10n.commonClose,
-        onClose: () => context.pop(),
+                onClose: () => context.pop(),
               ),
               const SizedBox(height: AppSpacing.l),
               Expanded(
@@ -145,22 +145,22 @@ class _ScanControl extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    child: InkWell(
-      onTap: onTap,
-      customBorder: const CircleBorder(),
-      child: Container(
-        width: AppSizes.fab,
-        height: AppSizes.fab,
-        decoration: const BoxDecoration(
-          color: AppColors.textTertiary,
-          shape: BoxShape.circle,
+        button: true,
+        label: label,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: AppSizes.fab,
+            height: AppSizes.fab,
+            decoration: const BoxDecoration(
+              color: AppColors.textTertiary,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: AppColors.surface),
+          ),
         ),
-        child: Icon(icon, color: AppColors.surface),
-      ),
-    ),
-  );
+      );
 }
 
 class _ScanHeader extends StatelessWidget {
@@ -174,26 +174,26 @@ class _ScanHeader extends StatelessWidget {
   final VoidCallback onClose;
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: AppSizes.topBarHeight,
-    child: Row(
-      children: [
-        IconButton(
-          tooltip: closeLabel,
-          onPressed: onClose,
-          icon: const Icon(Icons.close),
-          color: AppColors.surface,
-          constraints: const BoxConstraints(
-            minWidth: AppSizes.minTouch,
-            minHeight: AppSizes.minTouch,
-          ),
+        height: AppSizes.topBarHeight,
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: closeLabel,
+              onPressed: onClose,
+              icon: const Icon(Icons.close),
+              color: AppColors.surface,
+              constraints: const BoxConstraints(
+                minWidth: AppSizes.minTouch,
+                minHeight: AppSizes.minTouch,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                title,
+                style: AppTypography.heading.copyWith(color: AppColors.surface),
+              ),
+            ),
+          ],
         ),
-        Expanded(
-          child: Text(
-            title,
-            style: AppTypography.heading.copyWith(color: AppColors.surface),
-          ),
-        ),
-      ],
-    ),
-  );
+      );
 }

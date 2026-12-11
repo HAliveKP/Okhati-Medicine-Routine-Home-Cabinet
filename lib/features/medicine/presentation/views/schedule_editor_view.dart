@@ -113,7 +113,8 @@ class _ScheduleEditorViewState extends ConsumerState<ScheduleEditorView> {
     if (scheduleState.reminderTimes.isEmpty ||
         uniqueTimes.length != scheduleState.reminderTimes.length) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).scheduleInvalidTimes)),
+        SnackBar(
+            content: Text(AppLocalizations.of(context).scheduleInvalidTimes)),
       );
       return;
     }
@@ -134,7 +135,8 @@ class _ScheduleEditorViewState extends ConsumerState<ScheduleEditorView> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).scheduleSaveFailed)),
+        SnackBar(
+            content: Text(AppLocalizations.of(context).scheduleSaveFailed)),
       );
       return;
     }
@@ -157,7 +159,8 @@ class _ScheduleEditorViewState extends ConsumerState<ScheduleEditorView> {
 
   List<DateTime> _upcomingDates(Medicine medicine, DateTime now) {
     final result = <DateTime>[];
-    if (medicine.remindersPaused || medicine.reminderTimes.isEmpty) return result;
+    if (medicine.remindersPaused || medicine.reminderTimes.isEmpty)
+      return result;
     for (var offset = 0; offset < 365; offset++) {
       final day = DateTime(now.year, now.month, now.day + offset);
       if (!medicine.isScheduleActiveAt(day)) continue;
@@ -167,7 +170,8 @@ class _ScheduleEditorViewState extends ConsumerState<ScheduleEditorView> {
         if (parts.length != 2) continue;
         final hour = int.tryParse(parts[0]);
         final minute = int.tryParse(parts[1]);
-        if (hour == null || minute == null || hour > 23 || minute > 59) continue;
+        if (hour == null || minute == null || hour > 23 || minute > 59)
+          continue;
         final at = DateTime(day.year, day.month, day.day, hour, minute);
         if (at.isAfter(now)) result.add(at);
       }
