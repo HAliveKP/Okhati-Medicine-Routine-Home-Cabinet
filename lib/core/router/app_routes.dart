@@ -31,9 +31,10 @@ abstract class AppRoutes {
   static const String mediGuide = '/medi-guide';
   static const String more = '/more';
   static const String settings = '/settings';
-  static const String permissionHelp = '/permission-help';
+  static const String reminderHelp = '/reminder-help';
   static const String notificationSettings = '/notification-settings';
   static const String privacyAndData = '/privacy-and-data';
+  static const String privacyFirstRun = '/privacy-and-data/first-run';
   static const String deleteAccount = '/delete-account';
   static const String componentGallery = '/debug/components';
   static const String componentGalleryName = 'componentGallery';

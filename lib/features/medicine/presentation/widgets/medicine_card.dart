@@ -93,24 +93,24 @@ class _MedicinePhoto extends StatelessWidget {
     if (source == null || source.isEmpty) {
       photo = const _MedicinePhotoPlaceholder();
     } else {
-      final Image image =
-          source.startsWith('https://') || source.startsWith('http://')
-              ? Image.network(
-                  source,
-                  width: AppSizes.medicineThumb,
-                  height: AppSizes.medicineThumb,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const _MedicinePhotoPlaceholder(),
-                )
-              : Image.asset(
-                  source,
-                  width: AppSizes.medicineThumb,
-                  height: AppSizes.medicineThumb,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const _MedicinePhotoPlaceholder(),
-                );
+      final Image image = source.startsWith('https://') ||
+              source.startsWith('http://')
+          ? Image.network(
+              source,
+              width: AppSizes.medicineThumb,
+              height: AppSizes.medicineThumb,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) =>
+                  const _MedicinePhotoPlaceholder(),
+            )
+          : Image.asset(
+              source,
+              width: AppSizes.medicineThumb,
+              height: AppSizes.medicineThumb,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) =>
+                  const _MedicinePhotoPlaceholder(),
+            );
       photo = image;
     }
 

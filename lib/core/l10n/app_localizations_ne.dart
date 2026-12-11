@@ -50,6 +50,55 @@ class AppLocalizationsNe extends AppLocalizations {
   String get cabinetFilterAll => 'सबै';
 
   @override
+  String get cabinetFilterProblems => 'ध्यान दिनुपर्ने';
+
+  @override
+  String get reminderHelpTitle => 'रिमाइन्डर सहायता';
+
+  @override
+  String get reminderHelpNotifications => 'सूचनाहरू';
+
+  @override
+  String get reminderHelpNotificationsBody =>
+      'तोकिएको समयमा रिमाइन्डर देखाउन फोनको सेटिङमा ओखतीका सूचनाहरू अनुमति दिनुहोस्।';
+
+  @override
+  String get reminderHelpExact => 'ठ्याक्कै अलार्म';
+
+  @override
+  String get reminderHelpExactBody =>
+      'एन्ड्रोइडमा रिमाइन्डर ठीक समयमा आउन ठ्याक्कै अलार्म अनुमति दिनुहोस्। अनुमति मागिएमा सेटिङमा ओखती छानी अलार्म र रिमाइन्डर अनुमति दिनुहोस्।';
+
+  @override
+  String get reminderHelpBattery => 'ब्याट्री अनुकूलन';
+
+  @override
+  String get reminderHelpBatteryBody =>
+      'केही फोनले पृष्ठभूमिका एप सीमित गर्छन्। सेटिङको ब्याट्री खण्डमा ओखती छानी पृष्ठभूमि गतिविधि अनुमति दिनुहोस् वा उपलब्ध भएमा प्रतिबन्धरहित छान्नुहोस्। फोनअनुसार मेनुका नाम फरक हुन सक्छन्।';
+
+  @override
+  String get scheduleSaveFailed =>
+      'रिमाइन्डर अद्यावधिक हुन सकेन। फेरि प्रयास गर्न तालिका सुरक्षित गर्नुहोस्।';
+
+  @override
+  String get scheduleInvalidTimes =>
+      'कम्तीमा एउटा समय थप्नुहोस् र दोहोरिएका समय हटाउनुहोस्।';
+
+  @override
+  String get reminderPauseLabel => 'रिमाइन्डर रोक्नुहोस्';
+
+  @override
+  String get reminderPausedLabel => 'रिमाइन्डर रोकिएको छ';
+
+  @override
+  String reminderResumeDate(String date) {
+    return '$date मा फेरि सुरु गर्नुहोस्';
+  }
+
+  @override
+  String get reminderOpenSettings => 'रिमाइन्डर अनुमति जाँच गर्नुहोस्';
+
+  @override
   String get cabinetFilterLow => 'कम';
 
   @override
@@ -741,6 +790,35 @@ class AppLocalizationsNe extends AppLocalizations {
       'सही इमेल र कम्तीमा ८ अक्षरको पासवर्ड लेख्नुहोस्।';
 
   @override
+  String get authInvalidEmail => 'मान्य इमेल ठेगाना लेख्नुहोस्।';
+
+  @override
+  String get authInvalidCredentials => 'यो इमेल वा पासवर्ड मिलेन।';
+
+  @override
+  String get authEmailInUse => 'यो इमेलमा पहिले नै खाता छ।';
+
+  @override
+  String get authWeakPassword => 'कम्तीमा ८ अक्षरको बलियो पासवर्ड छान्नुहोस्।';
+
+  @override
+  String get authNetworkError => 'इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get authTooManyRequests =>
+      'धेरै पटक प्रयास भयो। केही बेरपछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get authProviderConflict => 'यो इमेल अर्को साइन-इन विधिमा दर्ता छ।';
+
+  @override
+  String get authGoogleError =>
+      'Google बाट साइन इन हुन सकेन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get authGenericError => 'साइन इन पूरा भएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
   String get statusGood => 'राम्रो';
 
   @override
@@ -787,6 +865,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get commonSkip => 'छोड्नुहोस्';
+
+  @override
+  String get doseActionTaken => 'लिइयो';
 
   @override
   String get commonSearch => 'खोज्नुहोस्';
@@ -1384,73 +1465,16 @@ class AppLocalizationsNe extends AppLocalizations {
       'औषधिको फोटो हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।';
 
   @override
-  String get settingsPermissionHelp => 'रिमाइन्डर सहायता';
+  String get privacyNoticeBody =>
+      'Okhati ले तपाईंका औषधि, खुराकको अभिलेख र तस्बिरहरू तपाईंको यन्त्रमा र तपाईंको निजी Firebase परियोजनामा सुरक्षित राख्छ। तपाईंले प्रश्न सोध्दा मात्र न्यूनतम प्रयोगसम्बन्धी जानकारी AI सहायकलाई पठाइन्छ; खुराक र निदानसम्बन्धी प्रश्नहरूको उत्तर दिइँदैन।';
 
   @override
-  String get permissionHelpTitle => 'रिमाइन्डर सहायता';
+  String get privacyMinimalData => 'एनापांग द्वारा प्रभाचे';
 
   @override
-  String get permissionHelpIntro =>
-      'औषधिको रिमाइन्डर समयमा पाउन फोनका यी सेटिङ जाँच्नुहोस्।';
+  String get privacyFirstRun =>
+      'यो सूचना पहिलो पटक प्रयोग गर्दा र सेटिङ्समा देखाइन्छ।';
 
   @override
-  String get permissionHelpNotificationsTitle => '१. सूचना खुला गर्नुहोस्';
-
-  @override
-  String get permissionHelpNotificationsBody =>
-      'औषधि खाने समय हुँदा ओखतीले सूचना देखाउन दिनुहोस्।';
-
-  @override
-  String get permissionHelpExactTitle =>
-      '२. ठ्याक्कै समयमा अलार्म खुला गर्नुहोस्';
-
-  @override
-  String get permissionHelpExactBody =>
-      'यसले तपाईंले छानेको समयमा रिमाइन्डर बज्न मद्दत गर्छ।';
-
-  @override
-  String get permissionHelpBatteryTitle =>
-      '३. ब्याकग्राउन्ड प्रयोग खुला गर्नुहोस्';
-
-  @override
-  String get permissionHelpBatteryBody =>
-      'ब्याट्री बचतले ओखती रोक्न र रिमाइन्डर ढिला गर्न सक्छ।';
-
-  @override
-  String get permissionHelpAllowed => 'खुला छ';
-
-  @override
-  String get permissionHelpNotAllowed => 'खुला छैन';
-
-  @override
-  String get permissionHelpCannotCheck => 'जाँच गर्न सकिएन';
-
-  @override
-  String get permissionHelpChecking => 'जाँच हुँदैछ…';
-
-  @override
-  String get permissionHelpOpenSettings => 'सेटिङ खोल्नुहोस्';
-
-  @override
-  String get permissionHelpManualTitle => 'यो पृष्ठ नखुलेमा';
-
-  @override
-  String get permissionHelpManualNotifications =>
-      'सेटिङ खोल्नुहोस्, त्यसपछि सूचनाहरू, एप सूचना, र ओखती छान्नुहोस्। सूचना खुला गर्नुहोस्।';
-
-  @override
-  String get permissionHelpManualExact =>
-      'सेटिङ खोल्नुहोस्, एपहरू, विशेष एप पहुँच, अलार्म र रिमाइन्डर, अनि ओखती छान्नुहोस्। अनुमति दिनुहोस्।';
-
-  @override
-  String get permissionHelpManualBattery =>
-      'सेटिङ खोल्नुहोस्, एपहरू, ओखती, ब्याट्री छान्नुहोस्। त्यसपछि रोकटोक नगर्ने वा ब्याकग्राउन्ड चल्न दिने छान्नुहोस्।';
-
-  @override
-  String get permissionHelpSamsung =>
-      'Samsung सुझाव: सेटिङ → एपहरू → ओखती → ब्याट्रीमा गएर रोकटोक नगर्ने छान्नुहोस्। ब्याट्री र डिभाइस केयर → ब्याकग्राउन्ड प्रयोग सीमा पनि जाँच्नुहोस्।';
-
-  @override
-  String get permissionHelpXiaomi =>
-      'Xiaomi सुझाव: सेटिङ → एपहरू → एप व्यवस्थापन → ओखतीमा जानुहोस्। अटोस्टार्ट खुला गर्नुहोस् र ब्याट्री सेभरमा रोकटोक नगर्ने छान्नुहोस्।';
+  String get settingsPrivacyNotice => 'गढ़्राचे रुभाटी राज्या';
 }

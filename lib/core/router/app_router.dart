@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,15 +24,22 @@ import '../../features/reminders/presentation/views/lock_screen_notification_vie
 import '../../features/reminders/presentation/views/snooze_view.dart';
 import '../../features/settings/presentation/views/more_view.dart';
 import '../../features/settings/presentation/views/settings_view.dart';
-import '../../features/settings/presentation/views/permission_help_view.dart';
+import '../../features/settings/presentation/views/reminder_help_view.dart';
 import '../../features/settings/presentation/views/delete_account_view.dart';
+import '../../features/settings/presentation/views/privacy_and_data_view.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/component_gallery.dart';
 import './app_routes.dart';
 
 /// The router is exposed through Riverpod so tests can override it and
 /// `MaterialApp.router` can rebuild when the configuration changes.
-final appRouterProvider = Provider<GoRouter>((ref) => AppRouter.router);
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final router = AppRouter.create(
+    isSignedIn: () => FirebaseAuth.instance.currentUser != null,
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
 
 /// go_router configuration. Named routes map 1:1 to Figma prototype flows.
 ///
@@ -39,8 +47,8 @@ final appRouterProvider = Provider<GoRouter>((ref) => AppRouter.router);
 /// Navigator.push directly.
 class AppRouter {
   AppRouter._();
-  static final GoRouter router = GoRouter(
-    initialLocation: AppRoutes.splash,
+  static GoRouter create({required bool Function() isSignedIn}) => GoRouter(
+    initialLocation: isSignedIn() ? AppRoutes.today : AppRoutes.splash,
     routes: <RouteBase>[
       GoRoute(
         path: AppRoutes.splash,
@@ -179,8 +187,8 @@ class AppRouter {
         builder: (context, state) => const SettingsView(),
       ),
       GoRoute(
-        path: AppRoutes.permissionHelp,
-        builder: (context, state) => const PermissionHelpView(),
+        path: AppRoutes.reminderHelp,
+        builder: (context, state) => const ReminderHelpView(),
       ),
       GoRoute(
         path: AppRoutes.notificationSettings,
@@ -189,8 +197,11 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.privacyAndData,
-        builder: (context, state) =>
-            const PlaceholderView(title: 'Privacy and data'),
+        builder: (context, state) => const PrivacyAndDataView(),
+      ),
+      GoRoute(
+        path: AppRoutes.privacyFirstRun,
+        builder: (context, state) => const PrivacyAndDataView(firstRun: true),
       ),
       GoRoute(
         path: AppRoutes.deleteAccount,

@@ -1,18 +1,31 @@
 import '../domain/models/dose_log_request.dart';
 import '../domain/repositories/dose_action_repository.dart';
+import '../domain/repositories/notification_scheduler.dart';
 
 /// Application-side handler shared by the notification callback and UI.
+///
+/// When a dose is marked taken or skipped, its single notification is
+/// cancelled so it does not fire again (US15).
 class ReminderActionHandler {
-  const ReminderActionHandler(this.repository);
+  const ReminderActionHandler(this.repository, this.scheduler);
 
   final DoseActionRepository repository;
+  final NotificationScheduler scheduler;
 
-  Future<bool> handle({required String action, required String? payload}) async {
+  Future<bool> handle(
+      {required String action, required String? payload}) async {
     if (payload == null || payload.isEmpty) return false;
     final DoseLogRequest request = decodeDoseRequest(payload);
-    if (action == 'taken') return repository.recordTaken(request);
-    if (action == 'skip') return repository.recordSkipped(request);
-    return false;
+    final bool logged = action == 'taken'
+        ? await repository.recordTaken(request)
+        : await repository.recordSkipped(request);
+    if (logged) {
+      await scheduler.cancelNotification(
+        medicineId: request.medicineId,
+        at: request.scheduledAt,
+      );
+    }
+    return logged;
   }
 }
 
@@ -31,3 +44,12 @@ DoseLogRequest decodeDoseRequest(String payload) {
     loggedBy: parts[5],
   );
 }
+
+String encodeDoseRequest(DoseLogRequest request) => <String>[
+      request.medicineId,
+      request.scheduleId,
+      request.profileId,
+      request.scheduledAt.toIso8601String(),
+      request.doseAmount.toString(),
+      request.loggedBy,
+    ].join('|');

@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/providers.dart';
 import '../../../../core/utils/clock.dart';
-import '../../../reminders/domain/reminder_scheduler.dart';
 import '../../domain/models/medicine.dart';
 import '../../domain/repositories/medicine_repository.dart';
+import '../../../reminders/domain/repositories/notification_scheduler.dart';
 
 /// UI state for one medicine's details.
 class MedicineDetailsState {
@@ -41,14 +41,59 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
   MedicineDetailsViewModel({
     required this.repository,
     required this.medicineId,
-    required this.scheduler,
-    required this.clock,
-  }) : super(const MedicineDetailsState());
+    this.scheduler,
+    this.clock = const RealClock(),
+  })
+    : super(const MedicineDetailsState());
 
   final MedicineRepository repository;
   final String medicineId;
-  final ReminderScheduler scheduler;
+  final NotificationScheduler? scheduler;
   final Clock clock;
+
+  Future<bool> setRemindersPaused(bool paused, {DateTime? resumeAt}) async {
+    final medicine = state.medicine;
+    if (medicine == null) return false;
+    final updated = medicine.copyWith(
+      remindersPaused: paused,
+      remindersResumeAt: resumeAt,
+      clearRemindersResumeAt: resumeAt == null,
+    );
+    try {
+      if (paused) {
+        await scheduler?.cancelMedicine(medicine.id);
+      } else {
+        await scheduler?.replaceSchedule(
+          medicineId: medicine.id,
+          title: medicine.name,
+          body: medicine.doseInstruction ?? medicine.strength,
+          dates: _futureDates(updated, clock.now()),
+        );
+      }
+      if (!paused && resumeAt != null) {
+        // A dated resume remains paused until the selected date.
+      }
+      try {
+        await repository.updateMedicine(updated);
+      } catch (_) {
+        if (paused) {
+          await scheduler?.replaceSchedule(
+            medicineId: medicine.id,
+            title: medicine.name,
+            body: medicine.doseInstruction ?? medicine.strength,
+            dates: _futureDates(medicine, clock.now()),
+          );
+        } else {
+          await scheduler?.cancelMedicine(medicine.id);
+        }
+        rethrow;
+      }
+      state = state.copyWith(medicine: updated);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, hasError: false);
@@ -84,7 +129,10 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
     try {
       await repository.markTaken(medicineId);
       final Medicine? updated = await repository.getMedicine(medicineId);
-      state = state.copyWith(isSaving: false, medicine: updated);
+      state = state.copyWith(
+        isSaving: false,
+        medicine: updated ?? medicine.takenOne(),
+      );
       return true;
     } catch (_) {
       state = state.copyWith(isSaving: false, hasError: true);
@@ -179,17 +227,30 @@ final medicineDetailsViewModelProvider =
       final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
         repository: ref.watch(medicineRepositoryProvider),
         medicineId: id,
-        scheduler: ref.watch(reminderSchedulerProvider),
+        scheduler: ref.watch(notificationSchedulerProvider),
         clock: ref.watch(clockProvider),
       );
       viewModel.load();
       return viewModel;
     });
 
-bool _isValidTime(String value) {
-  final RegExpMatch? match = RegExp(r'^(\d{2}):(\d{2})$').firstMatch(value);
-  if (match == null) return false;
-  final int hour = int.parse(match.group(1)!);
-  final int minute = int.parse(match.group(2)!);
-  return hour < 24 && minute < 60;
+List<DateTime> _futureDates(Medicine medicine, DateTime now) {
+  if (medicine.remindersPaused) return const [];
+  final dates = <DateTime>[];
+  for (var offset = 0; offset < 365; offset++) {
+    final day = DateTime(now.year, now.month, now.day + offset);
+    if (!medicine.isScheduleActiveAt(day)) continue;
+    if (!medicine.reminderDays.contains(day.weekday - 1)) continue;
+    for (final time in medicine.reminderTimes) {
+      final parts = time.split(':');
+      if (parts.length != 2) continue;
+      final hour = int.tryParse(parts[0]);
+      final minute = int.tryParse(parts[1]);
+      if (hour == null || minute == null || hour > 23 || minute > 59) continue;
+      final at = DateTime(day.year, day.month, day.day, hour, minute);
+      if (at.isAfter(now)) dates.add(at);
+    }
+  }
+  return dates;
 }
+

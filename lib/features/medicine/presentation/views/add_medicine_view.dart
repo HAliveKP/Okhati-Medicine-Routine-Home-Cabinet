@@ -9,6 +9,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/di/providers.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../domain/models/medicine.dart';
@@ -35,7 +36,9 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
       final model = ref.read(medicineEntryViewModelProvider.notifier);
       final medicineId = widget.medicineId;
       if (medicineId == null) {
-        model.resetForAdd();
+        if (model.state.editingMedicineId == null && model.state.name.isEmpty) {
+          model.resetForAdd();
+        }
       } else {
         model.loadForEdit(medicineId);
       }
@@ -92,7 +95,7 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                     ? l10n.addMedicineTitle
                     : l10n.medicineDetailsEdit,
                 backLabel: l10n.commonClose,
-                onBack: () => context.go(AppRoutes.cabinet),
+                onBack: () => context.pop(),
               ),
             ),
             Expanded(
@@ -183,9 +186,11 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                   const SizedBox(height: AppSpacing.l),
                   MedicineEntryTile(
                     icon: Icons.sell_outlined,
-                    title: state.conditionTags.isEmpty ? l10n.addMedicineConditionTag : state.conditionTags.join(', '),
+                    title: state.conditionTags.isEmpty
+                        ? l10n.addMedicineConditionTag
+                        : state.conditionTags.join(', '),
                     subtitle: l10n.conditionTagsTitle,
-                    onTap: () => context.go(AppRoutes.conditionTags),
+                    onTap: () => context.push(AppRoutes.conditionTags),
                   ),
                   const SizedBox(height: AppSpacing.l),
                   MedicineEntryTile(
@@ -194,7 +199,7 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                     subtitle: state.reminderTimes.isEmpty
                         ? l10n.scheduleEditorTitle
                         : state.reminderTimes.join(' · '),
-                    onTap: () => context.go(AppRoutes.scheduleEditor),
+                    onTap: () => context.push(AppRoutes.scheduleEditor),
                   ),
                   if (state.error)
                     Padding(
@@ -267,7 +272,7 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
         );
         context.pop(true);
       } else {
-        context.go(AppRoutes.cabinet);
+        context.pop(true);
       }
     }
   }
@@ -276,7 +281,7 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
     BuildContext context,
     MedicineEntryViewModel model,
   ) async {
-    final DateTime now = DateTime.now();
+    final DateTime now = ref.read(clockProvider).now();
     final DateTime? date = await showDatePicker(
       context: context,
       initialDate: DateTime(now.year + 1, now.month, now.day),

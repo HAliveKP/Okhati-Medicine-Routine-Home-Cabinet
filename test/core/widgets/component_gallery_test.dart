@@ -168,7 +168,7 @@ void main() {
     expect(find.bySemanticsLabel('Member'), findsOneWidget);
   });
 
-  testWidgets('AppImage shows a neutral fallback for the missing logo', (
+  testWidgets('AppImage shows the provided logo asset', (
     tester,
   ) async {
     await pumpWidgetWithL10n(
@@ -181,7 +181,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.image_not_supported_outlined), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

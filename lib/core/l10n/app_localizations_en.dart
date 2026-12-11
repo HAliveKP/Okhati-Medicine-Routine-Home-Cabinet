@@ -50,6 +50,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cabinetFilterAll => 'All';
 
   @override
+  String get cabinetFilterProblems => 'Needs attention';
+
+  @override
+  String get reminderHelpTitle => 'Reminder delivery help';
+
+  @override
+  String get reminderHelpNotifications => 'Notifications';
+
+  @override
+  String get reminderHelpNotificationsBody =>
+      'Allow notifications for Okhati in your phone settings so scheduled reminders can appear.';
+
+  @override
+  String get reminderHelpExact => 'Exact alarms';
+
+  @override
+  String get reminderHelpExactBody =>
+      'On Android, allow exact alarms for reliable reminder times. If the phone asks for permission, open Settings, find Okhati, and allow alarms and reminders.';
+
+  @override
+  String get reminderHelpBattery => 'Battery optimization';
+
+  @override
+  String get reminderHelpBatteryBody =>
+      'Some phones limit background apps. In Settings, open Battery, choose Okhati, and allow background activity or select Unrestricted if available. Menu names vary by phone.';
+
+  @override
+  String get scheduleSaveFailed =>
+      'Could not update reminders. Save the schedule again to retry.';
+
+  @override
+  String get scheduleInvalidTimes =>
+      'Add at least one reminder time and remove duplicates.';
+
+  @override
+  String get reminderPauseLabel => 'Pause reminders';
+
+  @override
+  String get reminderPausedLabel => 'Reminders paused';
+
+  @override
+  String reminderResumeDate(String date) {
+    return 'Resume on $date';
+  }
+
+  @override
+  String get reminderOpenSettings => 'Check reminder permissions';
+
+  @override
   String get cabinetFilterLow => 'Low';
 
   @override
@@ -745,6 +794,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a valid email and a password with at least 8 characters.';
 
   @override
+  String get authInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get authInvalidCredentials => 'That email or password is incorrect.';
+
+  @override
+  String get authEmailInUse => 'An account already exists for that email.';
+
+  @override
+  String get authWeakPassword =>
+      'Choose a stronger password with at least 8 characters.';
+
+  @override
+  String get authNetworkError =>
+      'Check your internet connection and try again.';
+
+  @override
+  String get authTooManyRequests =>
+      'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get authProviderConflict =>
+      'This email is registered with another sign-in method.';
+
+  @override
+  String get authGoogleError =>
+      'Google sign-in could not be completed. Please try again.';
+
+  @override
+  String get authGenericError =>
+      'Sign-in could not be completed. Please try again.';
+
+  @override
   String get statusGood => 'Good';
 
   @override
@@ -791,6 +873,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonSkip => 'Skip';
+
+  @override
+  String get doseActionTaken => 'Taken';
 
   @override
   String get commonSearch => 'Search';
@@ -1385,71 +1470,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not remove the medicine photo. Please try again.';
 
   @override
-  String get settingsPermissionHelp => 'Reminder help';
+  String get privacyNoticeBody =>
+      'Okhati stores your medicines, dose logs and photos on your device and in your private Firebase project. Minimal usage data is sent to the AI assistant only when you ask a question; dose and diagnosis questions are refused.';
 
   @override
-  String get permissionHelpTitle => 'Reminder help';
+  String get privacyMinimalData => 'Minimal data sent to AI';
 
   @override
-  String get permissionHelpIntro =>
-      'Check these phone settings so medicine reminders can reach you on time.';
+  String get privacyFirstRun => 'Shown at first run and in Settings.';
 
   @override
-  String get permissionHelpNotificationsTitle => '1. Allow notifications';
-
-  @override
-  String get permissionHelpNotificationsBody =>
-      'Let Okhati show a reminder when it is time for a medicine.';
-
-  @override
-  String get permissionHelpExactTitle => '2. Allow exact alarms';
-
-  @override
-  String get permissionHelpExactBody =>
-      'This lets reminders ring at the time you chose.';
-
-  @override
-  String get permissionHelpBatteryTitle => '3. Allow background use';
-
-  @override
-  String get permissionHelpBatteryBody =>
-      'Battery saving can pause Okhati and delay reminders.';
-
-  @override
-  String get permissionHelpAllowed => 'Allowed';
-
-  @override
-  String get permissionHelpNotAllowed => 'Not allowed';
-
-  @override
-  String get permissionHelpCannotCheck => 'Can\'t check';
-
-  @override
-  String get permissionHelpChecking => 'Checking…';
-
-  @override
-  String get permissionHelpOpenSettings => 'Open settings';
-
-  @override
-  String get permissionHelpManualTitle => 'If this page did not open';
-
-  @override
-  String get permissionHelpManualNotifications =>
-      'Open Settings, then Notifications, App notifications, and Okhati. Turn notifications on.';
-
-  @override
-  String get permissionHelpManualExact =>
-      'Open Settings, Apps, Special app access, Alarms & reminders, and Okhati. Allow alarms and reminders.';
-
-  @override
-  String get permissionHelpManualBattery =>
-      'Open Settings, Apps, Okhati, Battery, then choose Unrestricted or Allow background activity.';
-
-  @override
-  String get permissionHelpSamsung =>
-      'Samsung tip: Settings → Apps → Okhati → Battery. Choose Unrestricted. Also check Battery and device care → Background usage limits.';
-
-  @override
-  String get permissionHelpXiaomi =>
-      'Xiaomi tip: Settings → Apps → Manage apps → Okhati. Turn on Autostart, then set Battery saver to No restrictions.';
+  String get settingsPrivacyNotice => 'Privacy and data';
 }

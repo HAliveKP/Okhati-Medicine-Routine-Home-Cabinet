@@ -1,3 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/repositories/authentication_repository.dart';
@@ -9,14 +11,17 @@ class AuthState {
     this.password = '',
     this.accepted = true,
     this.passwordVisible = false,
-    this.error = false,
+    this.errorMessage,
+    this.isSubmitting = false,
   });
   final String name;
   final String email;
   final String password;
   final bool accepted;
   final bool passwordVisible;
-  final bool error;
+  final String? errorMessage;
+  bool get error => errorMessage != null;
+  final bool isSubmitting;
 
   AuthState copyWith({
     String? name,
@@ -24,14 +29,17 @@ class AuthState {
     String? password,
     bool? accepted,
     bool? passwordVisible,
-    bool? error,
+    String? errorMessage,
+    bool clearError = false,
+    bool? isSubmitting,
   }) => AuthState(
     name: name ?? this.name,
     email: email ?? this.email,
     password: password ?? this.password,
     accepted: accepted ?? this.accepted,
     passwordVisible: passwordVisible ?? this.passwordVisible,
-    error: error ?? this.error,
+    errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+    isSubmitting: isSubmitting ?? this.isSubmitting,
   );
 }
 
@@ -40,44 +48,105 @@ class AuthViewModel extends StateNotifier<AuthState> {
   final AuthenticationRepository _repository;
 
   void setName(String value) =>
-      state = state.copyWith(name: value, error: false);
+      state = state.copyWith(name: value, clearError: true);
   void setEmail(String value) =>
-      state = state.copyWith(email: value, error: false);
+      state = state.copyWith(email: value, clearError: true);
   void setPassword(String value) =>
-      state = state.copyWith(password: value, error: false);
+      state = state.copyWith(password: value, clearError: true);
   void setAccepted(bool value) => state = state.copyWith(accepted: value);
   void togglePasswordVisibility() =>
       state = state.copyWith(passwordVisible: !state.passwordVisible);
 
   Future<bool> signInWithGoogle() async {
-    final result = await _repository.signInWithGoogle();
-    state = state.copyWith(error: !result);
-    return result;
+    if (state.isSubmitting) return false;
+    state = state.copyWith(isSubmitting: true, clearError: true);
+    try {
+      await _repository.signInWithGoogle();
+      state = state.copyWith(isSubmitting: false);
+      return true;
+    } catch (error) {
+      state = state.copyWith(
+        isSubmitting: false,
+        errorMessage: _errorMessage(error),
+      );
+      return false;
+    }
   }
 
   Future<bool> submit({required bool createAccount}) async {
     final bool validEmail = RegExp(r'^.+@.+\..+$').hasMatch(state.email.trim());
     final bool valid =
         validEmail &&
-        state.password.length >= 8 &&
+        (createAccount
+            ? state.password.length >= 8
+            : state.password.isNotEmpty) &&
         (!createAccount || (state.name.trim().isNotEmpty && state.accepted));
     if (!valid) {
-      state = state.copyWith(error: true);
+      state = state.copyWith(errorMessage: _AuthError.invalidInput.name);
       return false;
     }
-    final bool result = createAccount
-        ? await _repository.createAccount(
+    if (state.isSubmitting) return false;
+    state = state.copyWith(isSubmitting: true, clearError: true);
+    try {
+      if (createAccount) {
+        await _repository.createAccount(
             name: state.name.trim(),
             email: state.email.trim(),
             password: state.password,
-          )
-        : await _repository.signIn(
+          );
+      } else {
+        await _repository.signIn(
             email: state.email.trim(),
             password: state.password,
           );
-    state = state.copyWith(error: !result);
-    return result;
+      }
+      state = state.copyWith(isSubmitting: false);
+      return true;
+    } catch (error) {
+      state = state.copyWith(
+        isSubmitting: false,
+        errorMessage: _errorMessage(error),
+      );
+      return false;
+    }
   }
+
+  String _errorMessage(Object error) {
+    if (error is FirebaseAuthException) {
+      return switch (error.code) {
+        'invalid-email' => _AuthError.invalidEmail.name,
+        'user-not-found' || 'wrong-password' || 'invalid-credential' =>
+          _AuthError.invalidCredentials.name,
+        'email-already-in-use' => _AuthError.emailInUse.name,
+        'weak-password' => _AuthError.weakPassword.name,
+        'network-request-failed' => _AuthError.network.name,
+        'too-many-requests' => _AuthError.tooManyRequests.name,
+        'account-exists-with-different-credential' =>
+          _AuthError.providerConflict.name,
+        _ => _AuthError.generic.name,
+      };
+    }
+    if (error is GoogleSignInException) {
+      return error.code == GoogleSignInExceptionCode.canceled
+          ? _AuthError.cancelled.name
+          : _AuthError.google.name;
+    }
+    return _AuthError.generic.name;
+  }
+}
+
+enum _AuthError {
+  invalidInput,
+  invalidEmail,
+  invalidCredentials,
+  emailInUse,
+  weakPassword,
+  network,
+  tooManyRequests,
+  providerConflict,
+  cancelled,
+  google,
+  generic,
 }
 
 final authRepositoryProvider = Provider<AuthenticationRepository>(

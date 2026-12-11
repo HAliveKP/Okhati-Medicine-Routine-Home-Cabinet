@@ -23,34 +23,11 @@ class TodayDoseRepository {
         .where('scheduledAt', isLessThan: Timestamp.fromDate(end))
         .get();
 
-    if (snapshot.docs.isEmpty) return _sampleDoses(start);
+    if (snapshot.docs.isEmpty) return const <TodayDose>[];
     return snapshot.docs
         .map((doc) => TodayDose.fromMap(doc.data()))
         .toList()
       ..sort((a, b) => a.time.compareTo(b.time));
   }
 
-  List<TodayDose> _sampleDoses(DateTime day) => [
-        TodayDose(
-          medicineName: 'Vitamin D',
-          strength: '1000 IU',
-          time: DateTime(day.year, day.month, day.day, 8),
-          period: DosePeriod.morning,
-          status: DoseStatus.pending,
-        ),
-        TodayDose(
-          medicineName: 'Calcium',
-          strength: '500 mg',
-          time: DateTime(day.year, day.month, day.day, 13),
-          period: DosePeriod.noon,
-          status: DoseStatus.taken,
-        ),
-        TodayDose(
-          medicineName: 'Iron',
-          strength: '18 mg',
-          time: DateTime(day.year, day.month, day.day, 20),
-          period: DosePeriod.night,
-          status: DoseStatus.pending,
-        ),
-      ];
 }

@@ -38,6 +38,9 @@ void main() {
     viewModel.setFilter(CabinetFilter.expired);
     expect(viewModel.state.visibleMedicines, hasLength(1));
 
+    viewModel.setFilter(CabinetFilter.problems);
+    expect(viewModel.state.visibleMedicines, hasLength(4));
+
     viewModel.setFilter(CabinetFilter.all);
     expect(viewModel.state.visibleMedicines, hasLength(12));
   });

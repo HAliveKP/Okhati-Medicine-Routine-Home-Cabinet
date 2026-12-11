@@ -141,7 +141,7 @@ class _ConditionTagsViewState extends ConsumerState<ConditionTagsView> {
 
   void _back(BuildContext context) {
     if (widget.medicineId == null) {
-      context.go(AppRoutes.addMedicine);
+      context.pop();
     } else {
       context.pop();
     }
@@ -165,7 +165,7 @@ class _ConditionTagsViewState extends ConsumerState<ConditionTagsView> {
     MedicineDetailsViewModel? detailsModel,
   ) async {
     if (medicine == null || detailsModel == null) {
-      context.go(AppRoutes.addMedicine);
+      context.pop();
       return;
     }
     setState(() => _isSaving = true);

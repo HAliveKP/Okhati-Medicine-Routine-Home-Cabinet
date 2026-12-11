@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/di/providers.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_toggle.dart';
 import '../../../../core/widgets/async_state_view.dart';
@@ -75,64 +76,61 @@ class MedicineDetailsView extends ConsumerWidget {
                             MedicineDetailsActionRow(
                               icon: Icons.alarm,
                               title: l10n.medicineDetailsReminders,
-                              subtitle: _reminderSummary(medicine, l10n),
+                              subtitle: _reminderSummary(
+                                medicine,
+                                l10n,
+                                ref.read(clockProvider).now(),
+                              ),
                               onTap: () => context.push(
                                 AppRoutes.scheduleEditorFor(medicineId),
                               ),
                             ),
                             const SizedBox(height: 12),
-                            AppToggle(
-                              title: l10n.medicineDetailsPauseReminders,
-                              semanticLabel:
-                                  l10n.medicineDetailsPauseReminders,
-                              value: medicine.remindersPaused,
-                              subtitle: medicine.remindersPaused
-                                  ? l10n.medicineDetailsRemindersPaused
-                                  : l10n.medicineDetailsRemindersActive,
-                              icon: Icons.notifications_off_outlined,
-                              onChanged: state.isSaving
-                                  ? (_) {}
-                                  : (bool paused) async {
-                                      await viewModel.setRemindersPaused(paused);
-                                    },
-                            ),
-                            if (medicine.remindersPaused) ...[
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton.icon(
-                                      onPressed: state.isSaving
-                                          ? null
-                                          : () => _chooseResumeDate(
-                                                context,
-                                                viewModel,
-                                                medicine.resumeAt,
-                                              ),
-                                      icon: const Icon(Icons.event),
-                                      label: Text(medicine.resumeAt == null
-                                          ? l10n.medicineDetailsSetResumeDate
-                                          : l10n.medicineDetailsResumeOn(
-                                              MaterialLocalizations.of(context)
-                                                  .formatMediumDate(
-                                                medicine.resumeAt!,
-                                              ),
-                                            )),
+                            Material(
+                              color: AppColors.background,
+                              child: SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(medicine.remindersPaused
+                                    ? l10n.reminderPausedLabel
+                                    : l10n.reminderPauseLabel),
+                                subtitle: medicine.remindersPaused &&
+                                        medicine.remindersResumeAt != null
+                                    ? Text(l10n.reminderResumeDate(
+                                        DateFormat.yMMMd(l10n.localeName)
+                                            .format(medicine.remindersResumeAt!),
+                                      ))
+                                    : null,
+                                value: medicine.remindersPaused,
+                                onChanged: (paused) async {
+                                DateTime? resumeAt;
+                                if (paused) {
+                                  resumeAt = await showDatePicker(
+                                    context: context,
+                                    initialDate: ref.read(clockProvider).now(),
+                                    firstDate: DateTime(
+                                      ref.read(clockProvider).now().year,
+                                      ref.read(clockProvider).now().month,
+                                      ref.read(clockProvider).now().day,
                                     ),
-                                  ),
-                                  if (medicine.resumeAt != null)
-                                    IconButton(
-                                      tooltip:
-                                          l10n.medicineDetailsClearResumeDate,
-                                      onPressed: state.isSaving
-                                          ? null
-                                          : () => viewModel
-                                              .setRemindersPaused(true),
-                                      icon: const Icon(Icons.close),
+                                    lastDate: DateTime(2100),
+                                  );
+                                  if (resumeAt == null) return;
+                                }
+                                  final success = await viewModel
+                                      .setRemindersPaused(
+                                    paused,
+                                    resumeAt: resumeAt,
+                                  );
+                                if (!success && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.scheduleSaveFailed),
                                     ),
-                                ],
+                                  );
+                                }
+                                },
                               ),
-                            ],
+                            ),
                             const SizedBox(height: 12),
                             MedicineDetailsActionRow(
                               icon: Icons.history,
@@ -251,25 +249,12 @@ class MedicineDetailsView extends ConsumerWidget {
     }
   }
 
-  Future<void> _chooseResumeDate(
-    BuildContext context,
-    MedicineDetailsViewModel viewModel,
-    DateTime? initialDate,
-  ) async {
-    final DateTime now = DateTime.now();
-    final DateTime? date = await showDatePicker(
-      context: context,
-      initialDate: initialDate ?? now.add(const Duration(days: 1)),
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: DateTime(now.year + 10),
-    );
-    if (date != null) {
-      await viewModel.setRemindersPaused(true, resumeAt: date);
-    }
-  }
-
-  String _reminderSummary(Medicine medicine, AppLocalizations l10n) {
-    if (medicine.isCourseEndedAt(DateTime.now())) {
+  String _reminderSummary(
+    Medicine medicine,
+    AppLocalizations l10n,
+    DateTime now,
+  ) {
+    if (medicine.isCourseEndedAt(now)) {
       return l10n.scheduleCourseInactive;
     }
     if (medicine.reminderTimes.isEmpty) return l10n.medicineDetailsNotSet;

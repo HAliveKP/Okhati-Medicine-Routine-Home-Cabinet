@@ -5,6 +5,7 @@ import '../data/datasources/history_remote_datasource.dart';
 import '../data/repositories/history_repository_impl.dart';
 import '../domain/models/dose_log.dart';
 import '../domain/repositories/dose_history_repository.dart';
+import '../../../core/di/providers.dart';
 
 final historyRemoteDatasourceProvider =
     Provider<HistoryRemoteDatasource>((ref) {
@@ -29,7 +30,7 @@ class DateRangeState {
 }
 
 final historyDateRangeProvider = StateProvider<DateRangeState>((ref) {
-  final now = DateTime.now();
+  final now = ref.watch(clockProvider).now();
   final start = now.subtract(const Duration(days: 30));
   return DateRangeState(startDate: start, endDate: now);
 });

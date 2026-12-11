@@ -23,12 +23,13 @@ class SettingsView extends ConsumerWidget {
     final AppSettingsController settings = ref.read(
       appSettingsControllerProvider,
     );
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return ColoredBox(
+      color: AppColors.background,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.pageInset,
@@ -39,56 +40,70 @@ class SettingsView extends ConsumerWidget {
                 onBack: () => context.go(AppRoutes.more),
               ),
             ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.pageInset),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.settingsLanguage, style: AppTypography.meta),
-                    const SizedBox(height: AppSpacing.m),
-                    _LanguageOption(
-                      label: l10n.moreEnglish,
-                      selected: current.languageCode == 'en',
-                      onTap: () => settings.setLocale(const Locale('en')),
-                    ),
-                    const SizedBox(height: AppSpacing.s),
-                    _LanguageOption(
-                      label: l10n.moreNepali,
-                      selected: current.languageCode == 'ne',
-                      onTap: () => settings.setLocale(const Locale('ne')),
-                    ),
-                    const SizedBox(height: AppSpacing.l),
-                    Text(l10n.settingsTextSize, style: AppTypography.meta),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.settingsTextSizeLabel),
-                      value: largeText,
-                      onChanged: settings.setLargeText,
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.settingsHighContrast),
-                      subtitle: Text(l10n.settingsHighContrastDesc),
-                      value: highContrast,
-                      onChanged: settings.setHighContrast,
-                    ),
-                    const SizedBox(height: AppSpacing.l),
-                    AppSettingsTile(
-                      title: l10n.settingsPermissionHelp,
-                      semanticLabel: l10n.settingsPermissionHelp,
-                      icon: Icons.notifications_active_outlined,
-                      onTap: () => context.go(AppRoutes.permissionHelp),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    Text(l10n.settingsAccount, style: AppTypography.meta),
-                    const SizedBox(height: AppSpacing.m),
-                    Material(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      child: ListTile(
-                        leading: const Icon(
-                          Icons.delete_outline,
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.pageInset),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.settingsLanguage, style: AppTypography.meta),
+                  const SizedBox(height: AppSpacing.m),
+                  _LanguageOption(
+                    label: l10n.moreEnglish,
+                    selected: current.languageCode == 'en',
+                    onTap: () => settings.setLocale(const Locale('en')),
+                  ),
+                  const SizedBox(height: AppSpacing.s),
+                  _LanguageOption(
+                    label: l10n.moreNepali,
+                    selected: current.languageCode == 'ne',
+                    onTap: () => settings.setLocale(const Locale('ne')),
+                  ),
+                  const SizedBox(height: AppSpacing.l),
+                  Text(l10n.settingsTextSize, style: AppTypography.meta),
+                  Material(
+                    color: AppColors.background,
+                    child: Column(children: [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.settingsTextSizeLabel),
+                        value: largeText,
+                        onChanged: settings.setLargeText,
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.notifications_active_outlined),
+                        title: Text(l10n.reminderHelpTitle),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.go(AppRoutes.reminderHelp),
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.privacy_tip_outlined),
+                        title: Text(l10n.settingsPrivacyNotice),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.go(AppRoutes.privacyAndData),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.settingsHighContrast),
+                        subtitle: Text(l10n.settingsHighContrastDesc),
+                        value: highContrast,
+                        onChanged: settings.setHighContrast,
+                      ),
+                    ]),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(l10n.settingsAccount, style: AppTypography.meta),
+                  const SizedBox(height: AppSpacing.m),
+                  Material(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.delete_outline,
+                        color: AppColors.statusExpiring,
+                      ),
+                      title: Text(
+                        l10n.settingsDeleteAccount,
+                        style: AppTypography.title.copyWith(
                           color: AppColors.statusExpiring,
                         ),
                         title: Text(
@@ -107,6 +122,7 @@ class SettingsView extends ConsumerWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

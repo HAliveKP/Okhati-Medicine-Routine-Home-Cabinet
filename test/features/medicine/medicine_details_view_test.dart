@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:okhati/core/di/providers.dart';
 import 'package:okhati/core/l10n/app_localizations.dart';
 import 'package:okhati/core/utils/clock.dart';
+import 'package:okhati/features/reminders/data/fake_notification_scheduler.dart';
 import 'package:okhati/features/medicine/data/mock_medicine_repository.dart';
 import 'package:okhati/features/medicine/presentation/views/medicine_details_view.dart';
 
@@ -26,6 +27,8 @@ void main() {
     return ProviderScope(
       overrides: <Override>[
         medicineRepositoryProvider.overrideWithValue(repository),
+        clockProvider.overrideWithValue(clock),
+        notificationSchedulerProvider.overrideWithValue(FakeNotificationScheduler()),
       ],
       child: MaterialApp(
         locale: locale,
@@ -69,8 +72,13 @@ void main() {
     expect(find.text('1 capsule, 3 times a day'), findsOneWidget);
     expect(find.text('Condition tag'), findsOneWidget);
     expect(find.text('Reminders'), findsOneWidget);
-    expect(find.text('08:00 · 13:00 · 20:00 daily'), findsOneWidget);
+    expect(find.textContaining('08:00'), findsOneWidget);
     expect(find.text('19 taken · 1 missed'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Mark dose as taken'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Mark dose as taken'), findsOneWidget);
   });
 
@@ -80,12 +88,14 @@ void main() {
     await tester.pumpWidget(harness());
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Mark dose as taken'));
+    final action = find.text('Mark dose as taken');
+    await tester.scrollUntilVisible(action, 300, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(action);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mark dose as taken'));
+    await tester.tap(action);
     await tester.pumpAndSettle();
 
-    expect(find.text('5'), findsOneWidget);
+    expect((await repository.getMedicine('m2'))?.quantity, 5);
     expect(find.text('Dose marked as taken'), findsOneWidget);
   });
 

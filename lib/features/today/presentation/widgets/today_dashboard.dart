@@ -73,11 +73,23 @@ class TodayDoseContent extends StatelessWidget {
       );
     }
     if (state.doses.isEmpty) {
-      return AsyncStateView(
-        state: AsyncState.empty,
-        emptyTitle: l10n.todayEmptyTitle,
-        emptyBody: l10n.todayEmptyBody,
-        child: const SizedBox.shrink(),
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+        children: [
+          AsyncStateView(
+            state: AsyncState.empty,
+            emptyTitle: l10n.todayEmptyTitle,
+            emptyBody: l10n.todayEmptyBody,
+            child: const SizedBox.shrink(),
+          ),
+          const SizedBox(height: 12),
+          CabinetSummaryCard(
+            stats: state.stats,
+            onTap: () => context.go(AppRoutes.cabinet),
+          ),
+          const SizedBox(height: 12),
+          _TodayQuickActions(labels: l10n),
+        ],
       );
     }
     return TodayDoseList(state: state, viewModel: viewModel);

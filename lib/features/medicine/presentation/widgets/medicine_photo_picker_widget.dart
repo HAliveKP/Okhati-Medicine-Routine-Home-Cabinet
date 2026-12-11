@@ -59,19 +59,23 @@ class _MedicinePhotoPickerWidgetState extends State<MedicinePhotoPickerWidget> {
     try {
       final picked = await _picker.pickImage(
         source: source,
-        imageQuality: 85,
+        maxWidth: 1280,
+        maxHeight: 1280,
+        imageQuality: 80,
       );
       if (picked == null || !mounted) return;
 
-      final file = File(picked.path);
-      if (!MedicinePhotoService.validatePhoto(file)) {
+      final pickedFile = File(picked.path);
+      if (!MedicinePhotoService.validatePhoto(pickedFile)) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(t.invalidFile)),
         );
         return;
       }
 
-      setState(() => _selectedFile = file);
+      // Copy into app storage under a unique name so it persists until save.
+      final localFile = await MedicinePhotoStorage.copyToAppStorage(pickedFile);
+      setState(() => _selectedFile = localFile);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

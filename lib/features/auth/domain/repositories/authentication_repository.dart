@@ -1,9 +1,9 @@
 abstract interface class AuthenticationRepository {
-  Future<bool> signIn({required String email, required String password});
-  Future<bool> createAccount({
+  Future<void> signIn({required String email, required String password});
+  Future<void> createAccount({
     required String name,
     required String email,
     required String password,
   });
-  Future<bool> signInWithGoogle();
+  Future<void> signInWithGoogle();
 }

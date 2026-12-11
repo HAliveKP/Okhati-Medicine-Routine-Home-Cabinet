@@ -1,4 +1,5 @@
 import './medicine_status.dart';
+import '../../../../core/utils/clock.dart';
 
 /// Immutable medicine model. Changes only through copyWith.
 class Medicine {
@@ -26,6 +27,8 @@ class Medicine {
     this.alarmEnabled = true,
     this.courseStartDate,
     this.courseEndDate,
+    this.remindersPaused = false,
+    this.remindersResumeAt,
     this.takenLast7Days = 0,
     this.missedLast7Days = 0,
   });
@@ -84,6 +87,8 @@ class Medicine {
   final bool alarmEnabled;
   final DateTime? courseStartDate;
   final DateTime? courseEndDate;
+  final bool remindersPaused;
+  final DateTime? remindersResumeAt;
 
   /// Mock schedule matching for a local date/time; it does not post an OS alert.
   bool isReminderDueAt(DateTime dateTime) {
@@ -145,6 +150,9 @@ class Medicine {
     DateTime? courseStartDate,
     DateTime? courseEndDate,
     bool clearCourseEndDate = false,
+    bool? remindersPaused,
+    DateTime? remindersResumeAt,
+    bool clearRemindersResumeAt = false,
     int? takenLast7Days,
     int? missedLast7Days,
   }) {
@@ -175,6 +183,10 @@ class Medicine {
       courseStartDate: courseStartDate ?? this.courseStartDate,
       courseEndDate:
           clearCourseEndDate ? null : courseEndDate ?? this.courseEndDate,
+      remindersPaused: remindersPaused ?? this.remindersPaused,
+      remindersResumeAt: clearRemindersResumeAt
+          ? null
+          : remindersResumeAt ?? this.remindersResumeAt,
       takenLast7Days: takenLast7Days ?? this.takenLast7Days,
       missedLast7Days: missedLast7Days ?? this.missedLast7Days,
     );
@@ -183,8 +195,9 @@ class Medicine {
   Medicine takenOne() => copyWith(quantity: quantity - 1);
 
   bool get isLow => quantity <= 10;
-  bool get isExpired {
-    final today = DateTime.now();
+  bool get isExpired => isExpiredAt(const RealClock().now());
+
+  bool isExpiredAt(DateTime today) {
     return expiryDate.isBefore(DateTime(today.year, today.month, today.day));
   }
 }

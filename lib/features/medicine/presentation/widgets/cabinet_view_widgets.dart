@@ -295,26 +295,21 @@ class CabinetHeader extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: isSearching
-                    ? CabinetSearchField(
-                        hint: l10n.cabinetSearch,
-                        query: query,
-                        onChanged: onQueryChanged,
-                      )
-                    : Text(l10n.cabinetTitle, style: AppTypography.heading),
-              ),
-              IconButton(
-                tooltip: l10n.cabinetSearch,
-                onPressed: onToggleSearch,
-                icon: Icon(isSearching ? Icons.close : Icons.search),
-              ),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.cabinetTitle, style: AppTypography.heading),
+                const SizedBox(height: 8),
+                CabinetSearchField(
+                  hint: l10n.cabinetSearch,
+                  query: query,
+                  onChanged: onQueryChanged,
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -388,6 +383,7 @@ class CabinetFilters extends StatelessWidget {
     final List<({CabinetFilter filter, String label})> filters =
         <({CabinetFilter filter, String label})>[
       (filter: CabinetFilter.all, label: l10n.cabinetFilterAll),
+      (filter: CabinetFilter.problems, label: l10n.cabinetFilterProblems),
       (filter: CabinetFilter.low, label: l10n.cabinetFilterLow),
       (filter: CabinetFilter.expiring, label: l10n.cabinetFilterExpiring),
       (filter: CabinetFilter.expired, label: l10n.cabinetFilterExpired),
