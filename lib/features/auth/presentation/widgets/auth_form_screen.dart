@@ -107,45 +107,63 @@ class AuthFormContent extends StatelessWidget {
   final Future<void> Function() onContinueDemo;
   final VoidCallback onSwitchMode;
 
+  String _authErrorText(AppLocalizations l10n, String? error) =>
+      switch (error) {
+        'invalidInput' => l10n.authInvalidForm,
+        'invalidEmail' => l10n.authInvalidEmail,
+        'invalidCredentials' => l10n.authInvalidCredentials,
+        'emailInUse' => l10n.authEmailInUse,
+        'weakPassword' => l10n.authWeakPassword,
+        'network' => l10n.authNetworkError,
+        'tooManyRequests' => l10n.authTooManyRequests,
+        'providerConflict' => l10n.authProviderConflict,
+        'cancelled' => l10n.commonCancel,
+        'google' => l10n.authGoogleError,
+        _ => l10n.authGenericError,
+      };
+
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      AuthFormHeading(
-        createAccount: createAccount,
-        onBack: onBack,
-        title: createAccount ? l10n.signUpTitle : l10n.signInTitle,
-        subtitle: createAccount
-            ? l10n.authSignUpSubtitle
-            : l10n.authSignInSubtitle,
-      ),
-      const SizedBox(height: AppSpacing.l),
-      AuthFormFields(
-        createAccount: createAccount,
-        state: state,
-        onNameChanged: onNameChanged,
-        onEmailChanged: onEmailChanged,
-        onPasswordChanged: onPasswordChanged,
-        onAcceptedChanged: onAcceptedChanged,
-        onPasswordVisibilityChanged: onPasswordVisibilityChanged,
-      ),
-      if (state.error) ...[
-        const SizedBox(height: AppSpacing.m),
-        Text(
-          l10n.authInvalidForm,
-          style: AppTypography.body.copyWith(color: AppColors.statusExpiring),
-        ),
-      ],
-      const SizedBox(height: AppSpacing.l),
-      AuthFormActions(
-        createAccount: createAccount,
-        onSubmit: onSubmit,
-        onContinueDemo: onContinueDemo,
-      ),
-      const SizedBox(height: AppSpacing.xxl),
-      AuthFormFooter(createAccount: createAccount, onSwitchMode: onSwitchMode),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AuthFormHeading(
+            createAccount: createAccount,
+            onBack: onBack,
+            title: createAccount ? l10n.signUpTitle : l10n.signInTitle,
+            subtitle: createAccount
+                ? l10n.authSignUpSubtitle
+                : l10n.authSignInSubtitle,
+          ),
+          const SizedBox(height: AppSpacing.l),
+          AuthFormFields(
+            createAccount: createAccount,
+            state: state,
+            onNameChanged: onNameChanged,
+            onEmailChanged: onEmailChanged,
+            onPasswordChanged: onPasswordChanged,
+            onAcceptedChanged: onAcceptedChanged,
+            onPasswordVisibilityChanged: onPasswordVisibilityChanged,
+          ),
+          if (state.error) ...[
+            const SizedBox(height: AppSpacing.m),
+            Text(
+              _authErrorText(l10n, state.errorMessage),
+              style:
+                  AppTypography.body.copyWith(color: AppColors.statusExpiring),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.l),
+          AuthFormActions(
+            createAccount: createAccount,
+            isSubmitting: state.isSubmitting,
+            onSubmit: onSubmit,
+            onContinueDemo: onContinueDemo,
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          AuthFormFooter(
+              createAccount: createAccount, onSwitchMode: onSwitchMode),
+        ],
+      );
 }
 
 class AuthFormHeading extends StatelessWidget {
@@ -164,26 +182,26 @@ class AuthFormHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      if (createAccount)
-        IconButton(
-          onPressed: onBack,
-          tooltip: AppLocalizations.of(context).commonBack,
-          icon: const Icon(Icons.arrow_back),
-        )
-      else ...[
-        AppLogo(
-          semanticLabel: AppLocalizations.of(context).appTitle,
-          size: AppSizes.authLogo,
-        ),
-        const SizedBox(height: AppSpacing.l),
-      ],
-      Text(title, style: AppTypography.display),
-      const SizedBox(height: AppSpacing.m),
-      Text(subtitle, style: AppTypography.body),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (createAccount)
+            IconButton(
+              onPressed: onBack,
+              tooltip: AppLocalizations.of(context).commonBack,
+              icon: const Icon(Icons.arrow_back),
+            )
+          else ...[
+            AppLogo(
+              semanticLabel: AppLocalizations.of(context).appTitle,
+              size: AppSizes.authLogo,
+            ),
+            const SizedBox(height: AppSpacing.l),
+          ],
+          Text(title, style: AppTypography.display),
+          const SizedBox(height: AppSpacing.m),
+          Text(subtitle, style: AppTypography.body),
+        ],
+      );
 }
 
 class AuthFormFields extends StatelessWidget {
@@ -266,11 +284,13 @@ class AuthFormActions extends StatelessWidget {
   const AuthFormActions({
     super.key,
     required this.createAccount,
+    required this.isSubmitting,
     required this.onSubmit,
     required this.onContinueDemo,
   });
 
   final bool createAccount;
+  final bool isSubmitting;
   final VoidCallback onSubmit;
   final Future<void> Function() onContinueDemo;
 
@@ -282,7 +302,7 @@ class AuthFormActions extends StatelessWidget {
       children: [
         AppButton(
           text: createAccount ? l10n.authCreateAccount : l10n.authSignIn,
-          onPressed: onSubmit,
+          onPressed: isSubmitting ? null : onSubmit,
         ),
         if (!createAccount) ...[
           const SizedBox(height: AppSpacing.l),
@@ -291,8 +311,12 @@ class AuthFormActions extends StatelessWidget {
           AppButton(
             text: l10n.authContinueGoogle,
             variant: AppButtonVariant.outline,
-            onPressed: onContinueDemo,
+            onPressed: isSubmitting ? null : onContinueDemo,
           ),
+        ],
+        if (isSubmitting) ...[
+          const SizedBox(height: AppSpacing.m),
+          const Center(child: CircularProgressIndicator()),
         ],
       ],
     );

@@ -10,9 +10,14 @@ class TodayView extends ConsumerWidget {
   const TodayView({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => TodayDashboard(
-    state: ref.watch(todayViewModelProvider),
-    viewModel: ref.read(todayViewModelProvider.notifier),
-    settings: ref.read(appSettingsControllerProvider),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(todayViewModelProvider).copyWith(
+          profileName: ref.watch(profileNameProvider),
+        );
+    return TodayDashboard(
+      state: state,
+      viewModel: ref.read(todayViewModelProvider.notifier),
+      settings: ref.read(appSettingsControllerProvider),
+    );
+  }
 }

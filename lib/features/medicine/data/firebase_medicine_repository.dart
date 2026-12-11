@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
 import 'medicine_photo_service.dart';
+import '../../../core/utils/clock.dart';
 import '../domain/models/medicine.dart';
 import '../domain/models/medicine_status.dart';
 import '../domain/repositories/medicine_repository.dart';
@@ -15,11 +16,14 @@ class FirebaseMedicineRepository
   FirebaseMedicineRepository({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
+    Clock clock = const RealClock(),
   })  : firestore = firestore ?? FirebaseFirestore.instance,
-        auth = auth ?? FirebaseAuth.instance;
+        auth = auth ?? FirebaseAuth.instance,
+        clock = clock;
 
   final FirebaseFirestore firestore;
   final FirebaseAuth auth;
+  final Clock clock;
 
   CollectionReference<Map<String, dynamic>> _collection(String uid) =>
       firestore.collection('users').doc(uid).collection('medicines');
@@ -96,7 +100,7 @@ class FirebaseMedicineRepository
         'status': statusFor(
           quantity: quantity,
           expiryDate: medicine.expiryDate,
-          now: DateTime.now(),
+          now: clock.now(),
           alertAt: medicine.alertAt,
         ).name,
       });
@@ -140,7 +144,7 @@ class FirebaseMedicineRepository
   Medicine _fromData(String id, Map<String, dynamic> data) {
     final quantity = (data['quantity'] as num?)?.toInt() ?? 0;
     final expiryDate = _readDate(data['expiryDate']) ?? DateTime(1970);
-    final now = DateTime.now();
+    final now = clock.now();
     final savedStatus = data['status'] as String?;
     final status =
         MedicineStatus.values.where((value) => value.name == savedStatus);
@@ -166,6 +170,16 @@ class FirebaseMedicineRepository
       reminderTimes: (data['reminderTimes'] as List<dynamic>? ?? const [])
           .whereType<String>()
           .toList(growable: false),
+      reminderDays: (data['reminderDays'] as List<dynamic>? ?? const [])
+          .whereType<num>()
+          .map((day) => day.toInt())
+          .toSet(),
+      doseAmount: (data['doseAmount'] as num?)?.toInt() ?? 1,
+      alarmEnabled: data['alarmEnabled'] as bool? ?? true,
+      courseStartDate: _readDate(data['courseStartDate']),
+      courseEndDate: _readDate(data['courseEndDate']),
+      remindersPaused: data['remindersPaused'] as bool? ?? false,
+      remindersResumeAt: _readDate(data['remindersResumeAt']),
       takenLast7Days: (data['takenLast7Days'] as num?)?.toInt() ?? 0,
       missedLast7Days: (data['missedLast7Days'] as num?)?.toInt() ?? 0,
     );
@@ -186,6 +200,19 @@ class FirebaseMedicineRepository
         'doseInstruction': medicine.doseInstruction,
         'alertAt': medicine.alertAt,
         'reminderTimes': medicine.reminderTimes,
+        'reminderDays': medicine.reminderDays.toList()..sort(),
+        'doseAmount': medicine.doseAmount,
+        'alarmEnabled': medicine.alarmEnabled,
+        'courseStartDate': medicine.courseStartDate == null
+            ? null
+            : Timestamp.fromDate(medicine.courseStartDate!),
+        'courseEndDate': medicine.courseEndDate == null
+            ? null
+            : Timestamp.fromDate(medicine.courseEndDate!),
+        'remindersPaused': medicine.remindersPaused,
+        'remindersResumeAt': medicine.remindersResumeAt == null
+            ? null
+            : Timestamp.fromDate(medicine.remindersResumeAt!),
         'takenLast7Days': medicine.takenLast7Days,
         'missedLast7Days': medicine.missedLast7Days,
       };

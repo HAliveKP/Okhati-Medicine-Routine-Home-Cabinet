@@ -9,6 +9,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../viewmodels/medicine_entry_view_model.dart';
+import '../viewmodels/medicine_entry_provider.dart';
 
 class ScanView extends ConsumerWidget {
   const ScanView({super.key});
@@ -28,7 +29,7 @@ class ScanView extends ConsumerWidget {
               _ScanHeader(
                 title: l10n.scanTitle,
                 closeLabel: l10n.commonClose,
-                onClose: () => context.go(AppRoutes.addMedicine),
+                onClose: () => context.pop(),
               ),
               const SizedBox(height: AppSpacing.l),
               Expanded(
@@ -99,7 +100,7 @@ class ScanView extends ConsumerWidget {
                     child: InkWell(
                       onTap: () {
                         model.prepareScanDraft();
-                        context.go(AppRoutes.scanConfirm);
+                        context.push(AppRoutes.scanConfirm);
                       },
                       customBorder: const CircleBorder(),
                       child: Container(
@@ -120,7 +121,7 @@ class ScanView extends ConsumerWidget {
                   _ScanControl(
                     icon: Icons.edit_outlined,
                     label: l10n.scanManualEntry,
-                    onTap: () => context.go(AppRoutes.addMedicine),
+                    onTap: () => context.pop(),
                   ),
                 ],
               ),
@@ -144,22 +145,22 @@ class _ScanControl extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    child: InkWell(
-      onTap: onTap,
-      customBorder: const CircleBorder(),
-      child: Container(
-        width: AppSizes.fab,
-        height: AppSizes.fab,
-        decoration: const BoxDecoration(
-          color: AppColors.textTertiary,
-          shape: BoxShape.circle,
+        button: true,
+        label: label,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: AppSizes.fab,
+            height: AppSizes.fab,
+            decoration: const BoxDecoration(
+              color: AppColors.textTertiary,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: AppColors.surface),
+          ),
         ),
-        child: Icon(icon, color: AppColors.surface),
-      ),
-    ),
-  );
+      );
 }
 
 class _ScanHeader extends StatelessWidget {
@@ -173,26 +174,26 @@ class _ScanHeader extends StatelessWidget {
   final VoidCallback onClose;
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: AppSizes.topBarHeight,
-    child: Row(
-      children: [
-        IconButton(
-          tooltip: closeLabel,
-          onPressed: onClose,
-          icon: const Icon(Icons.close),
-          color: AppColors.surface,
-          constraints: const BoxConstraints(
-            minWidth: AppSizes.minTouch,
-            minHeight: AppSizes.minTouch,
-          ),
+        height: AppSizes.topBarHeight,
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: closeLabel,
+              onPressed: onClose,
+              icon: const Icon(Icons.close),
+              color: AppColors.surface,
+              constraints: const BoxConstraints(
+                minWidth: AppSizes.minTouch,
+                minHeight: AppSizes.minTouch,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                title,
+                style: AppTypography.heading.copyWith(color: AppColors.surface),
+              ),
+            ),
+          ],
         ),
-        Expanded(
-          child: Text(
-            title,
-            style: AppTypography.heading.copyWith(color: AppColors.surface),
-          ),
-        ),
-      ],
-    ),
-  );
+      );
 }

@@ -79,6 +79,9 @@ void main() {
     await tester.pumpWidget(harness());
     await tester.pumpAndSettle();
 
+    await tester.drag(
+        find.byType(SingleChildScrollView).last, const Offset(-900, 0));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Diabetes').first);
     await tester.pumpAndSettle();
 
@@ -115,9 +118,6 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(harness());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byIcon(Icons.search));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'cet');

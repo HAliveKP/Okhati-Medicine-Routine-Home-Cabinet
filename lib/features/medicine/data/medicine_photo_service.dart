@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:path_provider/path_provider.dart';
 
 typedef PhotoUploadProgress = void Function(double progress);
 
@@ -14,12 +15,27 @@ abstract interface class MedicinePhotoStorage {
   });
 
   Future<void> removeMedicinePhoto({required String medicineId});
+
+  /// Copies [source] into the app documents directory under a unique name and
+  /// returns the local file. Used so a picked photo survives until save.
+  static Future<File> copyToAppStorage(File source) async {
+    final directory = await getApplicationDocumentsDirectory();
+    final extension = source.path.split('.').last.toLowerCase();
+    final fileName = '${DateTime.now().microsecondsSinceEpoch}.$extension';
+    final destination = File('${directory.path}/$fileName');
+    await source.copy(destination.path);
+    return destination;
+  }
 }
 
 class MedicinePhotoService implements MedicinePhotoStorage {
   final FirebaseStorage storage;
   final FirebaseFirestore firestore;
   final FirebaseAuth auth;
+
+  /// Local app-storage paths keyed by medicine id, so the local copy can be
+  /// removed when the photo is replaced, removed or the medicine is deleted.
+  final Map<String, String> _localPaths = <String, String>{};
 
   MedicinePhotoService({
     FirebaseStorage? storage,
@@ -85,14 +101,23 @@ class MedicinePhotoService implements MedicinePhotoStorage {
 
     final medicineData = medicineSnapshot.data();
     final previousImageUrl = medicineData?['imageUrl'];
-    final extension = file.path.split('.').last.toLowerCase();
+
+    // Delete previous local copy if replacing an existing photo.
+    await _deleteLocalFile(medicineId);
+
+    // Copy the picked image into app storage under a unique name so it
+    // persists until save and can be removed on replace/remove/delete.
+    final localFile = await MedicinePhotoStorage.copyToAppStorage(file);
+    _localPaths[medicineId] = localFile.path;
+
+    final extension = localFile.path.split('.').last.toLowerCase();
     final contentType = extension == 'png' ? 'image/png' : 'image/jpeg';
     final fileName = DateTime.now().microsecondsSinceEpoch;
     final photoRef = storage.ref().child(
           'users/$uid/medicines/$medicineId/photos/$fileName.$extension',
         );
     final uploadTask = photoRef.putFile(
-      file,
+      localFile,
       SettableMetadata(contentType: contentType),
     );
     final progressSubscription = uploadTask.snapshotEvents.listen(
@@ -133,6 +158,16 @@ class MedicinePhotoService implements MedicinePhotoStorage {
     }
   }
 
+  Future<void> _deleteLocalFile(String medicineId) async {
+    final path = _localPaths.remove(medicineId);
+    if (path == null || path.isEmpty) return;
+    try {
+      await File(path).delete();
+    } on FileSystemException {
+      return;
+    }
+  }
+
   @override
   Future<void> removeMedicinePhoto({required String medicineId}) async {
     final uid = _requireUid();
@@ -141,6 +176,7 @@ class MedicinePhotoService implements MedicinePhotoStorage {
     final imageUrl = snapshot.data()?['imageUrl'];
 
     await medicineRef.update({'imageUrl': FieldValue.delete()});
+    await _deleteLocalFile(medicineId);
 
     if (imageUrl is String && imageUrl.isNotEmpty) {
       await _deleteIfUnreferenced(uid, imageUrl);

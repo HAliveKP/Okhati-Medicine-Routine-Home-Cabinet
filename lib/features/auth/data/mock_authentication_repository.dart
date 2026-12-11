@@ -2,18 +2,18 @@ import '../domain/repositories/authentication_repository.dart';
 
 class MockAuthenticationRepository implements AuthenticationRepository {
   @override
-  Future<bool> signIn({
+  Future<void> signIn({
     required String email,
     required String password,
-  }) async => true;
+  }) async {}
 
   @override
-  Future<bool> createAccount({
+  Future<void> createAccount({
     required String name,
     required String email,
     required String password,
-  }) async => true;
+  }) async {}
 
   @override
-  Future<bool> signInWithGoogle() async => true;
+  Future<void> signInWithGoogle() async {}
 }

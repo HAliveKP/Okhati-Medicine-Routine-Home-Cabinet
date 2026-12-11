@@ -1,4 +1,4 @@
-﻿# Open Items
+# Open Items
 
 ## Inputs and references
 
@@ -20,3 +20,5 @@
 - Static medicine-flow review found export-state differences, an inert scan-flash action, a hardcoded scan-confidence state, Schedule editor over the view-size limit, and Cabinet refresh/origin-route issues after saving. Details are in `VISUAL_QA_REPORT.md`; these require code follow-up before integration is complete.
 - Static reminder/history review found nonfunctional date filters, inconsistent mock totals, stale history after dose actions, incorrect History tab selection, reminder CTAs that only navigate, and Weekly insight over 200 LOC. These remain integration follow-ups; see `VISUAL_QA_REPORT.md`.
 - Verify text at 150% and Nepali; supplied screenshots cover Today Nepali, but not a large-text/high-contrast exported variant.
+
+- US04 workbook acceptance asks alerts to fire offline and after restart. This UI/UX build uses an in-memory mock repository and no real notification plugin, so schedule matching is modeled but background delivery and restart persistence are not implemented.

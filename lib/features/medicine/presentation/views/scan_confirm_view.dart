@@ -8,10 +8,12 @@ import '../../../../core/constants/spacing.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/di/providers.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../viewmodels/medicine_entry_view_model.dart';
+import '../viewmodels/medicine_entry_provider.dart';
 import '../widgets/medicine_entry_field.dart';
 
 class ScanConfirmView extends ConsumerWidget {
@@ -24,6 +26,7 @@ class ScanConfirmView extends ConsumerWidget {
     final MedicineEntryViewModel model = ref.read(
       medicineEntryViewModelProvider.notifier,
     );
+    final DateTime now = ref.read(clockProvider).now();
     final String expiry = state.expiryDate == null
         ? ''
         : DateFormat('MM/yyyy', l10n.localeName).format(state.expiryDate!);
@@ -39,7 +42,7 @@ class ScanConfirmView extends ConsumerWidget {
               child: AppTopBar(
                 title: l10n.scanConfirm,
                 backLabel: l10n.commonBack,
-                onBack: () => context.go(AppRoutes.scan),
+                onBack: () => context.pop(),
               ),
             ),
             Expanded(
@@ -70,7 +73,7 @@ class ScanConfirmView extends ConsumerWidget {
                     label: l10n.addMedicineExpiryDate,
                     value: expiry,
                     onChanged: (_) {},
-                    onTap: () => _chooseExpiry(context, state, model),
+                    onTap: () => _chooseExpiry(context, state, model, now),
                     error: true,
                     errorText: l10n.scanConfirmLowConfidence,
                   ),
@@ -103,7 +106,7 @@ class ScanConfirmView extends ConsumerWidget {
                         ? null
                         : () async {
                             if (await model.save() && context.mounted) {
-                              context.go(AppRoutes.cabinet);
+                              context.pop(true);
                             }
                           },
                   ),
@@ -111,7 +114,7 @@ class ScanConfirmView extends ConsumerWidget {
                   AppButton(
                     text: l10n.scanConfirmEditManual,
                     variant: AppButtonVariant.secondary,
-                    onPressed: () => context.go(AppRoutes.addMedicine),
+                    onPressed: () => context.pop(),
                   ),
                 ],
               ),
@@ -126,8 +129,8 @@ class ScanConfirmView extends ConsumerWidget {
     BuildContext context,
     MedicineEntryState state,
     MedicineEntryViewModel model,
+    DateTime now,
   ) async {
-    final DateTime now = DateTime.now();
     final DateTime? selected = await showDatePicker(
       context: context,
       initialDate: state.expiryDate ?? DateTime(now.year + 1),
@@ -144,23 +147,24 @@ class _AiNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(AppSpacing.l),
-    decoration: BoxDecoration(
-      color: AppColors.insightSurface,
-      borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Icon(Icons.info_outline, color: AppColors.statusDue),
-        const SizedBox(width: AppSpacing.s),
-        Expanded(
-          child: Text(
-            text,
-            style: AppTypography.body.copyWith(color: AppColors.textPrimary),
-          ),
+        padding: const EdgeInsets.all(AppSpacing.l),
+        decoration: BoxDecoration(
+          color: AppColors.insightSurface,
+          borderRadius: BorderRadius.circular(AppSizes.cardRadius),
         ),
-      ],
-    ),
-  );
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.info_outline, color: AppColors.statusDue),
+            const SizedBox(width: AppSpacing.s),
+            Expanded(
+              child: Text(
+                text,
+                style:
+                    AppTypography.body.copyWith(color: AppColors.textPrimary),
+              ),
+            ),
+          ],
+        ),
+      );
 }

@@ -50,6 +50,55 @@ class AppLocalizationsNe extends AppLocalizations {
   String get cabinetFilterAll => 'सबै';
 
   @override
+  String get cabinetFilterProblems => 'ध्यान दिनुपर्ने';
+
+  @override
+  String get reminderHelpTitle => 'रिमाइन्डर सहायता';
+
+  @override
+  String get reminderHelpNotifications => 'सूचनाहरू';
+
+  @override
+  String get reminderHelpNotificationsBody =>
+      'तोकिएको समयमा रिमाइन्डर देखाउन फोनको सेटिङमा ओखतीका सूचनाहरू अनुमति दिनुहोस्।';
+
+  @override
+  String get reminderHelpExact => 'ठ्याक्कै अलार्म';
+
+  @override
+  String get reminderHelpExactBody =>
+      'एन्ड्रोइडमा रिमाइन्डर ठीक समयमा आउन ठ्याक्कै अलार्म अनुमति दिनुहोस्। अनुमति मागिएमा सेटिङमा ओखती छानी अलार्म र रिमाइन्डर अनुमति दिनुहोस्।';
+
+  @override
+  String get reminderHelpBattery => 'ब्याट्री अनुकूलन';
+
+  @override
+  String get reminderHelpBatteryBody =>
+      'केही फोनले पृष्ठभूमिका एप सीमित गर्छन्। सेटिङको ब्याट्री खण्डमा ओखती छानी पृष्ठभूमि गतिविधि अनुमति दिनुहोस् वा उपलब्ध भएमा प्रतिबन्धरहित छान्नुहोस्। फोनअनुसार मेनुका नाम फरक हुन सक्छन्।';
+
+  @override
+  String get scheduleSaveFailed =>
+      'रिमाइन्डर अद्यावधिक हुन सकेन। फेरि प्रयास गर्न तालिका सुरक्षित गर्नुहोस्।';
+
+  @override
+  String get scheduleInvalidTimes =>
+      'कम्तीमा एउटा समय थप्नुहोस् र दोहोरिएका समय हटाउनुहोस्।';
+
+  @override
+  String get reminderPauseLabel => 'रिमाइन्डर रोक्नुहोस्';
+
+  @override
+  String get reminderPausedLabel => 'रिमाइन्डर रोकिएको छ';
+
+  @override
+  String reminderResumeDate(String date) {
+    return '$date मा फेरि सुरु गर्नुहोस्';
+  }
+
+  @override
+  String get reminderOpenSettings => 'रिमाइन्डर अनुमति जाँच गर्नुहोस्';
+
+  @override
   String get cabinetFilterLow => 'कम';
 
   @override
@@ -185,7 +234,38 @@ class AppLocalizationsNe extends AppLocalizations {
   String get scheduleEditorAddTime => 'समय थप्नुहोस्';
 
   @override
+  String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
+
+  @override
   String get scheduleEditorDays => 'दिन';
+
+  @override
+  String get scheduleCourseDates => 'औषधि कोर्स मिति';
+
+  @override
+  String get scheduleCourseStart => 'सुरु मिति';
+
+  @override
+  String get scheduleCourseEnd => 'अन्तिम मिति';
+
+  @override
+  String get scheduleNoEndDate => 'अन्तिम मिति छैन';
+
+  @override
+  String get scheduleClearEndDate => 'अन्तिम मिति हटाउनुहोस्';
+
+  @override
+  String get scheduleCourseInactive => 'औषधि कोर्स समाप्त भयो';
+
+  @override
+  String scheduleStartsOn(String date) {
+    return 'सुरु $date';
+  }
+
+  @override
+  String scheduleEndsOn(String date) {
+    return 'समाप्त $date';
+  }
 
   @override
   String get scheduleEditorDoseAmount => 'खुराक मात्रा';
@@ -626,11 +706,15 @@ class AppLocalizationsNe extends AppLocalizations {
   String get permissionsNotificationsBody => 'मात्रा लिने समय हुँदा सम्झाउन।';
 
   @override
-  String get permissionsAlarms => 'ठ्याक्कै समयका अलार्म';
+  String get permissionsAlarms => 'पुनः सुरु भएपछि पनि रिमाइन्डर';
 
   @override
   String get permissionsAlarmsBody =>
-      'इन्टरनेट नभए पनि वा फोन फेरि सुरु हुँदा पनि समयमा सम्झना आउन।';
+      'फोन पुनः सुरु भएपछि पनि औषधिका रिमाइन्डर फर्काउन।';
+
+  @override
+  String get permissionsNotificationsDenied =>
+      'सूचना बन्द छन्। फोनको सेटिङबाट अनुमति दिन सक्नुहुन्छ।';
 
   @override
   String get permissionsCamera => 'क्यामेरा';
@@ -706,6 +790,35 @@ class AppLocalizationsNe extends AppLocalizations {
       'सही इमेल र कम्तीमा ८ अक्षरको पासवर्ड लेख्नुहोस्।';
 
   @override
+  String get authInvalidEmail => 'मान्य इमेल ठेगाना लेख्नुहोस्।';
+
+  @override
+  String get authInvalidCredentials => 'यो इमेल वा पासवर्ड मिलेन।';
+
+  @override
+  String get authEmailInUse => 'यो इमेलमा पहिले नै खाता छ।';
+
+  @override
+  String get authWeakPassword => 'कम्तीमा ८ अक्षरको बलियो पासवर्ड छान्नुहोस्।';
+
+  @override
+  String get authNetworkError => 'इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get authTooManyRequests =>
+      'धेरै पटक प्रयास भयो। केही बेरपछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get authProviderConflict => 'यो इमेल अर्को साइन-इन विधिमा दर्ता छ।';
+
+  @override
+  String get authGoogleError =>
+      'Google बाट साइन इन हुन सकेन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get authGenericError => 'साइन इन पूरा भएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
   String get statusGood => 'राम्रो';
 
   @override
@@ -752,6 +865,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get commonSkip => 'छोड्नुहोस्';
+
+  @override
+  String get doseActionTaken => 'लिइयो';
 
   @override
   String get commonSearch => 'खोज्नुहोस्';
@@ -866,6 +982,24 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get medicineDetailsReminders => 'रिमाइन्डरहरू';
+
+  @override
+  String get medicineDetailsPauseReminders => 'रिमाइन्डर रोक्नुहोस्';
+
+  @override
+  String get medicineDetailsRemindersPaused => 'रिमाइन्डर रोकिएको छ';
+
+  @override
+  String get medicineDetailsRemindersActive => 'रिमाइन्डर सक्रिय छ';
+
+  @override
+  String get medicineDetailsSetResumeDate => 'पुनः सुरु हुने मिति छान्नुहोस्';
+
+  @override
+  String get medicineDetailsClearResumeDate => 'पुनः सुरु हुने मिति हटाउनुहोस्';
+
+  @override
+  String medicineDetailsResumeOn(String date) => '$date मा पुनः सुरु हुन्छ';
 
   @override
   String medicineDetailsTakenMissed(int taken, int missed) {
@@ -1329,4 +1463,18 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get photoRemoveFailed =>
       'औषधिको फोटो हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get privacyNoticeBody =>
+      'Okhati ले तपाईंका औषधि, खुराकको अभिलेख र तस्बिरहरू तपाईंको यन्त्रमा र तपाईंको निजी Firebase परियोजनामा सुरक्षित राख्छ। तपाईंले प्रश्न सोध्दा मात्र न्यूनतम प्रयोगसम्बन्धी जानकारी AI सहायकलाई पठाइन्छ; खुराक र निदानसम्बन्धी प्रश्नहरूको उत्तर दिइँदैन।';
+
+  @override
+  String get privacyMinimalData => 'एनापांग द्वारा प्रभाचे';
+
+  @override
+  String get privacyFirstRun =>
+      'यो सूचना पहिलो पटक प्रयोग गर्दा र सेटिङ्समा देखाइन्छ।';
+
+  @override
+  String get settingsPrivacyNotice => 'गढ़्राचे रुभाटी राज्या';
 }

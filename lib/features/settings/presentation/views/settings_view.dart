@@ -9,6 +9,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_top_bar.dart';
+import '../../../../core/widgets/app_settings_tile.dart';
 
 class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
@@ -25,9 +26,10 @@ class SettingsView extends ConsumerWidget {
     return ColoredBox(
       color: AppColors.background,
       child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.pageInset,
@@ -58,18 +60,35 @@ class SettingsView extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.l),
                   Text(l10n.settingsTextSize, style: AppTypography.meta),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.settingsTextSizeLabel),
-                    value: largeText,
-                    onChanged: settings.setLargeText,
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.settingsHighContrast),
-                    subtitle: Text(l10n.settingsHighContrastDesc),
-                    value: highContrast,
-                    onChanged: settings.setHighContrast,
+                  Material(
+                    color: AppColors.background,
+                    child: Column(children: [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.settingsTextSizeLabel),
+                        value: largeText,
+                        onChanged: settings.setLargeText,
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.notifications_active_outlined),
+                        title: Text(l10n.reminderHelpTitle),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.go(AppRoutes.reminderHelp),
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.privacy_tip_outlined),
+                        title: Text(l10n.settingsPrivacyNotice),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.go(AppRoutes.privacyAndData),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.settingsHighContrast),
+                        subtitle: Text(l10n.settingsHighContrastDesc),
+                        value: highContrast,
+                        onChanged: settings.setHighContrast,
+                      ),
+                    ]),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Text(l10n.settingsAccount, style: AppTypography.meta),
@@ -87,16 +106,23 @@ class SettingsView extends ConsumerWidget {
                         style: AppTypography.title.copyWith(
                           color: AppColors.statusExpiring,
                         ),
+                        title: Text(
+                          l10n.settingsDeleteAccount,
+                          style: AppTypography.title.copyWith(
+                            color: AppColors.statusExpiring,
+                          ),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.go(AppRoutes.deleteAccount),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.go(AppRoutes.deleteAccount),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -115,32 +141,34 @@ class _LanguageOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    child: Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-            child: Row(
-              children: [
-                Expanded(child: Text(label, style: AppTypography.title)),
-                Icon(
-                  selected
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_off,
-                  color: selected ? AppColors.primary : AppColors.textSecondary,
+        button: true,
+        selected: selected,
+        child: Material(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(label, style: AppTypography.title)),
+                    Icon(
+                      selected
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_off,
+                      color: selected
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }

@@ -48,8 +48,7 @@ class CabinetView extends ConsumerWidget {
             Column(
               children: [
                 CabinetHeader(
-                  isSearching: state.isSearching,
-                  onToggleSearch: viewModel.toggleSearch,
+                  query: state.query,
                   onQueryChanged: viewModel.setQuery,
                 ),
                 const SizedBox(height: 4),
@@ -94,8 +93,8 @@ class CabinetView extends ConsumerWidget {
                                         child: AppButton(
                                           text: l10n.cabinetAdd,
                                           icon: Icons.add,
-                                          onPressed: () => context
-                                              .go(AppRoutes.addMedicine),
+                                          onPressed: () =>
+                                              context.go(AppRoutes.addMedicine),
                                         ),
                                       ),
                                       child: const SizedBox.shrink(),

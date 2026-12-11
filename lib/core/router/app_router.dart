@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,14 +24,22 @@ import '../../features/reminders/presentation/views/lock_screen_notification_vie
 import '../../features/reminders/presentation/views/snooze_view.dart';
 import '../../features/settings/presentation/views/more_view.dart';
 import '../../features/settings/presentation/views/settings_view.dart';
+import '../../features/settings/presentation/views/reminder_help_view.dart';
 import '../../features/settings/presentation/views/delete_account_view.dart';
+import '../../features/settings/presentation/views/privacy_and_data_view.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/component_gallery.dart';
 import './app_routes.dart';
 
 /// The router is exposed through Riverpod so tests can override it and
 /// `MaterialApp.router` can rebuild when the configuration changes.
-final appRouterProvider = Provider<GoRouter>((ref) => AppRouter.router);
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final router = AppRouter.create(
+    isSignedIn: () => FirebaseAuth.instance.currentUser != null,
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
 
 /// go_router configuration. Named routes map 1:1 to Figma prototype flows.
 ///
@@ -38,159 +47,171 @@ final appRouterProvider = Provider<GoRouter>((ref) => AppRouter.router);
 /// Navigator.push directly.
 class AppRouter {
   AppRouter._();
-  static final GoRouter router = GoRouter(
-    initialLocation: AppRoutes.splash,
-    routes: <RouteBase>[
-      GoRoute(
-        path: AppRoutes.splash,
-        builder: (context, state) => const SplashView(),
-      ),
-      GoRoute(
-        path: AppRoutes.language,
-        builder: (context, state) => const LanguageView(),
-      ),
-      GoRoute(
-        path: AppRoutes.onboarding,
-        builder: (context, state) => const OnboardingView(),
-      ),
-      GoRoute(
-        path: AppRoutes.permissions,
-        builder: (context, state) => const PermissionsView(),
-      ),
-      GoRoute(
-        path: AppRoutes.signIn,
-        builder: (context, state) => const AuthView(createAccount: false),
-      ),
-      GoRoute(
-        path: AppRoutes.signUp,
-        builder: (context, state) => const AuthView(createAccount: true),
-      ),
-      if (kDebugMode)
-        GoRoute(
-          path: AppRoutes.componentGallery,
-          name: AppRoutes.componentGalleryName,
-          builder: (context, state) => const ComponentGallery(),
-        ),
-      // Shell with 4-tab bottom navigation (Today, Cabinet, Family, More).
-      ShellRoute(
-        builder: (context, state, child) => _Shell(child: child),
+  static GoRouter create({required bool Function() isSignedIn}) => GoRouter(
+        initialLocation: isSignedIn() ? AppRoutes.today : AppRoutes.splash,
         routes: <RouteBase>[
           GoRoute(
-            path: AppRoutes.today,
-            builder: (context, state) => const TodayView(),
+            path: AppRoutes.splash,
+            builder: (context, state) => const SplashView(),
           ),
           GoRoute(
-            path: AppRoutes.cabinet,
-            builder: (context, state) => const CabinetView(),
+            path: AppRoutes.language,
+            builder: (context, state) => const LanguageView(),
           ),
           GoRoute(
-            path: AppRoutes.history,
-            builder: (context, state) => const HistoryView(),
+            path: AppRoutes.onboarding,
+            builder: (context, state) => const OnboardingView(),
           ),
           GoRoute(
-            path: AppRoutes.medicineDetails,
-            builder: (context, state) => MedicineDetailsView(
-              medicineId: state.pathParameters['id'] ?? '',
+            path: AppRoutes.permissions,
+            builder: (context, state) => const PermissionsView(),
+          ),
+          GoRoute(
+            path: AppRoutes.signIn,
+            builder: (context, state) => const AuthView(createAccount: false),
+          ),
+          GoRoute(
+            path: AppRoutes.signUp,
+            builder: (context, state) => const AuthView(createAccount: true),
+          ),
+          if (kDebugMode)
+            GoRoute(
+              path: AppRoutes.componentGallery,
+              name: AppRoutes.componentGalleryName,
+              builder: (context, state) => const ComponentGallery(),
+            ),
+          // Shell with 4-tab bottom navigation (Today, Cabinet, Family, More).
+          ShellRoute(
+            builder: (context, state, child) => _Shell(child: child),
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.today,
+                builder: (context, state) => const TodayView(),
+              ),
+              GoRoute(
+                path: AppRoutes.cabinet,
+                builder: (context, state) => const CabinetView(),
+              ),
+              GoRoute(
+                path: AppRoutes.history,
+                builder: (context, state) => const HistoryView(),
+              ),
+              GoRoute(
+                path: AppRoutes.medicineDetails,
+                builder: (context, state) => MedicineDetailsView(
+                  medicineId: state.pathParameters['id'] ?? '',
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes.family,
+                builder: (context, state) =>
+                    const PlaceholderView(title: 'Family'),
+              ),
+              GoRoute(
+                path: AppRoutes.more,
+                builder: (context, state) => const MoreView(),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: AppRoutes.addMedicine,
+            builder: (context, state) => AddMedicineView(
+              medicineId: state.uri.queryParameters['medicineId'],
             ),
           ),
           GoRoute(
-            path: AppRoutes.family,
-            builder: (context, state) => const PlaceholderView(title: 'Family'),
+            path: AppRoutes.conditionTags,
+            builder: (context, state) => ConditionTagsView(
+              medicineId: state.uri.queryParameters['medicineId'],
+            ),
           ),
           GoRoute(
-            path: AppRoutes.more,
-            builder: (context, state) => const MoreView(),
+            path: AppRoutes.scan,
+            builder: (context, state) => const ScanView(),
+          ),
+          GoRoute(
+            path: AppRoutes.scanConfirm,
+            builder: (context, state) => const ScanConfirmView(),
+          ),
+          GoRoute(
+            path: AppRoutes.scheduleEditor,
+            builder: (context, state) => ScheduleEditorView(
+              medicineId: state.uri.queryParameters['medicineId'],
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.lockScreenNotification,
+            builder: (context, state) => const LockScreenNotificationView(),
+          ),
+          GoRoute(
+            path: AppRoutes.alarmReminder,
+            builder: (context, state) => const AlarmReminderView(),
+          ),
+          GoRoute(
+            path: AppRoutes.snooze,
+            builder: (context, state) => const SnoozeView(),
+          ),
+          GoRoute(
+            path: AppRoutes.weeklyInsight,
+            builder: (context, state) => const WeeklyInsightView(),
+          ),
+          GoRoute(
+            path: AppRoutes.invite,
+            builder: (context, state) => const PlaceholderView(title: 'Invite'),
+          ),
+          GoRoute(
+            path: AppRoutes.joinFamily,
+            builder: (context, state) =>
+                const PlaceholderView(title: 'Join family'),
+          ),
+          GoRoute(
+            path: AppRoutes.memberView,
+            builder: (context, state) =>
+                const PlaceholderView(title: 'Member view'),
+          ),
+          GoRoute(
+            path: AppRoutes.manageMembers,
+            builder: (context, state) =>
+                const PlaceholderView(title: 'Manage members'),
+          ),
+          GoRoute(
+            path: AppRoutes.familyAlerts,
+            builder: (context, state) =>
+                const PlaceholderView(title: 'Family alerts'),
+          ),
+          GoRoute(
+            path: AppRoutes.mediGuide,
+            builder: (context, state) =>
+                const PlaceholderView(title: 'MediGuide'),
+          ),
+          GoRoute(
+            path: AppRoutes.settings,
+            builder: (context, state) => const SettingsView(),
+          ),
+          GoRoute(
+            path: AppRoutes.reminderHelp,
+            builder: (context, state) => const ReminderHelpView(),
+          ),
+          GoRoute(
+            path: AppRoutes.notificationSettings,
+            builder: (context, state) =>
+                const PlaceholderView(title: 'Notification settings'),
+          ),
+          GoRoute(
+            path: AppRoutes.privacyAndData,
+            builder: (context, state) => const PrivacyAndDataView(),
+          ),
+          GoRoute(
+            path: AppRoutes.privacyFirstRun,
+            builder: (context, state) =>
+                const PrivacyAndDataView(firstRun: true),
+          ),
+          GoRoute(
+            path: AppRoutes.deleteAccount,
+            builder: (context, state) => const DeleteAccountView(),
           ),
         ],
-      ),
-      GoRoute(
-        path: AppRoutes.addMedicine,
-        builder: (context, state) => AddMedicineView(
-          medicineId: state.uri.queryParameters['medicineId'],
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.conditionTags,
-        builder: (context, state) => ConditionTagsView(
-          medicineId: state.uri.queryParameters['medicineId'],
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.scan,
-        builder: (context, state) => const ScanView(),
-      ),
-      GoRoute(
-        path: AppRoutes.scanConfirm,
-        builder: (context, state) => const ScanConfirmView(),
-      ),
-      GoRoute(
-        path: AppRoutes.scheduleEditor,
-        builder: (context, state) => const ScheduleEditorView(),
-      ),
-      GoRoute(
-        path: AppRoutes.lockScreenNotification,
-        builder: (context, state) => const LockScreenNotificationView(),
-      ),
-      GoRoute(
-        path: AppRoutes.alarmReminder,
-        builder: (context, state) => const AlarmReminderView(),
-      ),
-      GoRoute(
-        path: AppRoutes.snooze,
-        builder: (context, state) => const SnoozeView(),
-      ),
-      GoRoute(
-        path: AppRoutes.weeklyInsight,
-        builder: (context, state) => const WeeklyInsightView(),
-      ),
-      GoRoute(
-        path: AppRoutes.invite,
-        builder: (context, state) => const PlaceholderView(title: 'Invite'),
-      ),
-      GoRoute(
-        path: AppRoutes.joinFamily,
-        builder: (context, state) =>
-            const PlaceholderView(title: 'Join family'),
-      ),
-      GoRoute(
-        path: AppRoutes.memberView,
-        builder: (context, state) =>
-            const PlaceholderView(title: 'Member view'),
-      ),
-      GoRoute(
-        path: AppRoutes.manageMembers,
-        builder: (context, state) =>
-            const PlaceholderView(title: 'Manage members'),
-      ),
-      GoRoute(
-        path: AppRoutes.familyAlerts,
-        builder: (context, state) =>
-            const PlaceholderView(title: 'Family alerts'),
-      ),
-      GoRoute(
-        path: AppRoutes.mediGuide,
-        builder: (context, state) => const PlaceholderView(title: 'MediGuide'),
-      ),
-      GoRoute(
-        path: AppRoutes.settings,
-        builder: (context, state) => const SettingsView(),
-      ),
-      GoRoute(
-        path: AppRoutes.notificationSettings,
-        builder: (context, state) =>
-            const PlaceholderView(title: 'Notification settings'),
-      ),
-      GoRoute(
-        path: AppRoutes.privacyAndData,
-        builder: (context, state) =>
-            const PlaceholderView(title: 'Privacy and data'),
-      ),
-      GoRoute(
-        path: AppRoutes.deleteAccount,
-        builder: (context, state) => const DeleteAccountView(),
-      ),
-    ],
-  );
+      );
 }
 
 /// 4-tab shell: Today, Cabinet, Family, More. Floating + for Add medicine.

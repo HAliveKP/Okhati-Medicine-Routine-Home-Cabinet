@@ -61,7 +61,7 @@ class LanguageView extends ConsumerWidget {
               const Spacer(),
               AppButton(
                 text: l10n.commonNext,
-                onPressed: () => context.go(AppRoutes.onboarding),
+                onPressed: () => context.go(AppRoutes.privacyFirstRun),
               ),
             ],
           ),
@@ -85,48 +85,50 @@ class _LanguageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    label: '$title, $subtitle',
-    child: Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSizes.entryCardRadius),
-        side: BorderSide(
-          color: selected ? AppColors.primary : AppColors.line,
-          width: selected ? AppSizes.selectedBorderWidth : 1,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSizes.entryCardRadius),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSizes.minTouch * 2),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(title, style: AppTypography.heading),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(subtitle, style: AppTypography.body),
-                    ],
-                  ),
+        button: true,
+        selected: selected,
+        label: '$title, $subtitle',
+        child: Material(
+          color: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSizes.entryCardRadius),
+            side: BorderSide(
+              color: selected ? AppColors.primary : AppColors.line,
+              width: selected ? AppSizes.selectedBorderWidth : 1,
+            ),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppSizes.entryCardRadius),
+            child: ConstrainedBox(
+              constraints:
+                  const BoxConstraints(minHeight: AppSizes.minTouch * 2),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(title, style: AppTypography.heading),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(subtitle, style: AppTypography.body),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      selected ? Icons.check_circle : Icons.circle_outlined,
+                      color: selected ? AppColors.primary : AppColors.line,
+                      size: AppSizes.entryChoiceIcon,
+                    ),
+                  ],
                 ),
-                Icon(
-                  selected ? Icons.check_circle : Icons.circle_outlined,
-                  color: selected ? AppColors.primary : AppColors.line,
-                  size: AppSizes.entryChoiceIcon,
-                ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }

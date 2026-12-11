@@ -39,36 +39,36 @@ class CabinetState {
   /// Medicines after applying the status filter and the search query.
   List<Medicine> get visibleMedicines {
     final String needle = query.trim().toLowerCase();
-    return medicines
-        .where((Medicine medicine) {
-          final bool matchesFilter = switch (filter) {
-            CabinetFilter.all => true,
-            CabinetFilter.low => medicine.status == MedicineStatus.lowStock,
-            CabinetFilter.expiring =>
-              medicine.status == MedicineStatus.expiring,
-            CabinetFilter.expired => medicine.status == MedicineStatus.expired,
-            CabinetFilter.good => medicine.status == MedicineStatus.good,
-            CabinetFilter.due => medicine.status == MedicineStatus.due,
-            CabinetFilter.taken => medicine.status == MedicineStatus.taken,
-            CabinetFilter.missed => medicine.status == MedicineStatus.missed,
-            CabinetFilter.completed => medicine.status == MedicineStatus.completed,
-          };
-          if (!matchesFilter) return false;
-          if (conditionFilter != null &&
-              !medicine.allConditionTags.any(
-                (String tag) =>
-                    tag.trim().toLowerCase() ==
-                    conditionFilter!.trim().toLowerCase(),
-              )) {
-            return false;
-          }
-          if (needle.isEmpty) return true;
-          return medicine.name.toLowerCase().contains(needle) ||
-              medicine.allConditionTags.any(
-                (tag) => tag.toLowerCase().contains(needle),
-              );
-        })
-        .toList(growable: false);
+    return medicines.where((Medicine medicine) {
+      final bool matchesFilter = switch (filter) {
+        CabinetFilter.all => true,
+        CabinetFilter.problems => medicine.status == MedicineStatus.lowStock ||
+            medicine.status == MedicineStatus.expiring ||
+            medicine.status == MedicineStatus.expired,
+        CabinetFilter.low => medicine.status == MedicineStatus.lowStock,
+        CabinetFilter.expiring => medicine.status == MedicineStatus.expiring,
+        CabinetFilter.expired => medicine.status == MedicineStatus.expired,
+        CabinetFilter.good => medicine.status == MedicineStatus.good,
+        CabinetFilter.due => medicine.status == MedicineStatus.due,
+        CabinetFilter.taken => medicine.status == MedicineStatus.taken,
+        CabinetFilter.missed => medicine.status == MedicineStatus.missed,
+        CabinetFilter.completed => medicine.status == MedicineStatus.completed,
+      };
+      if (!matchesFilter) return false;
+      if (conditionFilter != null &&
+          !medicine.allConditionTags.any(
+            (String tag) =>
+                tag.trim().toLowerCase() ==
+                conditionFilter!.trim().toLowerCase(),
+          )) {
+        return false;
+      }
+      if (needle.isEmpty) return true;
+      return medicine.name.toLowerCase().contains(needle) ||
+          medicine.allConditionTags.any(
+            (tag) => tag.toLowerCase().contains(needle),
+          );
+    }).toList(growable: false);
   }
 
   CabinetState copyWith({
@@ -87,9 +87,8 @@ class CabinetState {
       isSearching: isSearching ?? this.isSearching,
       query: query ?? this.query,
       filter: filter ?? this.filter,
-      conditionFilter: clearConditionFilter
-          ? null
-          : conditionFilter ?? this.conditionFilter,
+      conditionFilter:
+          clearConditionFilter ? null : conditionFilter ?? this.conditionFilter,
       medicines: medicines ?? this.medicines,
     );
   }

@@ -50,6 +50,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cabinetFilterAll => 'All';
 
   @override
+  String get cabinetFilterProblems => 'Needs attention';
+
+  @override
+  String get reminderHelpTitle => 'Reminder delivery help';
+
+  @override
+  String get reminderHelpNotifications => 'Notifications';
+
+  @override
+  String get reminderHelpNotificationsBody =>
+      'Allow notifications for Okhati in your phone settings so scheduled reminders can appear.';
+
+  @override
+  String get reminderHelpExact => 'Exact alarms';
+
+  @override
+  String get reminderHelpExactBody =>
+      'On Android, allow exact alarms for reliable reminder times. If the phone asks for permission, open Settings, find Okhati, and allow alarms and reminders.';
+
+  @override
+  String get reminderHelpBattery => 'Battery optimization';
+
+  @override
+  String get reminderHelpBatteryBody =>
+      'Some phones limit background apps. In Settings, open Battery, choose Okhati, and allow background activity or select Unrestricted if available. Menu names vary by phone.';
+
+  @override
+  String get scheduleSaveFailed =>
+      'Could not update reminders. Save the schedule again to retry.';
+
+  @override
+  String get scheduleInvalidTimes =>
+      'Add at least one reminder time and remove duplicates.';
+
+  @override
+  String get reminderPauseLabel => 'Pause reminders';
+
+  @override
+  String get reminderPausedLabel => 'Reminders paused';
+
+  @override
+  String reminderResumeDate(String date) {
+    return 'Resume on $date';
+  }
+
+  @override
+  String get reminderOpenSettings => 'Check reminder permissions';
+
+  @override
   String get cabinetFilterLow => 'Low';
 
   @override
@@ -187,7 +236,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleEditorAddTime => 'Add time';
 
   @override
+  String get scheduleEditorRemoveTime => 'Remove reminder time';
+
+  @override
   String get scheduleEditorDays => 'DAYS';
+
+  @override
+  String get scheduleCourseDates => 'COURSE DATES';
+
+  @override
+  String get scheduleCourseStart => 'Start date';
+
+  @override
+  String get scheduleCourseEnd => 'End date';
+
+  @override
+  String get scheduleNoEndDate => 'No end date';
+
+  @override
+  String get scheduleClearEndDate => 'Clear end date';
+
+  @override
+  String get scheduleCourseInactive => 'Course ended';
+
+  @override
+  String scheduleStartsOn(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String scheduleEndsOn(String date) {
+    return 'Ends $date';
+  }
 
   @override
   String get scheduleEditorDoseAmount => 'DOSE AMOUNT';
@@ -630,11 +710,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'To remind you when a dose is due.';
 
   @override
-  String get permissionsAlarms => 'Exact alarms';
+  String get permissionsAlarms => 'Restart-safe reminders';
 
   @override
   String get permissionsAlarmsBody =>
-      'So reminders fire on time, even offline or after restart.';
+      'So scheduled medicine reminders return after your device restarts.';
+
+  @override
+  String get permissionsNotificationsDenied =>
+      'Notifications are off. You can allow them in your phone settings.';
 
   @override
   String get permissionsCamera => 'Camera';
@@ -710,6 +794,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a valid email and a password with at least 8 characters.';
 
   @override
+  String get authInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get authInvalidCredentials => 'That email or password is incorrect.';
+
+  @override
+  String get authEmailInUse => 'An account already exists for that email.';
+
+  @override
+  String get authWeakPassword =>
+      'Choose a stronger password with at least 8 characters.';
+
+  @override
+  String get authNetworkError =>
+      'Check your internet connection and try again.';
+
+  @override
+  String get authTooManyRequests =>
+      'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get authProviderConflict =>
+      'This email is registered with another sign-in method.';
+
+  @override
+  String get authGoogleError =>
+      'Google sign-in could not be completed. Please try again.';
+
+  @override
+  String get authGenericError =>
+      'Sign-in could not be completed. Please try again.';
+
+  @override
   String get statusGood => 'Good';
 
   @override
@@ -756,6 +873,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonSkip => 'Skip';
+
+  @override
+  String get doseActionTaken => 'Taken';
 
   @override
   String get commonSearch => 'Search';
@@ -870,6 +990,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get medicineDetailsReminders => 'Reminders';
+
+  @override
+  String get medicineDetailsPauseReminders => 'Pause reminders';
+
+  @override
+  String get medicineDetailsRemindersPaused => 'Reminders are paused';
+
+  @override
+  String get medicineDetailsRemindersActive => 'Reminders are active';
+
+  @override
+  String get medicineDetailsSetResumeDate => 'Set resume date';
+
+  @override
+  String get medicineDetailsClearResumeDate => 'Clear resume date';
+
+  @override
+  String medicineDetailsResumeOn(String date) => 'Resume on $date';
 
   @override
   String medicineDetailsTakenMissed(int taken, int missed) {
@@ -1330,4 +1468,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photoRemoveFailed =>
       'Could not remove the medicine photo. Please try again.';
+
+  @override
+  String get privacyNoticeBody =>
+      'Okhati stores your medicines, dose logs and photos on your device and in your private Firebase project. Minimal usage data is sent to the AI assistant only when you ask a question; dose and diagnosis questions are refused.';
+
+  @override
+  String get privacyMinimalData => 'Minimal data sent to AI';
+
+  @override
+  String get privacyFirstRun => 'Shown at first run and in Settings.';
+
+  @override
+  String get settingsPrivacyNotice => 'Privacy and data';
 }

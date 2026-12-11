@@ -176,6 +176,90 @@ abstract class AppLocalizations {
   /// **'All'**
   String get cabinetFilterAll;
 
+  /// No description provided for @cabinetFilterProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get cabinetFilterProblems;
+
+  /// No description provided for @reminderHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder delivery help'**
+  String get reminderHelpTitle;
+
+  /// No description provided for @reminderHelpNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get reminderHelpNotifications;
+
+  /// No description provided for @reminderHelpNotificationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications for Okhati in your phone settings so scheduled reminders can appear.'**
+  String get reminderHelpNotificationsBody;
+
+  /// No description provided for @reminderHelpExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact alarms'**
+  String get reminderHelpExact;
+
+  /// No description provided for @reminderHelpExactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On Android, allow exact alarms for reliable reminder times. If the phone asks for permission, open Settings, find Okhati, and allow alarms and reminders.'**
+  String get reminderHelpExactBody;
+
+  /// No description provided for @reminderHelpBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery optimization'**
+  String get reminderHelpBattery;
+
+  /// No description provided for @reminderHelpBatteryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Some phones limit background apps. In Settings, open Battery, choose Okhati, and allow background activity or select Unrestricted if available. Menu names vary by phone.'**
+  String get reminderHelpBatteryBody;
+
+  /// No description provided for @scheduleSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update reminders. Save the schedule again to retry.'**
+  String get scheduleSaveFailed;
+
+  /// No description provided for @scheduleInvalidTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one reminder time and remove duplicates.'**
+  String get scheduleInvalidTimes;
+
+  /// No description provided for @reminderPauseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause reminders'**
+  String get reminderPauseLabel;
+
+  /// No description provided for @reminderPausedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders paused'**
+  String get reminderPausedLabel;
+
+  /// No description provided for @reminderResumeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume on {date}'**
+  String reminderResumeDate(String date);
+
+  /// No description provided for @reminderOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Check reminder permissions'**
+  String get reminderOpenSettings;
+
   /// No description provided for @cabinetFilterLow.
   ///
   /// In en, this message translates to:
@@ -433,12 +517,61 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add time'**
   String get scheduleEditorAddTime;
+  String get scheduleEditorRemoveTime;
 
   /// No description provided for @scheduleEditorDays.
   ///
   /// In en, this message translates to:
   /// **'DAYS'**
   String get scheduleEditorDays;
+
+  /// No description provided for @scheduleCourseDates.
+  ///
+  /// In en, this message translates to:
+  /// **'COURSE DATES'**
+  String get scheduleCourseDates;
+
+  /// No description provided for @scheduleCourseStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get scheduleCourseStart;
+
+  /// No description provided for @scheduleCourseEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get scheduleCourseEnd;
+
+  /// No description provided for @scheduleNoEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get scheduleNoEndDate;
+
+  /// No description provided for @scheduleClearEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear end date'**
+  String get scheduleClearEndDate;
+
+  /// No description provided for @scheduleCourseInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Course ended'**
+  String get scheduleCourseInactive;
+
+  /// The date a medicine course begins.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String scheduleStartsOn(String date);
+
+  /// The final active date of a medicine course.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String scheduleEndsOn(String date);
 
   /// No description provided for @scheduleEditorDoseAmount.
   ///
@@ -1253,14 +1386,20 @@ abstract class AppLocalizations {
   /// No description provided for @permissionsAlarms.
   ///
   /// In en, this message translates to:
-  /// **'Exact alarms'**
+  /// **'Restart-safe reminders'**
   String get permissionsAlarms;
 
   /// No description provided for @permissionsAlarmsBody.
   ///
   /// In en, this message translates to:
-  /// **'So reminders fire on time, even offline or after restart.'**
+  /// **'So scheduled medicine reminders return after your device restarts.'**
   String get permissionsAlarmsBody;
+
+  /// No description provided for @permissionsNotificationsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off. You can allow them in your phone settings.'**
+  String get permissionsNotificationsDenied;
 
   /// No description provided for @permissionsCamera.
   ///
@@ -1400,6 +1539,60 @@ abstract class AppLocalizations {
   /// **'Enter a valid email and a password with at least 8 characters.'**
   String get authInvalidForm;
 
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get authInvalidEmail;
+
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'That email or password is incorrect.'**
+  String get authInvalidCredentials;
+
+  /// No description provided for @authEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already exists for that email.'**
+  String get authEmailInUse;
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a stronger password with at least 8 characters.'**
+  String get authWeakPassword;
+
+  /// No description provided for @authNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection and try again.'**
+  String get authNetworkError;
+
+  /// No description provided for @authTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a moment and try again.'**
+  String get authTooManyRequests;
+
+  /// No description provided for @authProviderConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is registered with another sign-in method.'**
+  String get authProviderConflict;
+
+  /// No description provided for @authGoogleError.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in could not be completed. Please try again.'**
+  String get authGoogleError;
+
+  /// No description provided for @authGenericError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in could not be completed. Please try again.'**
+  String get authGenericError;
+
   /// No description provided for @statusGood.
   ///
   /// In en, this message translates to:
@@ -1430,8 +1623,22 @@ abstract class AppLocalizations {
   /// **'Expired'**
   String get statusExpired;
 
+  /// No description provided for @statusTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
   String get statusTaken;
+
+  /// No description provided for @statusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
   String get statusMissed;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
   String get statusCompleted;
 
   /// No description provided for @commonTryAgain.
@@ -1481,6 +1688,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip'**
   String get commonSkip;
+
+  /// No description provided for @doseActionTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get doseActionTaken;
 
   /// No description provided for @commonSearch.
   ///
@@ -1685,6 +1898,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminders'**
   String get medicineDetailsReminders;
+  String get medicineDetailsPauseReminders;
+  String get medicineDetailsRemindersPaused;
+  String get medicineDetailsRemindersActive;
+  String get medicineDetailsSetResumeDate;
+  String get medicineDetailsClearResumeDate;
+  String medicineDetailsResumeOn(String date);
 
   /// No description provided for @medicineDetailsTakenMissed.
   ///
@@ -2490,7 +2709,16 @@ abstract class AppLocalizations {
   /// **'This dose is already logged'**
   String get doseAlreadyLogged;
 
+  /// No description provided for @cabinetConditionAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All conditions'**
   String get cabinetConditionAll;
+
+  /// No description provided for @cabinetConditionFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by condition'**
   String get cabinetConditionFilter;
 
   /// No description provided for @selectPhoto.
@@ -2558,6 +2786,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not remove the medicine photo. Please try again.'**
   String get photoRemoveFailed;
+
+  /// No description provided for @privacyNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Okhati stores your medicines, dose logs and photos on your device and in your private Firebase project. Minimal usage data is sent to the AI assistant only when you ask a question; dose and diagnosis questions are refused.'**
+  String get privacyNoticeBody;
+
+  /// No description provided for @privacyMinimalData.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimal data sent to AI'**
+  String get privacyMinimalData;
+
+  /// No description provided for @privacyFirstRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown at first run and in Settings.'**
+  String get privacyFirstRun;
+
+  /// No description provided for @settingsPrivacyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and data'**
+  String get settingsPrivacyNotice;
 }
 
 class _AppLocalizationsDelegate

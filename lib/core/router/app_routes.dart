@@ -31,15 +31,21 @@ abstract class AppRoutes {
   static const String mediGuide = '/medi-guide';
   static const String more = '/more';
   static const String settings = '/settings';
+  static const String reminderHelp = '/reminder-help';
   static const String notificationSettings = '/notification-settings';
   static const String privacyAndData = '/privacy-and-data';
+  static const String privacyFirstRun = '/privacy-and-data/first-run';
   static const String deleteAccount = '/delete-account';
   static const String componentGallery = '/debug/components';
   static const String componentGalleryName = 'componentGallery';
 
   static String medicine(String id) => '/medicine/$id';
+  static String scheduleEditorForMedicine(String id) =>
+      '/schedule-editor?medicineId=${Uri.encodeComponent(id)}';
   static String conditionTagsFor(String medicineId) =>
       '$conditionTags?medicineId=${Uri.encodeComponent(medicineId)}';
+  static String scheduleEditorFor(String medicineId) =>
+      '$scheduleEditor?medicineId=${Uri.encodeComponent(medicineId)}';
   static String member(String id) => '/member/$id';
   static String snoozeAt(int minutes) => '/snooze?minutes=$minutes';
 }

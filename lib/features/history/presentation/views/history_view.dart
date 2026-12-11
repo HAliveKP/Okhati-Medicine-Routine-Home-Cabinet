@@ -11,6 +11,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_filter_chip.dart';
 import '../../../../core/widgets/app_top_bar.dart';
+import '../../../../core/di/providers.dart';
 import '../../domain/models/history_entry.dart';
 import '../viewmodels/history_view_model.dart';
 import '../widgets/history_entry_tile.dart';
@@ -23,7 +24,7 @@ class HistoryView extends ConsumerWidget {
     final HistoryState state = ref.watch(historyViewModelProvider);
     final AppLocalizations l10n = AppLocalizations.of(context);
     final HistoryViewModel model = ref.read(historyViewModelProvider.notifier);
-    final DateTime now = DateTime.now();
+    final DateTime now = ref.watch(clockProvider).now();
     final DateTime today = DateTime(now.year, now.month, now.day);
     final Map<DateTime, List<HistoryEntry>> groupedEntries =
         <DateTime, List<HistoryEntry>>{};

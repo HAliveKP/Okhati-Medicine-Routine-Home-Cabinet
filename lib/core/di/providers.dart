@@ -1,32 +1,92 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/history/presentation/history_provider.dart';
-import '../utils/clock.dart';
 import '../../features/medicine/data/firebase_medicine_repository.dart';
+import '../utils/clock.dart';
 import '../../features/medicine/domain/repositories/medicine_repository.dart';
+import '../../features/reminders/data/mock_reminder_scheduler.dart';
+import '../../features/reminders/domain/reminder_scheduler.dart';
 import '../../features/today/data/firebase_today_repository.dart';
 import '../../features/today/domain/repositories/today_repository.dart';
+import '../settings/domain/app_preferences.dart';
+import '../settings/data/shared_preferences_app_preferences_repository.dart';
+import '../../features/reminders/domain/repositories/notification_scheduler.dart';
+import '../../features/reminders/data/local_notification_scheduler.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Provides the app clock. Tests override with [FakeClock] via
 /// `container.overrides` so status logic stays deterministic.
 final clockProvider = Provider<Clock>((ref) => const RealClock());
 
 /// App language. Settings writes to this provider.
+final appPreferencesRepositoryProvider = Provider<AppPreferencesRepository>(
+  (ref) => SharedPreferencesAppPreferencesRepository(
+    ref.watch(sharedPreferencesProvider),
+  ),
+);
+final sharedPreferencesProvider = Provider<SharedPreferences>(
+  (ref) => throw StateError(
+    'SharedPreferences must be provided by the app composition root.',
+  ),
+);
+final authUserProvider = StreamProvider<User?>(
+  (ref) => FirebaseAuth.instance.authStateChanges(),
+);
+final notificationSchedulerProvider = Provider<NotificationScheduler>(
+  (ref) => LocalNotificationScheduler(
+    FlutterLocalNotificationsPlugin(),
+    ref.watch(clockProvider),
+  ),
+);
 final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
 
 /// Text scale factor (1.0 = normal, 1.5 = 150%). Settings writes to this.
 final textScaleProvider = StateProvider<double>((ref) => 1.0);
 final highContrastProvider = StateProvider<bool>((ref) => false);
+final profileNameProvider = Provider<String>(
+  (ref) {
+    try {
+      return FirebaseAuth.instance.currentUser?.displayName ?? '';
+    } on FirebaseException {
+      return '';
+    } on StateError {
+      return '';
+    }
+  },
+);
+
+/// The app entry point overrides this with the live medicine reminder sync.
+/// It remains a no-op in isolated widget tests that do not initialize Firebase.
+final medicineReminderSyncControllerProvider =
+    Provider<MedicineReminderSyncController?>((ref) => null);
 
 /// App-wide settings actions. Views call these; no view writes provider state.
 class AppSettingsController {
   AppSettingsController(this._ref);
 
   final Ref _ref;
+  Future<void> _persist() async {
+    try {
+      await _ref.read(appPreferencesRepositoryProvider).save(AppPreferences(
+            languageCode: _ref.read(localeProvider).languageCode,
+            textScale: _ref.read(textScaleProvider),
+            highContrast: _ref.read(highContrastProvider),
+          ));
+    } on StateError {
+      // The app root supplies SharedPreferences; isolated provider tests may
+      // exercise live setting state without platform storage.
+    }
+  }
 
-  void setLocale(Locale locale) =>
-      _ref.read(localeProvider.notifier).state = locale;
+  void setLocale(Locale locale) {
+    _ref.read(localeProvider.notifier).state = locale;
+    unawaited(_persist());
+  }
 
   void toggleLocale() {
     final Locale current = _ref.read(localeProvider);
@@ -35,15 +95,18 @@ class AppSettingsController {
     );
   }
 
-  void setTextScale(double scale) =>
-      _ref.read(textScaleProvider.notifier).state = scale;
+  void setTextScale(double scale) {
+    _ref.read(textScaleProvider.notifier).state = scale;
+    unawaited(_persist());
+  }
 
   void setLargeText(bool enabled) {
-    _ref.read(textScaleProvider.notifier).state = enabled ? 1.25 : 1.0;
+    setTextScale(enabled ? 1.25 : 1.0);
   }
 
   void setHighContrast(bool enabled) {
     _ref.read(highContrastProvider.notifier).state = enabled;
+    unawaited(_persist());
   }
 }
 
@@ -51,9 +114,13 @@ final appSettingsControllerProvider = Provider<AppSettingsController>(
   (ref) => AppSettingsController(ref),
 );
 
+final reminderSchedulerProvider = Provider<ReminderScheduler>(
+  (ref) => MockReminderScheduler(),
+);
+
 /// Each signed-in user's medicine cabinet is stored in their Firestore record.
 final medicineRepositoryProvider = Provider<MedicineRepository>(
-  (ref) => FirebaseMedicineRepository(),
+  (ref) => FirebaseMedicineRepository(clock: ref.watch(clockProvider)),
 );
 
 /// Today repository binding.
