@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/utils/clock.dart';
 import '../../domain/models/medicine.dart';
+import '../../domain/models/medicine_status.dart';
 import '../../domain/repositories/medicine_repository.dart';
+import '../../domain/repositories/inventory_repository.dart';
 import '../../../reminders/domain/repositories/notification_scheduler.dart';
 
 /// UI state for one medicine's details.
@@ -13,18 +15,21 @@ class MedicineDetailsState {
     this.hasError = false,
     this.isSaving = false,
     this.medicine,
+    this.inventoryEvents = const <InventoryEvent>[],
   });
 
   final bool isLoading;
   final bool hasError;
   final bool isSaving;
   final Medicine? medicine;
+  final List<InventoryEvent> inventoryEvents;
 
   MedicineDetailsState copyWith({
     bool? isLoading,
     bool? hasError,
     bool? isSaving,
     Medicine? medicine,
+    List<InventoryEvent>? inventoryEvents,
     bool clearMedicine = false,
   }) {
     return MedicineDetailsState(
@@ -32,6 +37,7 @@ class MedicineDetailsState {
       hasError: hasError ?? this.hasError,
       isSaving: isSaving ?? this.isSaving,
       medicine: clearMedicine ? null : medicine ?? this.medicine,
+      inventoryEvents: inventoryEvents ?? this.inventoryEvents,
     );
   }
 }
@@ -43,57 +49,12 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
     required this.medicineId,
     this.scheduler,
     this.clock = const RealClock(),
-  })
-    : super(const MedicineDetailsState());
+  }) : super(const MedicineDetailsState());
 
   final MedicineRepository repository;
   final String medicineId;
   final NotificationScheduler? scheduler;
   final Clock clock;
-
-  Future<bool> setRemindersPaused(bool paused, {DateTime? resumeAt}) async {
-    final medicine = state.medicine;
-    if (medicine == null) return false;
-    final updated = medicine.copyWith(
-      remindersPaused: paused,
-      remindersResumeAt: resumeAt,
-      clearRemindersResumeAt: resumeAt == null,
-    );
-    try {
-      if (paused) {
-        await scheduler?.cancelMedicine(medicine.id);
-      } else {
-        await scheduler?.replaceSchedule(
-          medicineId: medicine.id,
-          title: medicine.name,
-          body: medicine.doseInstruction ?? medicine.strength,
-          dates: _futureDates(updated, clock.now()),
-        );
-      }
-      if (!paused && resumeAt != null) {
-        // A dated resume remains paused until the selected date.
-      }
-      try {
-        await repository.updateMedicine(updated);
-      } catch (_) {
-        if (paused) {
-          await scheduler?.replaceSchedule(
-            medicineId: medicine.id,
-            title: medicine.name,
-            body: medicine.doseInstruction ?? medicine.strength,
-            dates: _futureDates(medicine, clock.now()),
-          );
-        } else {
-          await scheduler?.cancelMedicine(medicine.id);
-        }
-        rethrow;
-      }
-      state = state.copyWith(medicine: updated);
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, hasError: false);
@@ -101,22 +62,55 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
       final Medicine? medicine = await repository.getMedicine(medicineId);
       if (medicine != null &&
           medicine.remindersPaused &&
-          medicine.resumeAt != null &&
-          !medicine.resumeAt!.isAfter(clock.now())) {
+          (medicine.resumeAt ?? medicine.remindersResumeAt) != null &&
+          !(medicine.resumeAt ?? medicine.remindersResumeAt)!
+              .isAfter(clock.now())) {
         final Medicine resumed = medicine.copyWith(
           remindersPaused: false,
           clearResumeAt: true,
+          clearRemindersResumeAt: true,
           clearPausedAt: true,
         );
         await repository.updateMedicine(resumed);
-        await scheduler.resumeMedicine(resumed, from: clock.now());
+        await _replaceFutureSchedule(resumed);
         state = state.copyWith(isLoading: false, medicine: resumed);
         return;
       }
       state = state.copyWith(isLoading: false, medicine: medicine);
+      if (repository is InventoryRepository) {
+        state = state.copyWith(
+            inventoryEvents: await repository.inventoryEvents(medicineId));
+      }
     } catch (_) {
       state = state.copyWith(isLoading: false, hasError: true);
     }
+  }
+
+  Future<bool> restock(int amount, {String? note}) async {
+    if (amount <= 0 || state.isSaving || repository is! InventoryRepository)
+      return false;
+    state = state.copyWith(isSaving: true, hasError: false);
+    try {
+      final updated = await (repository as InventoryRepository)
+          .restock(medicineId, amount, note: note);
+      final events =
+          await (repository as InventoryRepository).inventoryEvents(medicineId);
+      state = state.copyWith(
+          isSaving: false, medicine: updated, inventoryEvents: events);
+      return true;
+    } catch (_) {
+      state = state.copyWith(isSaving: false, hasError: true);
+      return false;
+    }
+  }
+
+  Future<bool> setAlertAt(int value) async {
+    final medicine = state.medicine;
+    if (medicine == null || value < 0) return false;
+    return updateMedicine(medicine.copyWith(
+      alertAt: value,
+      status: statusFor(quantity: medicine.quantity, expiryDate: medicine.expiryDate, now: clock.now(), alertAt: value),
+    ));
   }
 
   /// Decrements the quantity by one. Does nothing when no dose is left.
@@ -147,7 +141,7 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
     state = state.copyWith(isSaving: true, hasError: false);
     try {
       await repository.updateMedicine(medicine);
-      await scheduler.replaceFutureReminders(medicine, from: clock.now());
+      await _replaceFutureSchedule(medicine);
       state = state.copyWith(isSaving: false, medicine: medicine);
       return true;
     } catch (_) {
@@ -165,18 +159,16 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
       clearResumeAt: !paused || resumeAt == null,
       pausedAt: paused ? medicine.pausedAt ?? clock.now() : null,
       clearPausedAt: !paused,
+      remindersResumeAt: paused ? resumeAt : null,
+      clearRemindersResumeAt: !paused || resumeAt == null,
     );
     state = state.copyWith(isSaving: true, hasError: false);
     try {
       await repository.updateMedicine(updated);
       if (paused) {
-        await scheduler.pauseMedicine(
-          medicineId,
-          from: clock.now(),
-          resumeAt: resumeAt,
-        );
+        await scheduler?.cancelMedicine(medicineId);
       } else {
-        await scheduler.resumeMedicine(updated, from: clock.now());
+        await _replaceFutureSchedule(updated);
       }
       state = state.copyWith(isSaving: false, medicine: updated);
       return true;
@@ -195,7 +187,7 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
     state = state.copyWith(isSaving: true, hasError: false);
     try {
       await repository.updateMedicine(updated);
-      await scheduler.replaceFutureReminders(updated, from: clock.now());
+      await _replaceFutureSchedule(updated);
       state = state.copyWith(isSaving: false, medicine: updated);
       return true;
     } catch (_) {
@@ -216,23 +208,28 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
       return false;
     }
   }
+
+  Future<void> _replaceFutureSchedule(Medicine medicine) async {
+    await scheduler?.replaceSchedule(
+      medicineId: medicine.id,
+      title: medicine.name,
+      body: medicine.doseInstruction ?? medicine.strength,
+      dates: _futureDates(medicine, clock.now()),
+    );
+  }
 }
 
-final medicineDetailsViewModelProvider =
-    StateNotifierProvider.family<
-      MedicineDetailsViewModel,
-      MedicineDetailsState,
-      String
-    >((ref, id) {
-      final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
-        repository: ref.watch(medicineRepositoryProvider),
-        medicineId: id,
-        scheduler: ref.watch(notificationSchedulerProvider),
-        clock: ref.watch(clockProvider),
-      );
-      viewModel.load();
-      return viewModel;
-    });
+final medicineDetailsViewModelProvider = StateNotifierProvider.family<
+    MedicineDetailsViewModel, MedicineDetailsState, String>((ref, id) {
+  final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
+    repository: ref.watch(medicineRepositoryProvider),
+    medicineId: id,
+    scheduler: ref.watch(notificationSchedulerProvider),
+    clock: ref.watch(clockProvider),
+  );
+  viewModel.load();
+  return viewModel;
+});
 
 List<DateTime> _futureDates(Medicine medicine, DateTime now) {
   if (medicine.remindersPaused) return const [];
@@ -254,3 +251,5 @@ List<DateTime> _futureDates(Medicine medicine, DateTime now) {
   return dates;
 }
 
+bool _isValidTime(String value) =>
+    RegExp(r'^(?:[01]\d|2[0-3]):[0-5]\d$').hasMatch(value);

@@ -59,6 +59,79 @@ class MedicineDetailsView extends ConsumerWidget {
                             const SizedBox(height: 12),
                             MedicineDetailsStatsRow(medicine: medicine),
                             const SizedBox(height: 12),
+                            Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(children: [
+                                        const Icon(Icons
+                                            .notifications_active_outlined),
+                                        const SizedBox(width: 8),
+                                        const Text('Low stock alert'),
+                                        const Spacer(),
+                                        Text('${medicine.alertAt}')
+                                      ]),
+                                      Slider(
+                                          value: medicine.alertAt
+                                              .toDouble()
+                                              .clamp(0, 100)
+                                              .toDouble(),
+                                          min: 0,
+                                          max: 100,
+                                          divisions: 100,
+                                          label: '${medicine.alertAt}',
+                                          onChanged:
+                                              state.isSaving ? null : (_) {},
+                                          onChangeEnd: state.isSaving
+                                              ? null
+                                              : (value) => viewModel
+                                                  .setAlertAt(value.round())),
+                                      if (medicine.quantity <= medicine.alertAt)
+                                        Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: Chip(
+                                            avatar: const Icon(
+                                                Icons.warning_amber_rounded,
+                                                size: 18),
+                                            label: Text(
+                                                'Low stock · ${medicine.quantity} remaining'),
+                                            backgroundColor: AppColors
+                                                .statusExpiring
+                                                .withValues(alpha: 0.12),
+                                            side: BorderSide.none,
+                                          ),
+                                        )
+                                      else
+                                        const Text(
+                                            'Stock is above the alert threshold'),
+                                    ]),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            OutlinedButton.icon(
+                                onPressed: state.isSaving
+                                    ? null
+                                    : () => _restock(context, viewModel),
+                                icon: const Icon(Icons.add_box_outlined),
+                                label: const Text('Quick restock')),
+                            if (state.inventoryEvents.isNotEmpty) ...[
+                              const SizedBox(height: 12),
+                              Text('Inventory activity',
+                                  style:
+                                      Theme.of(context).textTheme.titleMedium),
+                              for (final event in state.inventoryEvents.take(8))
+                                ListTile(
+                                    dense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    title: Text(
+                                        '${event.action.replaceAll('_', ' ')} · ${event.delta > 0 ? '+' : ''}${event.delta}'),
+                                    subtitle: Text(
+                                        '${event.before} → ${event.after}${event.at == null ? '' : ' · ${DateFormat.yMMMd(l10n.localeName).add_jm().format(event.at!)}'}')),
+                            ],
+                            const SizedBox(height: 12),
                             MedicineDetailsDoseCard(medicine: medicine),
                             const SizedBox(height: 12),
                             MedicineDetailsActionRow(
@@ -97,37 +170,39 @@ class MedicineDetailsView extends ConsumerWidget {
                                         medicine.remindersResumeAt != null
                                     ? Text(l10n.reminderResumeDate(
                                         DateFormat.yMMMd(l10n.localeName)
-                                            .format(medicine.remindersResumeAt!),
+                                            .format(
+                                                medicine.remindersResumeAt!),
                                       ))
                                     : null,
                                 value: medicine.remindersPaused,
                                 onChanged: (paused) async {
-                                DateTime? resumeAt;
-                                if (paused) {
-                                  resumeAt = await showDatePicker(
-                                    context: context,
-                                    initialDate: ref.read(clockProvider).now(),
-                                    firstDate: DateTime(
-                                      ref.read(clockProvider).now().year,
-                                      ref.read(clockProvider).now().month,
-                                      ref.read(clockProvider).now().day,
-                                    ),
-                                    lastDate: DateTime(2100),
-                                  );
-                                  if (resumeAt == null) return;
-                                }
-                                  final success = await viewModel
-                                      .setRemindersPaused(
+                                  DateTime? resumeAt;
+                                  if (paused) {
+                                    resumeAt = await showDatePicker(
+                                      context: context,
+                                      initialDate:
+                                          ref.read(clockProvider).now(),
+                                      firstDate: DateTime(
+                                        ref.read(clockProvider).now().year,
+                                        ref.read(clockProvider).now().month,
+                                        ref.read(clockProvider).now().day,
+                                      ),
+                                      lastDate: DateTime(2100),
+                                    );
+                                    if (resumeAt == null) return;
+                                  }
+                                  final success =
+                                      await viewModel.setRemindersPaused(
                                     paused,
                                     resumeAt: resumeAt,
                                   );
-                                if (!success && context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(l10n.scheduleSaveFailed),
-                                    ),
-                                  );
-                                }
+                                  if (!success && context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(l10n.scheduleSaveFailed),
+                                      ),
+                                    );
+                                  }
                                 },
                               ),
                             ),
@@ -204,6 +279,58 @@ class MedicineDetailsView extends ConsumerWidget {
       '${AppRoutes.addMedicine}?medicineId=${Uri.encodeQueryComponent(medicineId)}',
     );
     if (saved == true) await viewModel.load();
+  }
+
+  Future<void> _restock(
+      BuildContext context, MedicineDetailsViewModel viewModel) async {
+    final quantityController = TextEditingController();
+    final noteController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    final accepted = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+              title: const Text('Restock medicine'),
+              content: Form(
+                  key: formKey,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    TextFormField(
+                        controller: quantityController,
+                        keyboardType: TextInputType.number,
+                        decoration:
+                            const InputDecoration(labelText: 'Quantity to add'),
+                        validator: (value) {
+                          final amount = int.tryParse(value?.trim() ?? '');
+                          return amount == null || amount <= 0
+                              ? 'Enter a quantity greater than zero'
+                              : null;
+                        }),
+                    TextField(
+                        controller: noteController,
+                        decoration: const InputDecoration(
+                            labelText: 'Note (optional)')),
+                  ])),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    child: const Text('Cancel')),
+                FilledButton(
+                    onPressed: () {
+                      if (formKey.currentState!.validate())
+                        Navigator.pop(dialogContext, true);
+                    },
+                    child: const Text('Add stock'))
+              ],
+            ));
+    if (accepted == true && context.mounted) {
+      final ok = await viewModel.restock(
+          int.parse(quantityController.text.trim()),
+          note: noteController.text);
+      if (context.mounted)
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(ok ? 'Stock updated' : 'Could not update stock')));
+    }
+    quantityController.dispose();
+    noteController.dispose();
   }
 
   Future<void> _confirmDelete(
