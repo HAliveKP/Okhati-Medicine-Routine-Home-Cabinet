@@ -4,23 +4,29 @@ import '../../../core/utils/clock.dart';
 import '../domain/models/medicine.dart';
 import '../domain/models/medicine_status.dart';
 import '../domain/repositories/medicine_repository.dart';
+import '../domain/repositories/inventory_repository.dart';
 
 /// In-memory mock repository. Swap for Firebase later via one provider change.
 class MockMedicineRepository
-    implements MedicineRepository, SimilarMedicineSearchRepository {
+    implements
+        MedicineRepository,
+        SimilarMedicineSearchRepository,
+        InventoryRepository {
   MockMedicineRepository(this._clock)
-    : _medicines = <String, Medicine>{},
-      _controller = StreamController<List<Medicine>>.broadcast();
+      : _medicines = <String, Medicine>{},
+        _controller = StreamController<List<Medicine>>.broadcast();
 
   MockMedicineRepository.withSeed(this._clock, List<Medicine> seeds)
-    : _medicines = {for (final m in seeds) m.id: m},
-      _controller = StreamController<List<Medicine>>.broadcast() {
+      : _medicines = {for (final m in seeds) m.id: m},
+        _controller = StreamController<List<Medicine>>.broadcast() {
     _controller.add(_medicines.values.toList());
   }
 
   final Clock _clock;
   final Map<String, Medicine> _medicines;
   final StreamController<List<Medicine>> _controller;
+  final Map<String, List<InventoryEvent>> _events =
+      <String, List<InventoryEvent>>{};
 
   @override
   Future<List<Medicine>> listMedicines({String? filter}) async {
@@ -59,30 +65,80 @@ class MockMedicineRepository
   }) async {
     final String query = _normalizeMedicineText(name);
     final String queryStrength = _normalizeMedicineText(strength);
-    return _medicines.values
-        .where((medicine) {
-          final String existingName = _normalizeMedicineText(medicine.name);
-          final String existingStrength = _normalizeMedicineText(
-            medicine.strength,
-          );
-          final bool strengthMatches =
-              queryStrength.isEmpty || existingStrength == queryStrength;
-          return strengthMatches && _isSimilarMedicineName(query, existingName);
-        })
-        .toList(growable: false);
+    return _medicines.values.where((medicine) {
+      final String existingName = _normalizeMedicineText(medicine.name);
+      final String existingStrength = _normalizeMedicineText(
+        medicine.strength,
+      );
+      final bool strengthMatches =
+          queryStrength.isEmpty || existingStrength == queryStrength;
+      return strengthMatches && _isSimilarMedicineName(query, existingName);
+    }).toList(growable: false);
   }
 
   @override
   Future<void> markTaken(String id) async {
     final m = _medicines[id];
     if (m == null || m.quantity <= 0) return;
-    _medicines[id] = m.takenOne();
+    final nextQuantity = m.quantity - 1;
+    _medicines[id] = m.copyWith(
+      quantity: nextQuantity,
+      status: statusFor(
+          quantity: nextQuantity,
+          expiryDate: m.expiryDate,
+          now: _clock.now(),
+          alertAt: m.alertAt),
+    );
+    _events.putIfAbsent(id, () => <InventoryEvent>[]).insert(
+        0,
+        InventoryEvent(
+            action: 'dose_taken',
+            delta: -1,
+            before: m.quantity,
+            after: m.quantity - 1,
+            at: _clock.now()));
     _controller.add(_medicines.values.toList());
   }
 
   @override
+  Future<Medicine> restock(String medicineId, int amount,
+      {String? note}) async {
+    if (amount <= 0) throw ArgumentError.value(amount, 'amount');
+    final m = _medicines[medicineId];
+    if (m == null) throw StateError('Medicine not found: $medicineId');
+    final updated = m.copyWith(
+        quantity: m.quantity + amount,
+        status: statusFor(
+            quantity: m.quantity + amount,
+            expiryDate: m.expiryDate,
+            now: _clock.now(),
+            alertAt: m.alertAt));
+    _medicines[medicineId] = updated;
+    _events.putIfAbsent(medicineId, () => <InventoryEvent>[]).insert(
+        0,
+        InventoryEvent(
+            action: 'restock',
+            delta: amount,
+            before: m.quantity,
+            after: updated.quantity,
+            at: _clock.now()));
+    _controller.add(_medicines.values.toList());
+    return updated;
+  }
+
+  @override
+  Future<List<InventoryEvent>> inventoryEvents(String medicineId) async =>
+      List.unmodifiable(_events[medicineId] ?? const <InventoryEvent>[]);
+
+  @override
   Future<void> addMedicine(Medicine medicine) async {
-    _medicines[medicine.id] = medicine;
+    _medicines[medicine.id] = medicine.copyWith(
+      status: statusFor(
+          quantity: medicine.quantity,
+          expiryDate: medicine.expiryDate,
+          now: _clock.now(),
+          alertAt: medicine.alertAt),
+    );
     _controller.add(_medicines.values.toList());
   }
 
@@ -113,8 +169,7 @@ int _editDistance(String first, String second) {
   for (var row = 1; row <= first.length; row++) {
     final current = List<int>.filled(second.length + 1, row);
     for (var column = 1; column <= second.length; column++) {
-      final int replacement =
-          previous[column - 1] +
+      final int replacement = previous[column - 1] +
           (first.codeUnitAt(row - 1) == second.codeUnitAt(column - 1) ? 0 : 1);
       current[column] = <int>[
         current[column - 1] + 1,

@@ -27,7 +27,6 @@ class Medicine {
     this.alarmEnabled = true,
     this.courseStartDate,
     this.courseEndDate,
-    this.remindersPaused = false,
     this.remindersResumeAt,
     this.takenLast7Days = 0,
     this.missedLast7Days = 0,
@@ -55,21 +54,9 @@ class Medicine {
   /// Whether reminder delivery is paused for this medicine.
   final bool remindersPaused;
 
-  /// Optional date on which reminders may resume.
+  /// Optional pause start and resume dates used by adherence calculations.
   final DateTime? resumeAt;
   final DateTime? pausedAt;
-
-  bool remindersPausedAt(DateTime dateTime) {
-    if (!remindersPaused) return false;
-    final DateTime? paused = pausedAt;
-    if (paused != null && dateTime.isBefore(paused)) return false;
-    final DateTime? resume = resumeAt;
-    if (resume == null) return true;
-    return dateTime.isBefore(DateTime(resume.year, resume.month, resume.day));
-  }
-
-  bool shouldMarkMissedAt(DateTime scheduledAt) =>
-      !remindersPausedAt(scheduledAt);
 
   /// "Tablet", "Capsule", "Syrup", "Inhaler" — shown on the details screen.
   final String? form;
@@ -87,8 +74,18 @@ class Medicine {
   final bool alarmEnabled;
   final DateTime? courseStartDate;
   final DateTime? courseEndDate;
-  final bool remindersPaused;
   final DateTime? remindersResumeAt;
+
+  bool remindersPausedAt(DateTime dateTime) {
+    if (!remindersPaused) return false;
+    if (pausedAt != null && dateTime.isBefore(pausedAt!)) return false;
+    final DateTime? resume = resumeAt ?? remindersResumeAt;
+    if (resume == null) return true;
+    return dateTime.isBefore(DateTime(resume.year, resume.month, resume.day));
+  }
+
+  bool shouldMarkMissedAt(DateTime scheduledAt) =>
+      !remindersPausedAt(scheduledAt);
 
   /// Mock schedule matching for a local date/time; it does not post an OS alert.
   bool isReminderDueAt(DateTime dateTime) {
@@ -150,7 +147,6 @@ class Medicine {
     DateTime? courseStartDate,
     DateTime? courseEndDate,
     bool clearCourseEndDate = false,
-    bool? remindersPaused,
     DateTime? remindersResumeAt,
     bool clearRemindersResumeAt = false,
     int? takenLast7Days,
@@ -183,7 +179,6 @@ class Medicine {
       courseStartDate: courseStartDate ?? this.courseStartDate,
       courseEndDate:
           clearCourseEndDate ? null : courseEndDate ?? this.courseEndDate,
-      remindersPaused: remindersPaused ?? this.remindersPaused,
       remindersResumeAt: clearRemindersResumeAt
           ? null
           : remindersResumeAt ?? this.remindersResumeAt,
