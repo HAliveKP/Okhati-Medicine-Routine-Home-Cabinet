@@ -131,10 +131,12 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
         'medicineStrength': medicine['strength'] as String? ?? '',
         'doseId': request.scheduleId,
         'scheduledAt': Timestamp.fromDate(request.scheduledAt),
+        'actualAt': loggedAt,
         'status': status,
         'loggedAt': loggedAt,
         'loggedBy': request.loggedBy,
         if (status == 'taken') 'takenAt': loggedAt,
+        if (status == 'taken') 'actualAt': loggedAt,
       };
 
   bool _isFinalStatus(Object? status) =>

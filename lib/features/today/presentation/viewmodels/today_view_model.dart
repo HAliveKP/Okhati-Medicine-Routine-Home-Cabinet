@@ -65,13 +65,11 @@ class TodayViewModel extends StateNotifier<TodayState> {
     }
   }
 
-  Future<bool> markTaken(String doseId) async {
+  Future<bool> markTaken(String doseId, {DateTime? takenAt}) async {
     final Dose? dose = _doseById(doseId);
     if (dose == null || dose.status == DoseStatus.taken) return false;
-    final bool newlyLogged = await todayRepository.markTaken(doseId);
-    if (newlyLogged) {
-      await medicineRepository.markTaken(dose.medicineId);
-    }
+    final bool newlyLogged =
+        await todayRepository.markTaken(doseId, takenAt: takenAt);
     await _reload();
     return newlyLogged;
   }

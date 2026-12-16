@@ -88,7 +88,7 @@ class FirebaseTodayRepository implements TodayRepository {
   }
 
   @override
-  Future<bool> markTaken(String doseId) async {
+  Future<bool> markTaken(String doseId, {DateTime? takenAt}) async {
     final List<Dose> doses = await listDoses();
     Dose? dose;
     for (final Dose candidate in doses) {
@@ -101,11 +101,6 @@ class FirebaseTodayRepository implements TodayRepository {
     if (dose == null || profileId == null || dose.status == DoseStatus.taken) {
       return false;
     }
-    final Medicine? medicine =
-        await medicineRepository.getMedicine(dose.medicineId);
-    if (medicine == null || medicine.quantity <= 0) {
-      throw StateError('No stock is available for this dose.');
-    }
     return doseHistoryRepository.markDoseAsTaken(
       profileId: profileId,
       doseId: dose.id,
@@ -113,6 +108,7 @@ class FirebaseTodayRepository implements TodayRepository {
       medicineName: dose.medicineName,
       medicineStrength: dose.strength,
       scheduledAt: dose.scheduledAt,
+      takenAt: takenAt,
     );
   }
 
