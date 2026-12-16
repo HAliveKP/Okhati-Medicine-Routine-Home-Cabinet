@@ -6,7 +6,7 @@ import '../domain/stock_quantity.dart';
 /// Replace with a Firestore transaction adapter when Firebase is configured.
 class InMemoryDoseActionRepository implements DoseActionRepository {
   InMemoryDoseActionRepository({Map<String, int>? quantities})
-    : quantities = quantities ?? <String, int>{};
+      : quantities = quantities ?? <String, int>{};
 
   final Map<String, int> quantities;
   final Map<String, Map<String, Object?>> doseLogs =
@@ -44,6 +44,7 @@ class InMemoryDoseActionRepository implements DoseActionRepository {
         'scheduleId': request.scheduleId,
         'profileId': request.profileId,
         'scheduledAt': request.scheduledAt,
+        'actualAt': DateTime.now(),
         'status': status,
         'loggedAt': DateTime.now(),
         'loggedBy': request.loggedBy,

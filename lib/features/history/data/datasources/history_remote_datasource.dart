@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../domain/models/dose_log.dart';
+import '../../../medicine/domain/models/medicine_status.dart';
+import '../../../../core/utils/clock.dart';
 
 class HistoryRemoteDatasource {
   final FirebaseFirestore firestore;
@@ -51,15 +53,48 @@ class HistoryRemoteDatasource {
     required String medicineName,
     required String medicineStrength,
     required DateTime scheduledAt,
+    DateTime? takenAt,
   }) async {
     final uid = _uid;
     if (uid == null || profileId != uid) {
       throw StateError('Sign in to record a dose.');
     }
     final logRef = _logs(uid).doc(_documentId(doseId));
+    final medicineRef = firestore
+        .collection('users')
+        .doc(uid)
+        .collection('medicines')
+        .doc(medicineId);
     return firestore.runTransaction<bool>((transaction) async {
       final existingLog = await transaction.get(logRef);
-      if (existingLog.data()?['status'] == 'taken') return false;
+      final existingStatus = existingLog.data()?['status'];
+      if (existingStatus == 'taken' || existingStatus == 'skipped') {
+        return false;
+      }
+      final medicineSnapshot = await transaction.get(medicineRef);
+      final medicine = medicineSnapshot.data();
+      if (!medicineSnapshot.exists || medicine == null) {
+        throw StateError('Medicine no longer exists.');
+      }
+      final quantity = (medicine['quantity'] as num?)?.toInt() ?? 0;
+      final doseAmount = (medicine['doseAmount'] as num?)?.toInt() ?? 1;
+      if (quantity < doseAmount) {
+        throw StateError('Not enough stock to record this dose.');
+      }
+      final nextQuantity = quantity - doseAmount;
+      final expiryValue = medicine['expiryDate'];
+      final expiryDate =
+          expiryValue is Timestamp ? expiryValue.toDate() : DateTime.now();
+      transaction.update(medicineRef, {
+        'quantity': nextQuantity,
+        'status': statusFor(
+          quantity: nextQuantity,
+          expiryDate: expiryDate,
+          now: const RealClock().now(),
+          alertAt: (medicine['alertAt'] as num?)?.toInt() ?? 10,
+        ).name,
+      });
+      final actualTime = takenAt ?? DateTime.now();
 
       transaction.set(
         logRef,
@@ -71,8 +106,9 @@ class HistoryRemoteDatasource {
           'doseId': doseId,
           'scheduledAt': Timestamp.fromDate(scheduledAt),
           'status': 'taken',
-          'loggedAt': FieldValue.serverTimestamp(),
-          'takenAt': FieldValue.serverTimestamp(),
+          'loggedAt': Timestamp.fromDate(actualTime),
+          'takenAt': Timestamp.fromDate(actualTime),
+          'actualAt': Timestamp.fromDate(actualTime),
           'snoozedUntil': FieldValue.delete(),
         },
         SetOptions(merge: true),

@@ -29,6 +29,7 @@ class HistoryRepositoryImpl implements DoseHistoryRepository {
     required String medicineName,
     required String medicineStrength,
     required DateTime scheduledAt,
+    DateTime? takenAt,
   }) {
     return datasource.markDoseAsTaken(
       profileId: profileId,
@@ -37,6 +38,7 @@ class HistoryRepositoryImpl implements DoseHistoryRepository {
       medicineName: medicineName,
       medicineStrength: medicineStrength,
       scheduledAt: scheduledAt,
+      takenAt: takenAt,
     );
   }
 

@@ -159,7 +159,28 @@ class _TodayDoseRow extends ConsumerWidget {
       onTaken: dose.status == DoseStatus.due
           ? () async {
               try {
-                final bool newlyLogged = await viewModel.markTaken(dose.id);
+                final DateTime now = DateTime.now();
+                final DateTime? date = await showDatePicker(
+                  context: context,
+                  initialDate: now,
+                  firstDate: DateTime(2000),
+                  lastDate: now.add(const Duration(days: 1)),
+                );
+                if (date == null || !context.mounted) return false;
+                final TimeOfDay? time = await showTimePicker(
+                  context: context,
+                  initialTime: TimeOfDay.fromDateTime(now),
+                );
+                if (time == null || !context.mounted) return false;
+                final DateTime takenAt = DateTime(
+                  date.year,
+                  date.month,
+                  date.day,
+                  time.hour,
+                  time.minute,
+                );
+                final bool newlyLogged =
+                    await viewModel.markTaken(dose.id, takenAt: takenAt);
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
