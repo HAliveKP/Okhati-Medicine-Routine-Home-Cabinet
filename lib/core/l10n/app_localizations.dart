@@ -517,7 +517,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add time'**
   String get scheduleEditorAddTime;
-  String get scheduleEditorRemoveTime;
 
   /// No description provided for @scheduleEditorDays.
   ///
@@ -1898,12 +1897,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminders'**
   String get medicineDetailsReminders;
-  String get medicineDetailsPauseReminders;
-  String get medicineDetailsRemindersPaused;
-  String get medicineDetailsRemindersActive;
-  String get medicineDetailsSetResumeDate;
-  String get medicineDetailsClearResumeDate;
-  String medicineDetailsResumeOn(String date);
 
   /// No description provided for @medicineDetailsTakenMissed.
   ///
@@ -2703,11 +2696,29 @@ abstract class AppLocalizations {
   /// **'Marked as taken'**
   String get doseMarkedTaken;
 
+  /// No description provided for @doseUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get doseUndo;
+
   /// No description provided for @doseAlreadyLogged.
   ///
   /// In en, this message translates to:
   /// **'This dose is already logged'**
   String get doseAlreadyLogged;
+
+  /// No description provided for @alarmSoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm sound'**
+  String get alarmSoundTitle;
+
+  /// No description provided for @alarmSoundDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a loud sound for medicine reminders'**
+  String get alarmSoundDesc;
 
   /// No description provided for @cabinetConditionAll.
   ///

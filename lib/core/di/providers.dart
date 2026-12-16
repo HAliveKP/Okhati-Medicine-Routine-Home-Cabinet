@@ -17,6 +17,7 @@ import '../settings/domain/app_preferences.dart';
 import '../settings/data/shared_preferences_app_preferences_repository.dart';
 import '../../features/reminders/domain/repositories/notification_scheduler.dart';
 import '../../features/reminders/data/local_notification_scheduler.dart';
+import '../../features/reminders/presentation/medicine_reminder_sync_controller.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Provides the app clock. Tests override with [FakeClock] via
@@ -48,6 +49,7 @@ final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
 /// Text scale factor (1.0 = normal, 1.5 = 150%). Settings writes to this.
 final textScaleProvider = StateProvider<double>((ref) => 1.0);
 final highContrastProvider = StateProvider<bool>((ref) => false);
+final alarmSoundEnabledProvider = StateProvider<bool>((ref) => true);
 final profileNameProvider = Provider<String>(
   (ref) {
     try {
@@ -76,6 +78,7 @@ class AppSettingsController {
             languageCode: _ref.read(localeProvider).languageCode,
             textScale: _ref.read(textScaleProvider),
             highContrast: _ref.read(highContrastProvider),
+            alarmSoundEnabled: _ref.read(alarmSoundEnabledProvider),
           ));
     } on StateError {
       // The app root supplies SharedPreferences; isolated provider tests may
@@ -106,6 +109,11 @@ class AppSettingsController {
 
   void setHighContrast(bool enabled) {
     _ref.read(highContrastProvider.notifier).state = enabled;
+    unawaited(_persist());
+  }
+
+  void setAlarmSoundEnabled(bool enabled) {
+    _ref.read(alarmSoundEnabledProvider.notifier).state = enabled;
     unawaited(_persist());
   }
 }

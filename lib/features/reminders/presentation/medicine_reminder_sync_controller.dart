@@ -15,17 +15,20 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
     required MedicineReminderNotificationService notifications,
     required DateTime Function() now,
     required String Function() notificationTitle,
+    required bool Function() alarmSoundEnabled,
   })  : _medicines = medicines,
         _auth = auth,
         _notifications = notifications,
         _now = now,
-        _notificationTitle = notificationTitle;
+        _notificationTitle = notificationTitle,
+        _alarmSoundEnabled = alarmSoundEnabled;
 
   final MedicineRepository _medicines;
   final FirebaseAuth _auth;
   final MedicineReminderNotificationService _notifications;
   final DateTime Function() _now;
   final String Function() _notificationTitle;
+  final bool Function() _alarmSoundEnabled;
   StreamSubscription<List<Medicine>>? _subscription;
   Future<void> _syncQueue = Future<void>.value();
 
@@ -48,8 +51,12 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
     }
   }
 
-  Future<bool?> requestNotificationsPermission() =>
-      _notifications.requestNotificationsPermission();
+  Future<bool> requestPermissions() => _notifications.requestPermissions();
+
+  Future<void> refresh() async {
+    await _refreshFromRepository();
+    await _syncQueue;
+  }
 
   void _onMedicinesChanged(List<Medicine> medicines) {
     final String? userId = _auth.currentUser?.uid;
@@ -63,6 +70,7 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
           medicines: medicines,
           now: _now(),
           notificationTitle: _notificationTitle(),
+          alarmSoundEnabled: _alarmSoundEnabled(),
         );
       } on Object catch (error, stackTrace) {
         debugPrint('Medicine reminders could not be synchronized: $error');

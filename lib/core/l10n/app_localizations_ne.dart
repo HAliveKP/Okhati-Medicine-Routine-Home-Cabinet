@@ -234,9 +234,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get scheduleEditorAddTime => 'समय थप्नुहोस्';
 
   @override
-  String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
-
-  @override
   String get scheduleEditorDays => 'दिन';
 
   @override
@@ -984,24 +981,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get medicineDetailsReminders => 'रिमाइन्डरहरू';
 
   @override
-  String get medicineDetailsPauseReminders => 'रिमाइन्डर रोक्नुहोस्';
-
-  @override
-  String get medicineDetailsRemindersPaused => 'रिमाइन्डर रोकिएको छ';
-
-  @override
-  String get medicineDetailsRemindersActive => 'रिमाइन्डर सक्रिय छ';
-
-  @override
-  String get medicineDetailsSetResumeDate => 'पुनः सुरु हुने मिति छान्नुहोस्';
-
-  @override
-  String get medicineDetailsClearResumeDate => 'पुनः सुरु हुने मिति हटाउनुहोस्';
-
-  @override
-  String medicineDetailsResumeOn(String date) => '$date मा पुनः सुरु हुन्छ';
-
-  @override
   String medicineDetailsTakenMissed(int taken, int missed) {
     return '$taken लिइयो · $missed छुट्यो';
   }
@@ -1418,7 +1397,17 @@ class AppLocalizationsNe extends AppLocalizations {
   String get doseMarkedTaken => 'लिइएको भनी दर्ता भयो';
 
   @override
+  String get doseUndo => 'फिर्ता गर्नुहोस्';
+
+  @override
   String get doseAlreadyLogged => 'यो खुराक पहिले नै दर्ता छ';
+
+  @override
+  String get alarmSoundTitle => 'अलार्मको आवाज';
+
+  @override
+  String get alarmSoundDesc =>
+      'औषधि सम्झाउने सूचनाका लागि ठूलो आवाज बजाउनुहोस्';
 
   @override
   String get cabinetConditionAll => 'सबै अवस्था';
