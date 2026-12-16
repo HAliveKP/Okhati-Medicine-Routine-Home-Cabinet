@@ -71,6 +71,19 @@ void main() {
     expect(medicine?.quantity, 5);
   });
 
+  test('undo restores stock once and rejects duplicate undo', () async {
+    await viewModel.load();
+    expect(await viewModel.markTaken('d2'), isTrue);
+    expect((await medicineRepository.getMedicine('m2'))?.quantity, 5);
+
+    expect(await viewModel.undoTaken('d2'), isTrue);
+    expect((await medicineRepository.getMedicine('m2'))?.quantity, 6);
+    expect(await viewModel.undoTaken('d2'), isFalse);
+    expect((await medicineRepository.getMedicine('m2'))?.quantity, 6);
+    expect(viewModel.state.doses.firstWhere((dose) => dose.id == 'd2').status,
+        DoseStatus.due);
+  });
+
   test('snooze moves the dose 15 minutes later and keeps it due', () async {
     await viewModel.load();
     final DateTime before =

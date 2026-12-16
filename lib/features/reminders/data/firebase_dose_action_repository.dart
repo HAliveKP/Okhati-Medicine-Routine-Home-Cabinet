@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../domain/models/dose_log_request.dart';
 import '../domain/repositories/dose_action_repository.dart';
+import '../../medicine/domain/models/medicine_status.dart';
 
 /// Persists notification actions to the same Firestore records used by Today
 /// and decrements stock exactly once for a taken dose.
@@ -56,8 +57,28 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
           throw StateError('Not enough stock to record this dose.');
         }
         if (decrementStock) {
+          final after = quantity - request.doseAmount;
+          final expiryValue = medicine['expiryDate'];
+          final expiryDate =
+              expiryValue is Timestamp ? expiryValue.toDate() : DateTime(1970);
+          final threshold = (medicine['alertAt'] as num?)?.toInt() ?? 10;
           transaction.update(medicineRef, <String, Object?>{
-            'quantity': quantity - request.doseAmount,
+            'quantity': after,
+            'status': statusFor(
+                    quantity: after,
+                    expiryDate: expiryDate,
+                    now: DateTime.now(),
+                    alertAt: threshold)
+                .name,
+          });
+          final auditRef = medicineRef.collection('inventoryEvents').doc();
+          transaction.set(auditRef, {
+            'action': 'dose_taken',
+            'delta': -request.doseAmount,
+            'before': quantity,
+            'after': after,
+            'doseId': request.scheduleId,
+            'recordedAt': FieldValue.serverTimestamp()
           });
         }
 
@@ -101,8 +122,28 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
 
     final batch = firestore.batch();
     if (decrementStock) {
+      final after = quantity - request.doseAmount;
+      final expiryValue = medicine['expiryDate'];
+      final expiryDate =
+          expiryValue is Timestamp ? expiryValue.toDate() : DateTime(1970);
+      final threshold = (medicine['alertAt'] as num?)?.toInt() ?? 10;
       batch.update(medicineRef, <String, Object?>{
         'quantity': FieldValue.increment(-request.doseAmount),
+        'status': statusFor(
+                quantity: after,
+                expiryDate: expiryDate,
+                now: DateTime.now(),
+                alertAt: threshold)
+            .name,
+      });
+      final auditRef = medicineRef.collection('inventoryEvents').doc();
+      batch.set(auditRef, {
+        'action': 'dose_taken',
+        'delta': -request.doseAmount,
+        'before': quantity,
+        'after': after,
+        'doseId': request.scheduleId,
+        'recordedAt': FieldValue.serverTimestamp()
       });
     }
     batch.set(

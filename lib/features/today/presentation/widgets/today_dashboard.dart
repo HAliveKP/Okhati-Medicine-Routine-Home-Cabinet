@@ -167,6 +167,18 @@ class _TodayDoseRow extends ConsumerWidget {
                           ? l10n.doseMarkedTaken
                           : l10n.doseAlreadyLogged,
                     ),
+                    duration: const Duration(seconds: 10),
+                    action: newlyLogged
+                        ? SnackBarAction(
+                            label: 'Undo',
+                            onPressed: () async {
+                              final undone = await viewModel.undoTaken(dose.id);
+                              messenger.showSnackBar(SnackBar(
+                                  content: Text(undone
+                                      ? 'Dose undone and stock restored'
+                                      : 'Undo is no longer available')));
+                            })
+                        : null,
                   ),
                 );
                 return newlyLogged;

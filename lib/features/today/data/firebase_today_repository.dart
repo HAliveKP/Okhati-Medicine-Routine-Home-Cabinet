@@ -10,7 +10,11 @@ import '../domain/models/dose.dart';
 import '../domain/repositories/today_repository.dart';
 
 /// Builds today's routine from the signed-in user's medicines and dose logs.
-class FirebaseTodayRepository implements TodayRepository {
+class FirebaseTodayRepository
+    implements
+        TodayRepository,
+        AtomicDoseInventoryRepository,
+        UndoDoseRepository {
   FirebaseTodayRepository({
     required this.clock,
     required this.medicineRepository,
@@ -114,6 +118,15 @@ class FirebaseTodayRepository implements TodayRepository {
       medicineStrength: dose.strength,
       scheduledAt: dose.scheduledAt,
     );
+  }
+
+  @override
+  Future<bool> undoTaken(String doseId) async {
+    final String? profileId = auth.currentUser?.uid;
+    if (profileId == null) return false;
+    final repository = doseHistoryRepository;
+    if (repository is! UndoDoseHistoryRepository) return false;
+    return repository.undoDoseAsTaken(profileId: profileId, doseId: doseId);
   }
 
   @override

@@ -2,7 +2,8 @@ import 'package:okhati/features/history/data/datasources/history_remote_datasour
 import 'package:okhati/features/history/domain/models/dose_log.dart';
 import 'package:okhati/features/history/domain/repositories/dose_history_repository.dart';
 
-class HistoryRepositoryImpl implements DoseHistoryRepository {
+class HistoryRepositoryImpl
+    implements DoseHistoryRepository, UndoDoseHistoryRepository {
   final HistoryRemoteDatasource datasource;
 
   HistoryRepositoryImpl({required this.datasource});
@@ -39,6 +40,11 @@ class HistoryRepositoryImpl implements DoseHistoryRepository {
       scheduledAt: scheduledAt,
     );
   }
+
+  @override
+  Future<bool> undoDoseAsTaken(
+          {required String profileId, required String doseId}) =>
+      datasource.undoDoseAsTaken(profileId: profileId, doseId: doseId);
 
   @override
   Future<void> snoozeDose({

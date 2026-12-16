@@ -8,3 +8,10 @@ abstract class TodayRepository {
   Future<bool> markTaken(String doseId);
   Future<void> snooze(String doseId, Duration by);
 }
+
+/// Firebase performs the dose log and stock mutation in one transaction.
+abstract interface class AtomicDoseInventoryRepository {}
+
+abstract interface class UndoDoseRepository {
+  Future<bool> undoTaken(String doseId);
+}

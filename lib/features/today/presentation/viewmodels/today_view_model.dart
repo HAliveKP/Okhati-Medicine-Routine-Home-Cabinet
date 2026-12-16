@@ -49,6 +49,7 @@ class TodayViewModel extends StateNotifier<TodayState> {
 
   final TodayRepository todayRepository;
   final MedicineRepository medicineRepository;
+  final Set<String> _undoPending = <String>{};
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, hasError: false);
@@ -70,10 +71,35 @@ class TodayViewModel extends StateNotifier<TodayState> {
     if (dose == null || dose.status == DoseStatus.taken) return false;
     final bool newlyLogged = await todayRepository.markTaken(doseId);
     if (newlyLogged) {
-      await medicineRepository.markTaken(dose.medicineId);
+      if (todayRepository is! AtomicDoseInventoryRepository) {
+        await medicineRepository.markTaken(dose.medicineId);
+      }
     }
     await _reload();
     return newlyLogged;
+  }
+
+  Future<bool> undoTaken(String doseId) async {
+    if (!_undoPending.add(doseId)) return false;
+    try {
+      final undoRepository = todayRepository;
+      if (undoRepository is! UndoDoseRepository) return false;
+      final bool undone = await undoRepository.undoTaken(doseId);
+      if (undone && todayRepository is! AtomicDoseInventoryRepository) {
+        final Dose? dose = _doseById(doseId);
+        final Medicine? medicine = dose == null
+            ? null
+            : await medicineRepository.getMedicine(dose.medicineId);
+        if (dose != null && medicine != null) {
+          await medicineRepository.updateMedicine(
+              medicine.copyWith(quantity: medicine.quantity + 1));
+        }
+      }
+      await _reload();
+      return undone;
+    } finally {
+      _undoPending.remove(doseId);
+    }
   }
 
   Future<void> snooze(String doseId) async {
