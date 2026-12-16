@@ -17,6 +17,7 @@ import '../settings/domain/app_preferences.dart';
 import '../settings/data/shared_preferences_app_preferences_repository.dart';
 import '../../features/reminders/domain/repositories/notification_scheduler.dart';
 import '../../features/reminders/data/local_notification_scheduler.dart';
+import '../../features/reminders/presentation/medicine_reminder_sync_controller.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Provides the app clock. Tests override with [FakeClock] via

@@ -517,6 +517,11 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add time'**
   String get scheduleEditorAddTime;
+
+  /// No description provided for @scheduleEditorRemoveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove time'**
   String get scheduleEditorRemoveTime;
 
   /// No description provided for @scheduleEditorDays.
@@ -1898,12 +1903,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminders'**
   String get medicineDetailsReminders;
-  String get medicineDetailsPauseReminders;
-  String get medicineDetailsRemindersPaused;
-  String get medicineDetailsRemindersActive;
-  String get medicineDetailsSetResumeDate;
-  String get medicineDetailsClearResumeDate;
-  String medicineDetailsResumeOn(String date);
 
   /// No description provided for @medicineDetailsTakenMissed.
   ///

@@ -75,6 +75,7 @@
   "scheduleEditorTitle": "Reminder",
   "scheduleEditorTimes": "TIMES",
   "scheduleEditorAddTime": "Add time",
+  "scheduleEditorRemoveTime": "Remove time",
   "scheduleEditorDays": "DAYS",
   "scheduleCourseDates": "COURSE DATES",
   "scheduleCourseStart": "Start date",
