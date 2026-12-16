@@ -6,4 +6,7 @@ abstract interface class DoseActionRepository {
   Future<bool> recordTaken(DoseLogRequest request);
 
   Future<bool> recordSkipped(DoseLogRequest request);
+
+  /// Reverses a taken dose and restores stock at most once.
+  Future<bool> undoTaken(DoseLogRequest request);
 }

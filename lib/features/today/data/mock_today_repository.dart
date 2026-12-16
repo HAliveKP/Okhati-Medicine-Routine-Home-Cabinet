@@ -59,6 +59,14 @@ class MockTodayRepository implements TodayRepository {
   }
 
   @override
+  Future<bool> undoTaken(String doseId) async {
+    final int index = _doses.indexWhere((d) => d.id == doseId);
+    if (index < 0 || _doses[index].status != DoseStatus.taken) return false;
+    _doses[index] = _doses[index].copyWith(status: DoseStatus.due);
+    return true;
+  }
+
+  @override
   Future<void> snooze(String doseId, Duration by) async {
     final int index = _doses.indexWhere((d) => d.id == doseId);
     if (index < 0) return;

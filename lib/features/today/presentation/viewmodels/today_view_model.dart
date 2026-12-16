@@ -68,12 +68,40 @@ class TodayViewModel extends StateNotifier<TodayState> {
   Future<bool> markTaken(String doseId) async {
     final Dose? dose = _doseById(doseId);
     if (dose == null || dose.status == DoseStatus.taken) return false;
+    Medicine? medicine;
+    if (todayRepository is! InventoryUpdatingTodayRepository) {
+      medicine = await medicineRepository.getMedicine(dose.medicineId);
+      if (medicine == null || medicine.quantity < medicine.doseAmount) {
+        return false;
+      }
+    }
     final bool newlyLogged = await todayRepository.markTaken(doseId);
-    if (newlyLogged) {
-      await medicineRepository.markTaken(dose.medicineId);
+    if (newlyLogged && todayRepository is! InventoryUpdatingTodayRepository) {
+      await medicineRepository.updateMedicine(
+        medicine!.copyWith(quantity: medicine.quantity - medicine.doseAmount),
+      );
     }
     await _reload();
     return newlyLogged;
+  }
+
+  Future<bool> undoTaken(String doseId) async {
+    final Dose? dose = _doseById(doseId);
+    if (dose == null || dose.status != DoseStatus.taken) return false;
+    final bool undone = await todayRepository.undoTaken(doseId);
+    if (undone && todayRepository is! InventoryUpdatingTodayRepository) {
+      final Medicine? medicine =
+          await medicineRepository.getMedicine(dose.medicineId);
+      if (medicine != null) {
+        await medicineRepository.updateMedicine(
+          medicine.copyWith(
+            quantity: medicine.quantity + medicine.doseAmount,
+          ),
+        );
+      }
+    }
+    await _reload();
+    return undone;
   }
 
   Future<void> snooze(String doseId) async {

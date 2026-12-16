@@ -1,12 +1,11 @@
 import '../domain/models/dose_log_request.dart';
 import '../domain/repositories/dose_action_repository.dart';
-import '../domain/stock_quantity.dart';
 
 /// Prototype implementation of the atomic log-and-stock operation.
 /// Replace with a Firestore transaction adapter when Firebase is configured.
 class InMemoryDoseActionRepository implements DoseActionRepository {
   InMemoryDoseActionRepository({Map<String, int>? quantities})
-    : quantities = quantities ?? <String, int>{};
+      : quantities = quantities ?? <String, int>{};
 
   final Map<String, int> quantities;
   final Map<String, Map<String, Object?>> doseLogs =
@@ -15,15 +14,15 @@ class InMemoryDoseActionRepository implements DoseActionRepository {
   @override
   Future<bool> recordTaken(DoseLogRequest request) async {
     final String key = _key(request);
-    if (doseLogs.containsKey(key)) return false;
+    final String? previousStatus = doseLogs[key]?['status'] as String?;
+    if (previousStatus == 'taken' || previousStatus == 'skipped') return false;
     final int current = quantities[request.medicineId] ?? 0;
-    final int next = quantityAfterDose(
-      currentQuantity: current,
-      doseAmount: request.doseAmount,
-    );
+    if (current < request.doseAmount) {
+      throw StateError('Not enough stock to record this dose.');
+    }
     // Both mutations happen only after all validation/computation succeeded.
     doseLogs[key] = _entry(request, 'taken');
-    quantities[request.medicineId] = next;
+    quantities[request.medicineId] = current - request.doseAmount;
     return true;
   }
 
@@ -32,6 +31,17 @@ class InMemoryDoseActionRepository implements DoseActionRepository {
     final String key = _key(request);
     if (doseLogs.containsKey(key)) return false;
     doseLogs[key] = _entry(request, 'skipped');
+    return true;
+  }
+
+  @override
+  Future<bool> undoTaken(DoseLogRequest request) async {
+    final String key = _key(request);
+    final Map<String, Object?>? log = doseLogs[key];
+    if (log == null || log['status'] != 'taken') return false;
+    doseLogs.remove(key);
+    quantities[request.medicineId] =
+        (quantities[request.medicineId] ?? 0) + request.doseAmount;
     return true;
   }
 

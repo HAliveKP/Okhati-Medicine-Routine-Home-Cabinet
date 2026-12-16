@@ -67,7 +67,7 @@ void main() {
 
   test('paused, removed and ended medicine schedules are omitted', () {
     final Medicine active = _medicine('active');
-    final Medicine paused = _medicine('paused').copyWith(alarmEnabled: false);
+    final Medicine paused = _medicine('paused').copyWith(remindersPaused: true);
     final Medicine ended = _medicine('ended').copyWith(
       courseEndDate: DateTime(2026, 12, 8),
     );

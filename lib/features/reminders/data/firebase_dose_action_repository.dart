@@ -24,6 +24,38 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
   Future<bool> recordSkipped(DoseLogRequest request) =>
       _record(request, status: 'skipped', decrementStock: false);
 
+  @override
+  Future<bool> undoTaken(DoseLogRequest request) async {
+    final uid = auth.currentUser?.uid;
+    if (uid == null || uid != request.profileId) {
+      throw StateError('Sign in to undo a dose action.');
+    }
+    final user = firestore.collection('users').doc(uid);
+    final medicineRef = user.collection('medicines').doc(request.medicineId);
+    final logRef = user
+        .collection('doseLogs')
+        .doc(Uri.encodeComponent(request.scheduleId));
+
+    return firestore.runTransaction<bool>((transaction) async {
+      final logSnapshot = await transaction.get(logRef);
+      if (logSnapshot.data()?['status'] != 'taken') return false;
+      final medicineSnapshot = await transaction.get(medicineRef);
+      final medicine = medicineSnapshot.data();
+      if (!medicineSnapshot.exists || medicine == null) {
+        throw StateError('Medicine no longer exists.');
+      }
+      final quantity = (medicine['quantity'] as num?)?.toInt() ?? 0;
+      final int restoredAmount =
+          (logSnapshot.data()?['doseAmount'] as num?)?.toInt() ??
+              request.doseAmount;
+      transaction.update(medicineRef, <String, Object?>{
+        'quantity': quantity + restoredAmount,
+      });
+      transaction.delete(logRef);
+      return true;
+    });
+  }
+
   Future<bool> _record(
     DoseLogRequest request, {
     required String status,
@@ -134,6 +166,7 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
         'status': status,
         'loggedAt': loggedAt,
         'loggedBy': request.loggedBy,
+        'doseAmount': request.doseAmount,
         if (status == 'taken') 'takenAt': loggedAt,
       };
 

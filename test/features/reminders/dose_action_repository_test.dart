@@ -20,10 +20,34 @@ void main() {
 
   test('duplicate scheduled dose does not append or decrease twice', () async {
     final InMemoryDoseActionRepository repository =
-        InMemoryDoseActionRepository(quantities: <String, int>{'medicine-1': 5});
+        InMemoryDoseActionRepository(
+            quantities: <String, int>{'medicine-1': 5});
     expect(await repository.recordTaken(request), isTrue);
     expect(await repository.recordTaken(request), isFalse);
     expect(repository.quantities['medicine-1'], 3);
     expect(repository.doseLogs, hasLength(1));
+  });
+
+  test('Undo restores stock exactly once and allows a later retry', () async {
+    final InMemoryDoseActionRepository repository =
+        InMemoryDoseActionRepository(
+            quantities: <String, int>{'medicine-1': 5});
+    final DoseLogRequest request = DoseLogRequest(
+      medicineId: 'medicine-1',
+      scheduleId: 'dose-1',
+      profileId: 'profile-1',
+      scheduledAt: DateTime(2026, 11, 22, 13),
+      doseAmount: 2,
+      loggedBy: 'profile-1',
+    );
+
+    expect(await repository.recordTaken(request), isTrue);
+    expect(repository.quantities['medicine-1'], 3);
+    expect(await repository.undoTaken(request), isTrue);
+    expect(repository.quantities['medicine-1'], 5);
+    expect(await repository.undoTaken(request), isFalse);
+    expect(repository.quantities['medicine-1'], 5);
+    expect(await repository.recordTaken(request), isTrue);
+    expect(repository.quantities['medicine-1'], 3);
   });
 }
