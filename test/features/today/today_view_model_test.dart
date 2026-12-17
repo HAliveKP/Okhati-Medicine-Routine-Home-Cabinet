@@ -101,7 +101,7 @@ class _ThrowingTodayRepository implements TodayRepository {
   Future<List<Dose>> listDoses() async => throw StateError('offline');
 
   @override
-  Future<bool> markTaken(String doseId) async => false;
+  Future<bool> markTaken(String doseId, {DateTime? takenAt}) async => false;
 
   @override
   Future<void> snooze(String doseId, Duration by) async {}
