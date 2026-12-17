@@ -148,6 +148,7 @@ class FirebaseMedicineRepository
     final savedStatus = data['status'] as String?;
     final status =
         MedicineStatus.values.where((value) => value.name == savedStatus);
+    final alertAt = (data['alertAt'] as num?)?.toInt() ?? 10;
     return Medicine(
       id: id,
       name: data['name'] as String? ?? '',
@@ -156,7 +157,12 @@ class FirebaseMedicineRepository
       expiryDate: expiryDate,
       status: status.isNotEmpty
           ? status.first
-          : statusFor(quantity: quantity, expiryDate: expiryDate, now: now),
+          : statusFor(
+              quantity: quantity,
+              expiryDate: expiryDate,
+              now: now,
+              alertAt: alertAt,
+            ),
       conditionTag: data['conditionTag'] as String?,
       conditionTags: (data['conditionTags'] as List<dynamic>? ?? const [])
           .whereType<String>()

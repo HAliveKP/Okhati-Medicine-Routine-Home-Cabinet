@@ -88,7 +88,7 @@ class FirebaseTodayRepository implements TodayRepository {
   }
 
   @override
-  Future<bool> markTaken(String doseId) async {
+  Future<bool> markTaken(String doseId, {DateTime? takenAt}) async {
     final List<Dose> doses = await listDoses();
     Dose? dose;
     for (final Dose candidate in doses) {
@@ -113,6 +113,7 @@ class FirebaseTodayRepository implements TodayRepository {
       medicineName: dose.medicineName,
       medicineStrength: dose.strength,
       scheduledAt: dose.scheduledAt,
+      takenAt: takenAt,
     );
   }
 

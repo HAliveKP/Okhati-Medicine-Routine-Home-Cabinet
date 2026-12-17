@@ -5,6 +5,6 @@ abstract class TodayRepository {
   Future<List<Dose>> listDoses();
 
   /// Returns true only if this dose was newly logged as taken.
-  Future<bool> markTaken(String doseId);
+  Future<bool> markTaken(String doseId, {DateTime? takenAt});
   Future<void> snooze(String doseId, Duration by);
 }

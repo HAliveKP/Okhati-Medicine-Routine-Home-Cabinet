@@ -178,6 +178,31 @@ class _TodayDoseRow extends ConsumerWidget {
               }
             }
           : null,
+      onTakenAt: dose.status == DoseStatus.due
+          ? (DateTime actualTime) async {
+              try {
+                final bool newlyLogged = await viewModel.markTaken(
+                  dose.id,
+                  takenAt: actualTime,
+                );
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      newlyLogged
+                          ? l10n.doseMarkedTaken
+                          : l10n.doseAlreadyLogged,
+                    ),
+                  ),
+                );
+                return newlyLogged;
+              } catch (_) {
+                messenger.showSnackBar(
+                  SnackBar(content: Text(l10n.commonErrorBody)),
+                );
+                return false;
+              }
+            }
+          : null,
       onSnooze: dose.status == DoseStatus.due
           ? () => viewModel.snooze(dose.id)
           : null,

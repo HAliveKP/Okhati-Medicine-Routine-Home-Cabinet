@@ -16,8 +16,6 @@ class Medicine {
     this.imageUrl,
     this.notes,
     this.remindersPaused = false,
-    this.resumeAt,
-    this.pausedAt,
     this.form,
     this.doseInstruction,
     this.alertAt = 10,
@@ -27,8 +25,8 @@ class Medicine {
     this.alarmEnabled = true,
     this.courseStartDate,
     this.courseEndDate,
-    this.remindersPaused = false,
     this.remindersResumeAt,
+    this.pausedAt,
     this.takenLast7Days = 0,
     this.missedLast7Days = 0,
   });
@@ -55,22 +53,6 @@ class Medicine {
   /// Whether reminder delivery is paused for this medicine.
   final bool remindersPaused;
 
-  /// Optional date on which reminders may resume.
-  final DateTime? resumeAt;
-  final DateTime? pausedAt;
-
-  bool remindersPausedAt(DateTime dateTime) {
-    if (!remindersPaused) return false;
-    final DateTime? paused = pausedAt;
-    if (paused != null && dateTime.isBefore(paused)) return false;
-    final DateTime? resume = resumeAt;
-    if (resume == null) return true;
-    return dateTime.isBefore(DateTime(resume.year, resume.month, resume.day));
-  }
-
-  bool shouldMarkMissedAt(DateTime scheduledAt) =>
-      !remindersPausedAt(scheduledAt);
-
   /// "Tablet", "Capsule", "Syrup", "Inhaler" — shown on the details screen.
   final String? form;
 
@@ -87,8 +69,18 @@ class Medicine {
   final bool alarmEnabled;
   final DateTime? courseStartDate;
   final DateTime? courseEndDate;
-  final bool remindersPaused;
   final DateTime? remindersResumeAt;
+  final DateTime? pausedAt;
+  DateTime? get resumeAt => remindersResumeAt;
+
+  bool shouldMarkMissedAt(DateTime dateTime) {
+    if (!remindersPaused) return true;
+    final DateTime? paused = pausedAt;
+    if (paused != null && dateTime.isBefore(paused)) return true;
+    final DateTime? resume = remindersResumeAt;
+    if (resume == null) return false;
+    return !dateTime.isBefore(DateTime(resume.year, resume.month, resume.day));
+  }
 
   /// Mock schedule matching for a local date/time; it does not post an OS alert.
   bool isReminderDueAt(DateTime dateTime) {
@@ -135,10 +127,6 @@ class Medicine {
     String? notes,
     bool clearNotes = false,
     bool? remindersPaused,
-    DateTime? resumeAt,
-    bool clearResumeAt = false,
-    DateTime? pausedAt,
-    bool clearPausedAt = false,
     String? form,
     String? doseInstruction,
     bool clearDoseInstruction = false,
@@ -150,9 +138,9 @@ class Medicine {
     DateTime? courseStartDate,
     DateTime? courseEndDate,
     bool clearCourseEndDate = false,
-    bool? remindersPaused,
     DateTime? remindersResumeAt,
     bool clearRemindersResumeAt = false,
+    DateTime? pausedAt,
     int? takenLast7Days,
     int? missedLast7Days,
   }) {
@@ -170,8 +158,6 @@ class Medicine {
       imageUrl: clearImageUrl ? null : imageUrl ?? this.imageUrl,
       notes: clearNotes ? null : notes ?? this.notes,
       remindersPaused: remindersPaused ?? this.remindersPaused,
-      resumeAt: clearResumeAt ? null : resumeAt ?? this.resumeAt,
-      pausedAt: clearPausedAt ? null : pausedAt ?? this.pausedAt,
       form: form ?? this.form,
       doseInstruction:
           clearDoseInstruction ? null : doseInstruction ?? this.doseInstruction,
@@ -183,10 +169,10 @@ class Medicine {
       courseStartDate: courseStartDate ?? this.courseStartDate,
       courseEndDate:
           clearCourseEndDate ? null : courseEndDate ?? this.courseEndDate,
-      remindersPaused: remindersPaused ?? this.remindersPaused,
       remindersResumeAt: clearRemindersResumeAt
           ? null
           : remindersResumeAt ?? this.remindersResumeAt,
+      pausedAt: pausedAt ?? this.pausedAt,
       takenLast7Days: takenLast7Days ?? this.takenLast7Days,
       missedLast7Days: missedLast7Days ?? this.missedLast7Days,
     );
@@ -194,7 +180,7 @@ class Medicine {
 
   Medicine takenOne() => copyWith(quantity: quantity - 1);
 
-  bool get isLow => quantity <= 10;
+  bool get isLow => quantity <= alertAt;
   bool get isExpired => isExpiredAt(const RealClock().now());
 
   bool isExpiredAt(DateTime today) {

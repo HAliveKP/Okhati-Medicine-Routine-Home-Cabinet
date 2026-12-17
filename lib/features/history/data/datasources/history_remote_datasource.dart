@@ -51,6 +51,7 @@ class HistoryRemoteDatasource {
     required String medicineName,
     required String medicineStrength,
     required DateTime scheduledAt,
+    DateTime? takenAt,
   }) async {
     final uid = _uid;
     if (uid == null || profileId != uid) {
@@ -72,7 +73,9 @@ class HistoryRemoteDatasource {
           'scheduledAt': Timestamp.fromDate(scheduledAt),
           'status': 'taken',
           'loggedAt': FieldValue.serverTimestamp(),
-          'takenAt': FieldValue.serverTimestamp(),
+          'takenAt': takenAt != null
+              ? Timestamp.fromDate(takenAt)
+              : FieldValue.serverTimestamp(),
           'snoozedUntil': FieldValue.delete(),
         },
         SetOptions(merge: true),

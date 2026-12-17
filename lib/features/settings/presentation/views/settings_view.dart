@@ -9,7 +9,6 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_top_bar.dart';
-import '../../../../core/widgets/app_settings_tile.dart';
 
 class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
@@ -71,9 +70,9 @@ class SettingsView extends ConsumerWidget {
                       ),
                       ListTile(
                         leading: const Icon(Icons.notifications_active_outlined),
-                        title: Text(l10n.reminderHelpTitle),
+                        title: Text(l10n.settingsPermissionHelp),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.go(AppRoutes.reminderHelp),
+                        onTap: () => context.go(AppRoutes.permissionHelp),
                       ),
                       ListTile(
                         leading: const Icon(Icons.privacy_tip_outlined),
@@ -106,23 +105,17 @@ class SettingsView extends ConsumerWidget {
                         style: AppTypography.title.copyWith(
                           color: AppColors.statusExpiring,
                         ),
-                        title: Text(
-                          l10n.settingsDeleteAccount,
-                          style: AppTypography.title.copyWith(
-                            color: AppColors.statusExpiring,
-                          ),
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.go(AppRoutes.deleteAccount),
                       ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.go(AppRoutes.deleteAccount),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
-      ),
+        ),
       ),
     );
   }

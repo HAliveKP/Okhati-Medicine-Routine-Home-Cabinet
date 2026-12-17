@@ -76,7 +76,16 @@ class MockMedicineRepository
   Future<void> markTaken(String id) async {
     final m = _medicines[id];
     if (m == null || m.quantity <= 0) return;
-    _medicines[id] = m.takenOne();
+    final int nextQuantity = m.quantity - 1;
+    _medicines[id] = m.copyWith(
+      quantity: nextQuantity,
+      status: statusFor(
+        quantity: nextQuantity,
+        expiryDate: m.expiryDate,
+        now: _clock.now(),
+        alertAt: m.alertAt,
+      ),
+    );
     _controller.add(_medicines.values.toList());
   }
 

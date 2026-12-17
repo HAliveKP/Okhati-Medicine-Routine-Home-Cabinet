@@ -24,6 +24,7 @@ class DoseTile extends StatelessWidget {
     required this.profileId,
     required this.scheduledAt,
     this.onTaken,
+    this.onTakenAt,
     this.onSnooze,
     this.onTap,
   });
@@ -37,6 +38,7 @@ class DoseTile extends StatelessWidget {
   final String profileId;
   final DateTime scheduledAt;
   final Future<bool> Function()? onTaken;
+  final Future<bool> Function(DateTime actualTime)? onTakenAt;
   final VoidCallback? onSnooze;
   final VoidCallback? onTap;
 
@@ -125,6 +127,30 @@ class DoseTile extends StatelessWidget {
                     child: Text(l10n.doseSnooze),
                   ),
                 ),
+                if (onTakenAt != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () async {
+                        final TimeOfDay? picked = await showTimePicker(
+                          context: context,
+                          initialTime: TimeOfDay.fromDateTime(scheduledAt),
+                        );
+                        if (picked == null) return;
+                        final DateTime actualTime = DateTime(
+                          scheduledAt.year,
+                          scheduledAt.month,
+                          scheduledAt.day,
+                          picked.hour,
+                          picked.minute,
+                        );
+                        await onTakenAt!(actualTime);
+                      },
+                      icon: const Icon(Icons.access_time, size: 18),
+                      label: Text(l10n.doseLogActualTime),
+                    ),
+                  ),
+                ],
               ],
             ],
           ),
