@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/providers.dart';
@@ -161,25 +162,12 @@ class _TodayDoseRow extends ConsumerWidget {
           ? () async {
               try {
                 final DateTime now = DateTime.now();
-                final DateTime? date = await showDatePicker(
+                final DateTime? takenAt = await showDialog<DateTime>(
                   context: context,
-                  initialDate: now,
-                  firstDate: DateTime(2000),
-                  lastDate: now.add(const Duration(days: 1)),
+                  builder: (BuildContext dialogContext) =>
+                      _ActualDoseDateTimeDialog(initial: now),
                 );
-                if (date == null || !context.mounted) return false;
-                final TimeOfDay? time = await showTimePicker(
-                  context: context,
-                  initialTime: TimeOfDay.fromDateTime(now),
-                );
-                if (time == null || !context.mounted) return false;
-                final DateTime takenAt = DateTime(
-                  date.year,
-                  date.month,
-                  date.day,
-                  time.hour,
-                  time.minute,
-                );
+                if (takenAt == null || !context.mounted) return false;
                 final bool newlyLogged =
                     await viewModel.markTaken(dose.id, takenAt: takenAt);
                 messenger.showSnackBar(
@@ -212,6 +200,83 @@ class _TodayDoseRow extends ConsumerWidget {
           ? () => viewModel.snooze(dose.id)
           : null,
       onTap: () => context.go(AppRoutes.medicine(dose.medicineId)),
+    );
+  }
+}
+
+class _ActualDoseDateTimeDialog extends StatefulWidget {
+  const _ActualDoseDateTimeDialog({required this.initial});
+
+  final DateTime initial;
+
+  @override
+  State<_ActualDoseDateTimeDialog> createState() =>
+      _ActualDoseDateTimeDialogState();
+}
+
+class _ActualDoseDateTimeDialogState extends State<_ActualDoseDateTimeDialog> {
+  late DateTime _selected = widget.initial;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.doseLogActualTime),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(DateFormat.yMMMd(l10n.localeName).add_jm().format(_selected)),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final DateTime? date = await showDatePicker(
+                context: context,
+                initialDate: _selected,
+                firstDate: DateTime(2000),
+                lastDate: widget.initial.add(const Duration(days: 1)),
+              );
+              if (date == null || !mounted) return;
+              setState(() => _selected = DateTime(
+                    date.year,
+                    date.month,
+                    date.day,
+                    _selected.hour,
+                    _selected.minute,
+                  ));
+            },
+            icon: const Icon(Icons.calendar_today),
+            label: Text('Date'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final TimeOfDay? time = await showTimePicker(
+                context: context,
+                initialTime: TimeOfDay.fromDateTime(_selected),
+              );
+              if (time == null || !mounted) return;
+              setState(() => _selected = DateTime(
+                    _selected.year,
+                    _selected.month,
+                    _selected.day,
+                    time.hour,
+                    time.minute,
+                  ));
+            },
+            icon: const Icon(Icons.schedule),
+            label: Text('Time'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_selected),
+          child: Text('Save'),
+        ),
+      ],
     );
   }
 }

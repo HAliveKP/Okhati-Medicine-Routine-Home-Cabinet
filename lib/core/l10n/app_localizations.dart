@@ -518,6 +518,12 @@ abstract class AppLocalizations {
   /// **'Add time'**
   String get scheduleEditorAddTime;
 
+  /// No description provided for @scheduleEditorRemoveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reminder time'**
+  String get scheduleEditorRemoveTime;
+
   /// No description provided for @scheduleEditorDays.
   ///
   /// In en, this message translates to:
@@ -2953,12 +2959,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log actual time'**
   String get doseLogActualTime;
-
-  /// No description provided for @scheduleEditorRemoveTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove reminder time'**
-  String get scheduleEditorRemoveTime;
 }
 
 class _AppLocalizationsDelegate

@@ -117,6 +117,56 @@ class HistoryRemoteDatasource {
     });
   }
 
+  Future<bool> undoDoseAsTaken({
+    required String profileId,
+    required String doseId,
+  }) async {
+    final uid = _uid;
+    if (uid == null || profileId != uid) {
+      throw StateError('Sign in to undo a dose.');
+    }
+    final user = firestore.collection('users').doc(uid);
+    final logRef = _logs(uid).doc(_documentId(doseId));
+    return firestore.runTransaction<bool>((transaction) async {
+      final logSnapshot = await transaction.get(logRef);
+      final log = logSnapshot.data();
+      if (log?['status'] != 'taken') return false;
+      final medicineId = log?['medicineId'] as String?;
+      if (medicineId == null) throw StateError('Dose has no medicine id.');
+      final medicineRef = user.collection('medicines').doc(medicineId);
+      final medicineSnapshot = await transaction.get(medicineRef);
+      final medicine = medicineSnapshot.data();
+      if (!medicineSnapshot.exists || medicine == null) {
+        throw StateError('Medicine no longer exists.');
+      }
+      final before = (medicine['quantity'] as num?)?.toInt() ?? 0;
+      final amount = (log?['doseAmount'] as num?)?.toInt() ??
+          (medicine['doseAmount'] as num?)?.toInt() ?? 1;
+      final after = before + amount;
+      final expiryRaw = medicine['expiryDate'];
+      final expiry = expiryRaw is Timestamp ? expiryRaw.toDate() : DateTime.now();
+      transaction.update(medicineRef, {
+        'quantity': after,
+        'status': statusFor(
+          quantity: after,
+          expiryDate: expiry,
+          now: const RealClock().now(),
+          alertAt: (medicine['alertAt'] as num?)?.toInt() ?? 10,
+        ).name,
+      });
+      final auditRef = medicineRef.collection('inventoryEvents').doc();
+      transaction.set(auditRef, {
+        'action': 'dose_undo',
+        'delta': amount,
+        'before': before,
+        'after': after,
+        'recordedAt': FieldValue.serverTimestamp(),
+      });
+      transaction.delete(logRef);
+      return true;
+    });
+  }
+
   Future<void> snoozeDose({
     required String profileId,
     required String doseId,

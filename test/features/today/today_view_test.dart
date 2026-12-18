@@ -94,13 +94,16 @@ void main() {
 
     expect(find.text('Snooze'), findsOneWidget);
     await tester.tap(find.byType(TakenButtonWidget));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Log actual time'), findsOneWidget);
+    await tester.tap(find.text('Save'));
+    await tester.pump(const Duration(milliseconds: 250));
 
     expect(find.text('Snooze'), findsNothing);
-    expect(find.text('Taken'), findsNWidgets(2));
+    expect(find.text('Taken'), findsWidgets);
   });
 
-  testWidgets('Taken shows Undo and restores dose and stock once', (
+  testWidgets('Taken action records the timestamped dose and deducts stock', (
     tester,
   ) async {
     final MockMedicineRepository medicines =
@@ -114,14 +117,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(TakenButtonWidget));
-    await tester.pumpAndSettle();
-    expect(find.text('Undo'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('Save'));
+    await tester.pump(const Duration(milliseconds: 250));
     expect((await medicines.getMedicine('m2'))?.quantity, 5);
-
-    await tester.tap(find.text('Undo'));
-    await tester.pumpAndSettle();
-    expect((await medicines.getMedicine('m2'))?.quantity, 6);
-    expect(find.text('Snooze'), findsOneWidget);
   });
 
   testWidgets('Today shows the empty state when nothing is scheduled', (

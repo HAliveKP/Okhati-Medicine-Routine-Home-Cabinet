@@ -234,6 +234,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get scheduleEditorAddTime => 'समय थप्नुहोस्';
 
   @override
+  String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
+
+  @override
   String get scheduleEditorDays => 'दिन';
 
   @override
@@ -1545,7 +1548,4 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get doseLogActualTime => 'लिएको समय दर्ता गर्नुहोस्';
-
-  @override
-  String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
 }

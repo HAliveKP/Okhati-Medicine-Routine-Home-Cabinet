@@ -236,6 +236,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleEditorAddTime => 'Add time';
 
   @override
+  String get scheduleEditorRemoveTime => 'Remove reminder time';
+
+  @override
   String get scheduleEditorDays => 'DAYS';
 
   @override
@@ -1546,7 +1549,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doseLogActualTime => 'Log actual time';
-
-  @override
-  String get scheduleEditorRemoveTime => 'Remove reminder time';
 }

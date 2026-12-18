@@ -9,24 +9,24 @@ consistent with each Taken action.
 
 | Story | Scope | Acceptance checks |
 | --- | --- | --- |
-| US18 – Actual-time dose logging | Date/time selection for a Taken action; scheduled and actual timestamps in dose history | Both times persist independently; actual time is visible in History; repeated action does not create another log |
-| US26 – Automatic stock deduction | Decrement the prescribed dose amount in the same Firestore transaction as the log | Stock and log commit together; duplicate actions do not decrement twice; insufficient stock leaves both unchanged; medicine status updates with quantity |
-| Scrum – Delivery | Shared SDK/dependency pins and Sprint 5 review | All contributors use Flutter 3.50.1 / Dart 3.14.0 and the committed lockfile; review stories against acceptance checks |
+| US18 – Actual-time dose logging | Date/time selection for a Taken action; scheduled and actual timestamps in dose history | Implemented; unit, Today widget and History coverage pass. Firebase transaction runtime still needs emulator/project review. |
+| US26 – Automatic stock deduction | Decrement the prescribed dose amount in the same Firestore transaction as the log | Implemented; mock regression verifies amount, duplicate guard and insufficient stock. Firebase transaction runtime still needs emulator/project review. |
+| Scrum – Delivery | Shared SDK/dependency pins and Sprint 5 review | Flutter 3.50.1 / Dart 3.14.0 and exact direct package pins are committed. Team review and burndown inputs remain open. |
 
 ## Sprint burndown
 
-Track remaining story points at each daily check-in. The sprint team should set
-the point estimates and sprint dates at planning; until then the baseline is
-shown as pending rather than inventing capacity.
+Track remaining story points at each daily check-in. The team has not supplied
+sprint dates, capacity, or story point estimates, so the burndown remains an
+unpopulated template rather than a claimed velocity report.
 
 | Check-in | Planned remaining | Actual remaining | Notes |
 | --- | ---: | ---: | --- |
-| Sprint start | TBD | TBD | Confirm dates, capacity, and story points |
-| Day 1 | TBD | TBD | |
-| Day 2 | TBD | TBD | |
-| Day 3 | TBD | TBD | |
-| Day 4 | TBD | TBD | |
-| Day 5 | 0 | TBD | Sprint review and acceptance |
+| Sprint start | — | — | Open: team to confirm dates, capacity, and story points |
+| Day 1 | — | — | Open: record at daily check-in |
+| Day 2 | — | — | Open: record at daily check-in |
+| Day 3 | — | — | Open: record at daily check-in |
+| Day 4 | — | — | Open: record at daily check-in |
+| Day 5 | 0 | — | Open: sprint review and team acceptance |
 
 ## Review coordination
 
@@ -39,6 +39,7 @@ than available stock. Record accepted, deferred, and follow-up work here.
 
 | Work item | Owner | Status | Review evidence |
 | --- | --- | --- | --- |
-| US18 | App team | Implemented; pending team review | `actualAt` / `scheduledAt` persistence and History display |
-| US26 | App team | Implemented; pending team review | Firestore transaction, quantity/status update, duplicate and stock guards |
-| Toolchain pins | Scrum master | Implemented | `.flutter-version`, exact pubspec constraints, `pubspec.lock`, CI version file |
+| US18 | App team | Implemented; automated tests pass; Firebase runtime review open | `actualAt` / `scheduledAt` persistence and History display |
+| US26 | App team | Implemented; automated tests pass; Firebase runtime review open | Firestore transaction, quantity/status update, duplicate and stock guards |
+| Toolchain pins | Scrum master | Implemented and checked locally | `.flutter-version`, exact pubspec constraints, `pubspec.lock`, CI version file |
+| Team burndown/review | Scrum master + team | Open | Add sprint dates, estimates, daily remaining points, and acceptance record |

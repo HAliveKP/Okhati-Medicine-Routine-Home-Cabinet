@@ -78,6 +78,7 @@ class FirebaseTodayRepository
             doseLabel: _doseLabel(medicine),
             scheduledAt: scheduledAt,
             snoozedUntil: snoozedUntil,
+            doseAmount: medicine.doseAmount,
             status: status,
           ),
         );

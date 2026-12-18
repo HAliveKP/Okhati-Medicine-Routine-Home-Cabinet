@@ -82,6 +82,14 @@ class Medicine {
     return !dateTime.isBefore(DateTime(resume.year, resume.month, resume.day));
   }
 
+  bool remindersPausedAt(DateTime dateTime) {
+    if (!remindersPaused) return false;
+    if (pausedAt != null && dateTime.isBefore(pausedAt!)) return false;
+    final DateTime? resume = resumeAt ?? remindersResumeAt;
+    if (resume == null) return true;
+    return dateTime.isBefore(DateTime(resume.year, resume.month, resume.day));
+  }
+
   /// Mock schedule matching for a local date/time; it does not post an OS alert.
   bool isReminderDueAt(DateTime dateTime) {
     final String time = '${dateTime.hour.toString().padLeft(2, '0')}:'
@@ -141,6 +149,7 @@ class Medicine {
     DateTime? remindersResumeAt,
     bool clearRemindersResumeAt = false,
     DateTime? pausedAt,
+    bool clearPausedAt = false,
     int? takenLast7Days,
     int? missedLast7Days,
   }) {
@@ -172,7 +181,7 @@ class Medicine {
       remindersResumeAt: clearRemindersResumeAt
           ? null
           : remindersResumeAt ?? this.remindersResumeAt,
-      pausedAt: pausedAt ?? this.pausedAt,
+      pausedAt: clearPausedAt ? null : pausedAt ?? this.pausedAt,
       takenLast7Days: takenLast7Days ?? this.takenLast7Days,
       missedLast7Days: missedLast7Days ?? this.missedLast7Days,
     );
