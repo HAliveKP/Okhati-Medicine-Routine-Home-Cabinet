@@ -7,7 +7,8 @@ Reviewed branch inputs: Harikrishna-Pokhrel, Anim-Shrestha, Bipul-Maharjan, and 
 - `flutter test --no-pub test/features/today test/features/reminders test/features/medicine test/features/history test/core/alarm_sound_preference_test.dart` — passed, 69 tests.
 - Focused static analysis on the six principal changed data/model/view-model files — 0 errors or warnings; 13 info-level lint suggestions.
 - Full `flutter analyze --no-pub` did not finish within the available run window.
-- `flutter gen-l10n` — passed from the merged ARB sources.\n- `flutter build apk --debug --no-pub` — started Gradle assemble twice but produced no completion output; build status is unverified.
+- `flutter gen-l10n` — passed from the merged ARB sources.
+- lutter build apk --debug --no-pub` — started Gradle assemble twice but produced no completion output; build status is unverified.
 
 ## Acceptance status
 
