@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../../core/utils/clock.dart';
+import '../../medicine/domain/models/medicine_status.dart';
 import '../domain/models/dose_log_request.dart';
 import '../domain/repositories/dose_action_repository.dart';
 
@@ -10,11 +14,31 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
   FirebaseDoseActionRepository({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
+    this.clock = const RealClock(),
   })  : firestore = firestore ?? FirebaseFirestore.instance,
         auth = auth ?? FirebaseAuth.instance;
 
   final FirebaseFirestore firestore;
   final FirebaseAuth auth;
+  final Clock clock;
+
+  Future<void> _appendInventoryEvent({
+    required Transaction transaction,
+    required DocumentReference<Map<String, dynamic>> medicineRef,
+    required String action,
+    required int delta,
+    required int before,
+    required int after,
+  }) async {
+    final auditRef = medicineRef.collection('inventoryEvents').doc();
+    transaction.set(auditRef, <String, Object?>{
+      'action': action,
+      'delta': delta,
+      'before': before,
+      'after': after,
+      'recordedAt': FieldValue.serverTimestamp(),
+    });
+  }
 
   @override
   Future<bool> recordTaken(DoseLogRequest request) =>
@@ -24,12 +48,137 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
   Future<bool> recordSkipped(DoseLogRequest request) =>
       _record(request, status: 'skipped', decrementStock: false);
 
+  @override
+  Future<bool> recordSnoozed(
+    DoseLogRequest request, {
+    required DateTime snoozedUntil,
+  }) =>
+      _record(
+        request,
+        status: 'snoozed',
+        decrementStock: false,
+        snoozedUntil: snoozedUntil,
+      );
+
+  Future<String?> _resolveUserId() async {
+    final String? current = auth.currentUser?.uid;
+    if (current != null) return current;
+    try {
+      final User? restored =
+          await auth.authStateChanges().first.timeout(const Duration(seconds: 2));
+      return restored?.uid;
+    } catch (_) {
+      return auth.currentUser?.uid;
+    }
+  }
+
+  @override
+  Future<bool> undoTaken(DoseLogRequest request) async {
+    final uid = auth.currentUser?.uid;
+    if (uid == null || uid != request.profileId) {
+      throw StateError('Sign in to undo a dose action.');
+    }
+    final user = firestore.collection('users').doc(uid);
+    final medicineRef = user.collection('medicines').doc(request.medicineId);
+    final logRef = user
+        .collection('doseLogs')
+        .doc(Uri.encodeComponent(request.scheduleId));
+
+    try {
+      return await firestore.runTransaction<bool>((transaction) async {
+      final logSnapshot = await transaction.get(logRef);
+      if (logSnapshot.data()?['status'] != 'taken') return false;
+      final medicineSnapshot = await transaction.get(medicineRef);
+      final medicine = medicineSnapshot.data();
+      if (!medicineSnapshot.exists || medicine == null) {
+        throw StateError('Medicine no longer exists.');
+      }
+      final quantity = (medicine['quantity'] as num?)?.toInt() ?? 0;
+      final int restoredAmount =
+          (logSnapshot.data()?['doseAmount'] as num?)?.toInt() ??
+              request.doseAmount;
+      final int updatedQuantity = quantity + restoredAmount;
+      transaction.update(medicineRef, <String, Object?>{
+        'quantity': updatedQuantity,
+        'status': _statusFor(updatedQuantity, medicine).name,
+      });
+      await _appendInventoryEvent(
+        transaction: transaction,
+        medicineRef: medicineRef,
+        action: 'dose_undo',
+        delta: restoredAmount,
+        before: quantity,
+        after: updatedQuantity,
+      );
+      transaction.delete(logRef);
+      return true;
+      });
+    } on FirebaseException catch (error) {
+      if (!_isNetworkFailure(error.code)) rethrow;
+      return _undoOffline(
+        request: request,
+        medicineRef: medicineRef,
+        logRef: logRef,
+      );
+    }
+  }
+
+  Future<bool> _undoOffline({
+    required DoseLogRequest request,
+    required DocumentReference<Map<String, dynamic>> medicineRef,
+    required DocumentReference<Map<String, dynamic>> logRef,
+  }) async {
+    final logSnapshot = await logRef.get(const GetOptions(source: Source.cache));
+    if (logSnapshot.data()?['status'] != 'taken') return false;
+    final medicineSnapshot = await medicineRef.get(
+      const GetOptions(source: Source.cache),
+    );
+    final medicine = medicineSnapshot.data();
+    if (!medicineSnapshot.exists || medicine == null) {
+      throw StateError('Medicine must be available offline to undo this dose.');
+    }
+    final quantity = (medicine['quantity'] as num?)?.toInt() ?? 0;
+    final int restoredAmount =
+        (logSnapshot.data()?['doseAmount'] as num?)?.toInt() ??
+            request.doseAmount;
+    final updatedQuantity = quantity + restoredAmount;
+    final batch = firestore.batch();
+    batch.update(medicineRef, <String, Object?>{
+      'quantity': FieldValue.increment(restoredAmount),
+      'status': _statusFor(updatedQuantity, medicine).name,
+    });
+    final auditRef = medicineRef.collection('inventoryEvents').doc();
+    batch.set(auditRef, <String, Object?>{
+      'action': 'dose_undo',
+      'delta': restoredAmount,
+      'before': quantity,
+      'after': updatedQuantity,
+      'recordedAt': FieldValue.serverTimestamp(),
+    });
+    batch.delete(logRef);
+    await batch.commit();
+    return true;
+  }
+
   Future<bool> _record(
     DoseLogRequest request, {
     required String status,
     required bool decrementStock,
+    DateTime? snoozedUntil,
   }) async {
-    final uid = auth.currentUser?.uid;
+    if (request.doseAmount <= 0) {
+      throw ArgumentError.value(
+        request.doseAmount,
+        'doseAmount',
+        'Must be positive.',
+      );
+    }
+    if (status == 'snoozed' &&
+        (snoozedUntil == null || !snoozedUntil.isAfter(clock.now()))) {
+      return false;
+    }
+
+    final uid = await _resolveUserId();
     if (uid == null || uid != request.profileId) {
       throw StateError('Sign in to record a dose action.');
     }
@@ -51,18 +200,35 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
           throw StateError('Medicine no longer exists.');
         }
 
+        if (status == 'snoozed' && _isPausedOrDisabled(medicine)) {
+          return false;
+        }
+
         final quantity = (medicine['quantity'] as num?)?.toInt() ?? 0;
         if (decrementStock && quantity < request.doseAmount) {
           throw StateError('Not enough stock to record this dose.');
         }
         if (decrementStock) {
+          final int updatedQuantity = quantity - request.doseAmount;
           transaction.update(medicineRef, <String, Object?>{
-            'quantity': quantity - request.doseAmount,
+            'quantity': updatedQuantity,
+            'status': _statusFor(updatedQuantity, medicine).name,
           });
+          await _appendInventoryEvent(
+            transaction: transaction,
+            medicineRef: medicineRef,
+            action: 'dose_taken',
+            delta: -request.doseAmount,
+            before: quantity,
+            after: updatedQuantity,
+          );
         }
 
         final now = FieldValue.serverTimestamp();
-        transaction.set(logRef, _logData(request, status, now, medicine));
+        transaction.set(
+          logRef,
+          _logData(request, status, now, medicine, snoozedUntil),
+        );
         return true;
       });
     } on FirebaseException catch (error) {
@@ -73,6 +239,7 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
         logRef: logRef,
         status: status,
         decrementStock: decrementStock,
+        snoozedUntil: snoozedUntil,
       );
     }
   }
@@ -83,6 +250,7 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
     required DocumentReference<Map<String, dynamic>> logRef,
     required String status,
     required bool decrementStock,
+    DateTime? snoozedUntil,
   }) async {
     final logSnapshot =
         await logRef.get(const GetOptions(source: Source.cache));
@@ -94,6 +262,9 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
     if (!medicineSnapshot.exists || medicine == null) {
       throw StateError('Medicine must be available offline to log this dose.');
     }
+    if (status == 'snoozed' && _isPausedOrDisabled(medicine)) {
+      return false;
+    }
     final quantity = (medicine['quantity'] as num?)?.toInt() ?? 0;
     if (decrementStock && quantity < request.doseAmount) {
       throw StateError('Not enough cached stock to record this dose.');
@@ -101,19 +272,31 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
 
     final batch = firestore.batch();
     if (decrementStock) {
+      final int updatedQuantity = quantity - request.doseAmount;
       batch.update(medicineRef, <String, Object?>{
         'quantity': FieldValue.increment(-request.doseAmount),
+        'status': _statusFor(updatedQuantity, medicine).name,
+      });
+      final auditRef = medicineRef.collection('inventoryEvents').doc();
+      batch.set(auditRef, <String, Object?>{
+        'action': 'dose_taken',
+        'delta': -request.doseAmount,
+        'before': quantity,
+        'after': updatedQuantity,
+        'recordedAt': FieldValue.serverTimestamp(),
       });
     }
     batch.set(
-        logRef,
-        _logData(
-          request,
-          status,
-          FieldValue.serverTimestamp(),
-          medicine,
-        ),
-        SetOptions(merge: true));
+      logRef,
+      _logData(
+        request,
+        status,
+        FieldValue.serverTimestamp(),
+        medicine,
+        snoozedUntil,
+      ),
+      SetOptions(merge: true),
+    );
     await batch.commit();
     return true;
   }
@@ -123,6 +306,7 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
     String status,
     Object loggedAt,
     Map<String, dynamic> medicine,
+    DateTime? snoozedUntil,
   ) =>
       <String, Object?>{
         'profileId': request.profileId,
@@ -130,15 +314,46 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
         'medicineName': medicine['name'] as String? ?? 'Unknown Medicine',
         'medicineStrength': medicine['strength'] as String? ?? '',
         'doseId': request.scheduleId,
+        'doseAmount': request.doseAmount,
         'scheduledAt': Timestamp.fromDate(request.scheduledAt),
+        if (status == 'taken')
+          'actualAt': request.takenAt != null
+              ? Timestamp.fromDate(request.takenAt!)
+              : loggedAt,
         'status': status,
         'loggedAt': loggedAt,
         'loggedBy': request.loggedBy,
-        if (status == 'taken') 'takenAt': loggedAt,
+        if (status == 'taken')
+          'takenAt': request.takenAt != null
+              ? Timestamp.fromDate(request.takenAt!)
+              : loggedAt,
+        if (status == 'snoozed' && snoozedUntil != null)
+          'snoozedUntil': Timestamp.fromDate(snoozedUntil)
+        else
+          'snoozedUntil': FieldValue.delete(),
       };
+
+  MedicineStatus _statusFor(int quantity, Map<String, dynamic> medicine) {
+    final Object? rawExpiry = medicine['expiryDate'];
+    final DateTime expiry = rawExpiry is Timestamp
+        ? rawExpiry.toDate()
+        : rawExpiry is DateTime
+            ? rawExpiry
+            : DateTime(1970);
+    return statusFor(
+      quantity: quantity,
+      expiryDate: expiry,
+      now: clock.now(),
+      alertAt: (medicine['alertAt'] as num?)?.toInt() ?? 10,
+    );
+  }
 
   bool _isFinalStatus(Object? status) =>
       status == 'taken' || status == 'skipped';
+
+  bool _isPausedOrDisabled(Map<String, dynamic> medicine) =>
+      medicine['remindersPaused'] == true ||
+      medicine['alarmEnabled'] == false;
 
   bool _isNetworkFailure(String code) =>
       code == 'unavailable' ||

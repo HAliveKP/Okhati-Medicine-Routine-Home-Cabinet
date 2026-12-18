@@ -9,10 +9,15 @@ import '../../../core/utils/clock.dart';
 import '../domain/models/medicine.dart';
 import '../domain/models/medicine_status.dart';
 import '../domain/repositories/medicine_repository.dart';
+import '../domain/repositories/inventory_repository.dart';
 
 /// Stores each person's cabinet beneath their private Firestore user document.
 class FirebaseMedicineRepository
-    implements MedicineRepository, SimilarMedicineSearchRepository {
+    implements
+        MedicineRepository,
+        SimilarMedicineSearchRepository,
+        InventoryRepository,
+        MedicineInventoryAuditRepository {
   FirebaseMedicineRepository({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
@@ -104,6 +109,90 @@ class FirebaseMedicineRepository
           alertAt: medicine.alertAt,
         ).name,
       });
+      final audit = reference.collection('inventoryEvents').doc();
+      transaction.set(audit, {
+        'action': 'dose_taken',
+        'delta': -1,
+        'before': medicine.quantity,
+        'after': quantity,
+        'recordedAt': FieldValue.serverTimestamp()
+      });
+    });
+  }
+
+  @override
+  Future<Medicine> restock(String medicineId, int amount,
+      {String? note}) async {
+    if (amount <= 0)
+      throw ArgumentError.value(amount, 'amount', 'Must be positive');
+    final reference = _collection(_requireUid()).doc(medicineId);
+    return firestore.runTransaction<Medicine>((transaction) async {
+      final snapshot = await transaction.get(reference);
+      if (!snapshot.exists) throw StateError('Medicine not found: $medicineId');
+      final medicine = _fromDocument(snapshot);
+      final quantity = medicine.quantity + amount;
+      final updated = medicine.copyWith(
+          quantity: quantity,
+          status: statusFor(
+              quantity: quantity,
+              expiryDate: medicine.expiryDate,
+              now: clock.now(),
+              alertAt: medicine.alertAt));
+      transaction.update(
+          reference, {'quantity': quantity, 'status': updated.status.name});
+      final audit = reference.collection('inventoryEvents').doc();
+      transaction.set(audit, {
+        'action': 'restock',
+        'delta': amount,
+        'before': medicine.quantity,
+        'after': quantity,
+        'note': note?.trim(),
+        'recordedAt': FieldValue.serverTimestamp()
+      });
+      return updated;
+    });
+  }
+
+  @override
+  Future<List<InventoryEvent>> inventoryEvents(String medicineId) async {
+    final uid = _uid;
+    if (uid == null) return const [];
+    final snapshot = await _collection(uid)
+        .doc(medicineId)
+        .collection('inventoryEvents')
+        .orderBy('recordedAt', descending: true)
+        .limit(50)
+        .get();
+    return snapshot.docs.map((doc) {
+      final data = doc.data();
+      final timestamp = data['recordedAt'];
+      return InventoryEvent(
+          action: data['action'] as String? ?? 'stock_change',
+          delta: (data['delta'] as num?)?.toInt() ?? 0,
+          before: (data['before'] as num?)?.toInt() ?? 0,
+          after: (data['after'] as num?)?.toInt() ?? 0,
+          at: timestamp is Timestamp ? timestamp.toDate() : null);
+    }).toList(growable: false);
+  }
+
+  @override
+  Future<void> recordInventoryEvent({
+    required String medicineId,
+    required String action,
+    required int delta,
+    required int before,
+    required int after,
+  }) async {
+    final audit = _collection(_requireUid())
+        .doc(medicineId)
+        .collection('inventoryEvents')
+        .doc();
+    await audit.set({
+      'action': action,
+      'delta': delta,
+      'before': before,
+      'after': after,
+      'recordedAt': FieldValue.serverTimestamp(),
     });
   }
 
@@ -148,6 +237,7 @@ class FirebaseMedicineRepository
     final savedStatus = data['status'] as String?;
     final status =
         MedicineStatus.values.where((value) => value.name == savedStatus);
+    final alertAt = (data['alertAt'] as num?)?.toInt() ?? 10;
     return Medicine(
       id: id,
       name: data['name'] as String? ?? '',
@@ -156,7 +246,12 @@ class FirebaseMedicineRepository
       expiryDate: expiryDate,
       status: status.isNotEmpty
           ? status.first
-          : statusFor(quantity: quantity, expiryDate: expiryDate, now: now),
+          : statusFor(
+              quantity: quantity,
+              expiryDate: expiryDate,
+              now: now,
+              alertAt: alertAt,
+            ),
       conditionTag: data['conditionTag'] as String?,
       conditionTags: (data['conditionTags'] as List<dynamic>? ?? const [])
           .whereType<String>()
@@ -166,7 +261,7 @@ class FirebaseMedicineRepository
       notes: data['notes'] as String?,
       form: data['form'] as String?,
       doseInstruction: data['doseInstruction'] as String?,
-      alertAt: (data['alertAt'] as num?)?.toInt() ?? 10,
+      alertAt: alertAt,
       reminderTimes: (data['reminderTimes'] as List<dynamic>? ?? const [])
           .whereType<String>()
           .toList(growable: false),
@@ -179,7 +274,9 @@ class FirebaseMedicineRepository
       courseStartDate: _readDate(data['courseStartDate']),
       courseEndDate: _readDate(data['courseEndDate']),
       remindersPaused: data['remindersPaused'] as bool? ?? false,
-      remindersResumeAt: _readDate(data['remindersResumeAt']),
+      pausedAt: _readDate(data['pausedAt']),
+      remindersResumeAt:
+          _readDate(data['remindersResumeAt'] ?? data['resumeAt']),
       takenLast7Days: (data['takenLast7Days'] as num?)?.toInt() ?? 0,
       missedLast7Days: (data['missedLast7Days'] as num?)?.toInt() ?? 0,
     );
@@ -210,8 +307,18 @@ class FirebaseMedicineRepository
             ? null
             : Timestamp.fromDate(medicine.courseEndDate!),
         'remindersPaused': medicine.remindersPaused,
-        'remindersResumeAt': medicine.remindersResumeAt == null
+        'resumeAt': (medicine.resumeAt ?? medicine.remindersResumeAt) == null
             ? null
+            : Timestamp.fromDate(
+                (medicine.resumeAt ?? medicine.remindersResumeAt)!,
+              ),
+        'pausedAt': medicine.pausedAt == null
+            ? null
+            : Timestamp.fromDate(medicine.pausedAt!),
+        'remindersResumeAt': medicine.remindersResumeAt == null
+            ? (medicine.resumeAt == null
+                ? null
+                : Timestamp.fromDate(medicine.resumeAt!))
             : Timestamp.fromDate(medicine.remindersResumeAt!),
         'takenLast7Days': medicine.takenLast7Days,
         'missedLast7Days': medicine.missedLast7Days,

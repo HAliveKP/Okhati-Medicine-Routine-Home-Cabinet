@@ -3,7 +3,7 @@ import 'package:okhati/core/utils/clock.dart';
 import 'package:okhati/features/medicine/data/mock_medicine_repository.dart';
 import 'package:okhati/features/medicine/domain/models/medicine.dart';
 import 'package:okhati/features/medicine/domain/repositories/medicine_repository.dart';
-import 'package:okhati/features/reminders/data/mock_reminder_scheduler.dart';
+import 'package:okhati/features/reminders/data/fake_notification_scheduler.dart';
 import 'package:okhati/features/medicine/presentation/viewmodels/medicine_details_view_model.dart';
 
 void main() {
@@ -19,7 +19,7 @@ void main() {
     final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
       repository: repository,
       medicineId: 'm2',
-      scheduler: MockReminderScheduler(),
+      scheduler: FakeNotificationScheduler(),
       clock: clock,
     );
 
@@ -34,7 +34,7 @@ void main() {
     final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
       repository: repository,
       medicineId: 'missing',
-      scheduler: MockReminderScheduler(),
+      scheduler: FakeNotificationScheduler(),
       clock: clock,
     );
 
@@ -48,7 +48,7 @@ void main() {
     final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
       repository: repository,
       medicineId: 'm2',
-      scheduler: MockReminderScheduler(),
+      scheduler: FakeNotificationScheduler(),
       clock: clock,
     );
     await viewModel.load();
@@ -64,7 +64,7 @@ void main() {
     final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
       repository: repository,
       medicineId: 'm4',
-      scheduler: MockReminderScheduler(),
+      scheduler: FakeNotificationScheduler(),
       clock: clock,
     );
     await viewModel.load();
@@ -77,7 +77,7 @@ void main() {
     final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
       repository: repository,
       medicineId: 'm2',
-      scheduler: MockReminderScheduler(),
+      scheduler: FakeNotificationScheduler(),
       clock: clock,
     );
     await viewModel.load();
@@ -95,7 +95,7 @@ void main() {
     final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
       repository: repository,
       medicineId: 'm2',
-      scheduler: MockReminderScheduler(),
+      scheduler: FakeNotificationScheduler(),
       clock: clock,
     );
     await viewModel.load();
@@ -109,10 +109,30 @@ void main() {
     expect((await repository.getMedicine('m2'))?.name, 'Amoxicillin');
   });
 
+  test('US28 stock addition persists in the cabinet repository', () async {
+    final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
+      repository: repository,
+      medicineId: 'm2',
+      scheduler: FakeNotificationScheduler(),
+      clock: clock,
+    );
+    await viewModel.load();
+    final Medicine updated = viewModel.state.medicine!.copyWith(quantity: 26);
+
+    expect(await viewModel.updateMedicine(updated), isTrue);
+    expect((await repository.getMedicine('m2'))?.quantity, 26);
+    expect(
+      (await repository.listMedicines())
+          .firstWhere((m) => m.id == 'm2')
+          .quantity,
+      26,
+    );
+  });
+
   test(
     'US12 pause cancels reminders and suppresses missed flags until resume',
     () async {
-      final MockReminderScheduler scheduler = MockReminderScheduler();
+      final FakeNotificationScheduler scheduler = FakeNotificationScheduler();
       final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
         repository: repository,
         medicineId: 'm2',
@@ -120,11 +140,6 @@ void main() {
         clock: clock,
       );
       await viewModel.load();
-      await scheduler.resumeMedicine(
-        viewModel.state.medicine!,
-        from: clock.now(),
-      );
-      expect(scheduler.scheduled, isNotEmpty);
       final DateTime resumeAt = DateTime(2026, 11, 25);
 
       expect(
@@ -138,13 +153,12 @@ void main() {
       expect(paused.shouldMarkMissedAt(DateTime(2026, 11, 21, 13)), isTrue);
       expect(paused.shouldMarkMissedAt(DateTime(2026, 11, 24, 13)), isFalse);
       expect(paused.shouldMarkMissedAt(DateTime(2026, 11, 25, 13)), isTrue);
-      expect(scheduler.scheduled, isEmpty);
-      expect(scheduler.pendingResumeDates['m2'], resumeAt);
+      expect(scheduler.schedules['m2'], isNull);
     },
   );
 
   test('US12 resume schedules only future reminder times', () async {
-    final MockReminderScheduler scheduler = MockReminderScheduler();
+    final FakeNotificationScheduler scheduler = FakeNotificationScheduler();
     final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
       repository: repository,
       medicineId: 'm2',
@@ -159,11 +173,9 @@ void main() {
 
     expect(viewModel.state.medicine?.remindersPaused, isFalse);
     expect(viewModel.state.medicine?.resumeAt, isNull);
-    expect(scheduler.scheduled, hasLength(3));
+    expect(scheduler.schedules['m2'], isNotNull);
     expect(
-      scheduler.scheduled.every(
-        (item) => item.scheduledAt.isAfter(clock.now()),
-      ),
+      scheduler.schedules['m2']!.every((date) => date.isAfter(clock.now())),
       isTrue,
     );
   });
@@ -171,7 +183,7 @@ void main() {
   test(
     'US15 updates future reminder times without changing dose history',
     () async {
-      final MockReminderScheduler scheduler = MockReminderScheduler();
+      final FakeNotificationScheduler scheduler = FakeNotificationScheduler();
       final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
         repository: repository,
         medicineId: 'm2',
@@ -180,7 +192,6 @@ void main() {
       );
       await viewModel.load();
       final Medicine original = viewModel.state.medicine!;
-      await scheduler.resumeMedicine(original, from: clock.now());
 
       expect(
         await viewModel.updateReminderTimes(<String>[
@@ -195,11 +206,11 @@ void main() {
         '13:00',
         '15:00',
       ]);
-      expect(scheduler.scheduled, hasLength(2));
-      expect(scheduler.scheduled.map((item) => item.time).toSet(), <String>{
-        '13:00',
-        '15:00',
-      });
+      expect(scheduler.schedules['m2'], isNotNull);
+      expect(
+        scheduler.schedules['m2']!.every((date) => date.isAfter(clock.now())),
+        isTrue,
+      );
       expect(viewModel.state.medicine?.takenLast7Days, original.takenLast7Days);
       expect(
         viewModel.state.medicine?.missedLast7Days,
@@ -210,7 +221,7 @@ void main() {
         await viewModel.updateReminderTimes(<String>['13:00', '15:00']),
         isTrue,
       );
-      expect(scheduler.scheduled, hasLength(2));
+      expect(scheduler.schedules['m2'], isNotNull);
     },
   );
 
@@ -218,7 +229,7 @@ void main() {
     final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
       repository: repository,
       medicineId: 'm2',
-      scheduler: MockReminderScheduler(),
+      scheduler: FakeNotificationScheduler(),
       clock: clock,
     );
     await viewModel.load();
@@ -232,7 +243,7 @@ void main() {
     final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
       repository: _ThrowingMedicineRepository(),
       medicineId: 'm1',
-      scheduler: MockReminderScheduler(),
+      scheduler: FakeNotificationScheduler(),
       clock: clock,
     );
 

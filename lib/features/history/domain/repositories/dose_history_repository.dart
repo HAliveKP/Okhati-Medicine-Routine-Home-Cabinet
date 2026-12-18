@@ -17,6 +17,7 @@ abstract class DoseHistoryRepository {
     required String medicineName,
     required String medicineStrength,
     required DateTime scheduledAt,
+    DateTime? takenAt,
   });
 
   Future<void> snoozeDose({
@@ -28,4 +29,9 @@ abstract class DoseHistoryRepository {
     required DateTime scheduledAt,
     required DateTime snoozedUntil,
   });
+}
+
+abstract interface class UndoDoseHistoryRepository {
+  Future<bool> undoDoseAsTaken(
+      {required String profileId, required String doseId});
 }

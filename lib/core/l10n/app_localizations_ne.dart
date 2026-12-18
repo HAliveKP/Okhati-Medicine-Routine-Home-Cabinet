@@ -984,24 +984,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get medicineDetailsReminders => 'रिमाइन्डरहरू';
 
   @override
-  String get medicineDetailsPauseReminders => 'रिमाइन्डर रोक्नुहोस्';
-
-  @override
-  String get medicineDetailsRemindersPaused => 'रिमाइन्डर रोकिएको छ';
-
-  @override
-  String get medicineDetailsRemindersActive => 'रिमाइन्डर सक्रिय छ';
-
-  @override
-  String get medicineDetailsSetResumeDate => 'पुनः सुरु हुने मिति छान्नुहोस्';
-
-  @override
-  String get medicineDetailsClearResumeDate => 'पुनः सुरु हुने मिति हटाउनुहोस्';
-
-  @override
-  String medicineDetailsResumeOn(String date) => '$date मा पुनः सुरु हुन्छ';
-
-  @override
   String medicineDetailsTakenMissed(int taken, int missed) {
     return '$taken लिइयो · $missed छुट्यो';
   }
@@ -1418,7 +1400,17 @@ class AppLocalizationsNe extends AppLocalizations {
   String get doseMarkedTaken => 'लिइएको भनी दर्ता भयो';
 
   @override
+  String get doseUndo => 'फिर्ता गर्नुहोस्';
+
+  @override
   String get doseAlreadyLogged => 'यो खुराक पहिले नै दर्ता छ';
+
+  @override
+  String get alarmSoundTitle => 'अलार्मको आवाज';
+
+  @override
+  String get alarmSoundDesc =>
+      'औषधि सम्झाउने सूचनाका लागि ठूलो आवाज बजाउनुहोस्';
 
   @override
   String get cabinetConditionAll => 'सबै अवस्था';
@@ -1477,4 +1469,83 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get settingsPrivacyNotice => 'गढ़्राचे रुभाटी राज्या';
+
+  @override
+  String get settingsPermissionHelp => 'रिमाइन्डर सहायता';
+
+  @override
+  String get permissionHelpTitle => 'रिमाइन्डर सहायता';
+
+  @override
+  String get permissionHelpIntro =>
+      'औषधिको रिमाइन्डर समयमा पाउन फोनका यी सेटिङ जाँच्नुहोस्।';
+
+  @override
+  String get permissionHelpNotificationsTitle => '१. सूचना खुला गर्नुहोस्';
+
+  @override
+  String get permissionHelpNotificationsBody =>
+      'औषधि खाने समय हुँदा ओखतीले सूचना देखाउन दिनुहोस्।';
+
+  @override
+  String get permissionHelpExactTitle =>
+      '२. ठ्याक्कै समयमा अलार्म खुला गर्नुहोस्';
+
+  @override
+  String get permissionHelpExactBody =>
+      'यसले तपाईंले छानेको समयमा रिमाइन्डर बज्न मद्दत गर्छ।';
+
+  @override
+  String get permissionHelpBatteryTitle =>
+      '३. ब्याकग्राउन्ड प्रयोग खुला गर्नुहोस्';
+
+  @override
+  String get permissionHelpBatteryBody =>
+      'ब्याट्री बचतले ओखती रोक्न र रिमाइन्डर ढिला गर्न सक्छ।';
+
+  @override
+  String get permissionHelpAllowed => 'खुला छ';
+
+  @override
+  String get permissionHelpNotAllowed => 'खुला छैन';
+
+  @override
+  String get permissionHelpCannotCheck => 'जाँच गर्न सकिएन';
+
+  @override
+  String get permissionHelpChecking => 'जाँच हुँदैछ…';
+
+  @override
+  String get permissionHelpOpenSettings => 'सेटिङ खोल्नुहोस्';
+
+  @override
+  String get permissionHelpManualTitle => 'यो पृष्ठ नखुलेमा';
+
+  @override
+  String get permissionHelpManualNotifications =>
+      'सेटिङ खोल्नुहोस्, त्यसपछि सूचनाहरू, एप सूचना, र ओखती छान्नुहोस्। सूचना खुला गर्नुहोस्।';
+
+  @override
+  String get permissionHelpManualExact =>
+      'सेटिङ खोल्नुहोस्, एपहरू, विशेष एप पहुँच, अलार्म र रिमाइन्डर, अनि ओखती छान्नुहोस्। अनुमति दिनुहोस्।';
+
+  @override
+  String get permissionHelpManualBattery =>
+      'सेटिङ खोल्नुहोस्, एपहरू, ओखती, ब्याट्री छान्नुहोस्। त्यसपछि रोकटोक नगर्ने वा ब्याकग्राउन्ड चल्न दिने छान्नुहोस्।';
+
+  @override
+  String get permissionHelpSamsung =>
+      'Samsung सुझाव: सेटिङ → एपहरू → ओखती → ब्याट्रीमा गएर रोकटोक नगर्ने छान्नुहोस्। ब्याट्री र डिभाइस केयर → ब्याकग्राउन्ड प्रयोग सीमा पनि जाँच्नुहोस्।';
+
+  @override
+  String get permissionHelpXiaomi =>
+      'Xiaomi सुझाव: सेटिङ → एपहरू → एप व्यवस्थापन → ओखतीमा जानुहोस्। अटोस्टार्ट खुला गर्नुहोस् र ब्याट्री सेभरमा रोकटोक नगर्ने छान्नुहोस्।';
+
+  @override
+  String snoozeConfirmed(int minutes) {
+    return '$minutes मिनेटको लागि रिमाइन्डर सारियो';
+  }
+
+  @override
+  String get doseLogActualTime => 'लिएको समय दर्ता गर्नुहोस्';
 }

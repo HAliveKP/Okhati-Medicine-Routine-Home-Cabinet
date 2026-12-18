@@ -992,24 +992,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medicineDetailsReminders => 'Reminders';
 
   @override
-  String get medicineDetailsPauseReminders => 'Pause reminders';
-
-  @override
-  String get medicineDetailsRemindersPaused => 'Reminders are paused';
-
-  @override
-  String get medicineDetailsRemindersActive => 'Reminders are active';
-
-  @override
-  String get medicineDetailsSetResumeDate => 'Set resume date';
-
-  @override
-  String get medicineDetailsClearResumeDate => 'Clear resume date';
-
-  @override
-  String medicineDetailsResumeOn(String date) => 'Resume on $date';
-
-  @override
   String medicineDetailsTakenMissed(int taken, int missed) {
     return '$taken taken · $missed missed';
   }
@@ -1423,7 +1405,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get doseMarkedTaken => 'Marked as taken';
 
   @override
+  String get doseUndo => 'Undo';
+
+  @override
   String get doseAlreadyLogged => 'This dose is already logged';
+
+  @override
+  String get alarmSoundTitle => 'Alarm sound';
+
+  @override
+  String get alarmSoundDesc => 'Play a loud sound for medicine reminders';
 
   @override
   String get cabinetConditionAll => 'All conditions';
@@ -1481,4 +1472,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPrivacyNotice => 'Privacy and data';
+
+  @override
+  String get settingsPermissionHelp => 'Reminder help';
+
+  @override
+  String get permissionHelpTitle => 'Reminder help';
+
+  @override
+  String get permissionHelpIntro =>
+      'Check these phone settings so medicine reminders can reach you on time.';
+
+  @override
+  String get permissionHelpNotificationsTitle => '1. Allow notifications';
+
+  @override
+  String get permissionHelpNotificationsBody =>
+      'Let Okhati show a reminder when it is time for a medicine.';
+
+  @override
+  String get permissionHelpExactTitle => '2. Allow exact alarms';
+
+  @override
+  String get permissionHelpExactBody =>
+      'This lets reminders ring at the time you chose.';
+
+  @override
+  String get permissionHelpBatteryTitle => '3. Allow background use';
+
+  @override
+  String get permissionHelpBatteryBody =>
+      'Battery saving can pause Okhati and delay reminders.';
+
+  @override
+  String get permissionHelpAllowed => 'Allowed';
+
+  @override
+  String get permissionHelpNotAllowed => 'Not allowed';
+
+  @override
+  String get permissionHelpCannotCheck => 'Can\'t check';
+
+  @override
+  String get permissionHelpChecking => 'Checking…';
+
+  @override
+  String get permissionHelpOpenSettings => 'Open settings';
+
+  @override
+  String get permissionHelpManualTitle => 'If this page did not open';
+
+  @override
+  String get permissionHelpManualNotifications =>
+      'Open Settings, then Notifications, App notifications, and Okhati. Turn notifications on.';
+
+  @override
+  String get permissionHelpManualExact =>
+      'Open Settings, Apps, Special app access, Alarms & reminders, and Okhati. Allow alarms and reminders.';
+
+  @override
+  String get permissionHelpManualBattery =>
+      'Open Settings, Apps, Okhati, Battery, then choose Unrestricted or Allow background activity.';
+
+  @override
+  String get permissionHelpSamsung =>
+      'Samsung tip: Settings → Apps → Okhati → Battery. Choose Unrestricted. Also check Battery and device care → Background usage limits.';
+
+  @override
+  String get permissionHelpXiaomi =>
+      'Xiaomi tip: Settings → Apps → Manage apps → Okhati. Turn on Autostart, then set Battery saver to No restrictions.';
+
+  @override
+  String snoozeConfirmed(int minutes) {
+    return 'Reminder snoozed for $minutes minutes';
+  }
+
+  @override
+  String get doseLogActualTime => 'Log actual time';
 }

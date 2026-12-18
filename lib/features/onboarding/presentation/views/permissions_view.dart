@@ -75,10 +75,11 @@ class PermissionsView extends ConsumerWidget {
     AppLocalizations l10n,
   ) async {
     try {
-      final bool? granted = await ref
-          .read(medicineReminderSyncControllerProvider)
-          ?.requestNotificationsPermission();
-      if (granted == false && context.mounted) {
+      final bool granted = await ref
+              .read(medicineReminderSyncControllerProvider)
+              ?.requestPermissions() ??
+          await ref.read(notificationSchedulerProvider).requestPermissions();
+      if (!granted && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.permissionsNotificationsDenied)),
         );

@@ -37,6 +37,7 @@ class MockHistoryRepository implements DoseHistoryRepository {
     required String medicineName,
     required String medicineStrength,
     required DateTime scheduledAt,
+    DateTime? takenAt,
   }) async =>
       true;
 

@@ -13,6 +13,7 @@ class DoseLog {
   final DoseStatus status;
   final DateTime? loggedAt;
   final DateTime? takenAt;
+  final DateTime? actualAt;
   final DateTime? snoozedUntil;
 
   const DoseLog({
@@ -26,6 +27,7 @@ class DoseLog {
     this.doseId,
     this.loggedAt,
     this.takenAt,
+    this.actualAt,
     this.snoozedUntil,
   });
 
@@ -42,6 +44,8 @@ class DoseLog {
       status: _parseStatus(data['status'] as String? ?? 'missed'),
       loggedAt: _parseDateTime(data['loggedAt']),
       takenAt: _parseDateTime(data['takenAt']),
+      actualAt:
+          _parseDateTime(data['actualAt']) ?? _parseDateTime(data['takenAt']),
       snoozedUntil: _parseDateTime(data['snoozedUntil']),
     );
   }
@@ -58,6 +62,8 @@ class DoseLog {
       status: _parseStatus(map['status'] as String? ?? 'missed'),
       loggedAt: _parseDateTime(map['loggedAt']),
       takenAt: _parseDateTime(map['takenAt']),
+      actualAt:
+          _parseDateTime(map['actualAt']) ?? _parseDateTime(map['takenAt']),
       snoozedUntil: _parseDateTime(map['snoozedUntil']),
     );
   }
@@ -94,6 +100,7 @@ class DoseLog {
       'status': status.name,
       'loggedAt': loggedAt != null ? Timestamp.fromDate(loggedAt!) : null,
       'takenAt': takenAt != null ? Timestamp.fromDate(takenAt!) : null,
+      'actualAt': actualAt != null ? Timestamp.fromDate(actualAt!) : null,
       'snoozedUntil':
           snoozedUntil != null ? Timestamp.fromDate(snoozedUntil!) : null,
     };

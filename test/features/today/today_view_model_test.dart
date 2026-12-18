@@ -71,6 +71,24 @@ void main() {
     expect(medicine?.quantity, 5);
   });
 
+  test('US26 deducts prescribed units once and Undo restores them once',
+      () async {
+    final Medicine starting = (await medicineRepository.getMedicine('m2'))!;
+    await medicineRepository.updateMedicine(starting.copyWith(doseAmount: 2));
+    await viewModel.load();
+
+    expect(await viewModel.markTaken('d2'), isTrue);
+    expect((await medicineRepository.getMedicine('m2'))?.quantity, 4);
+    expect(await viewModel.undoTaken('d2'), isTrue);
+    expect((await medicineRepository.getMedicine('m2'))?.quantity, 6);
+    expect(await viewModel.undoTaken('d2'), isFalse);
+    expect((await medicineRepository.getMedicine('m2'))?.quantity, 6);
+    expect(
+      viewModel.state.doses.firstWhere((dose) => dose.id == 'd2').status,
+      DoseStatus.due,
+    );
+  });
+
   test('snooze moves the dose 15 minutes later and keeps it due', () async {
     await viewModel.load();
     final DateTime before =
@@ -101,7 +119,10 @@ class _ThrowingTodayRepository implements TodayRepository {
   Future<List<Dose>> listDoses() async => throw StateError('offline');
 
   @override
-  Future<bool> markTaken(String doseId) async => false;
+  Future<bool> markTaken(String doseId, {DateTime? takenAt}) async => false;
+
+  @override
+  Future<bool> undoTaken(String doseId) async => false;
 
   @override
   Future<void> snooze(String doseId, Duration by) async {}

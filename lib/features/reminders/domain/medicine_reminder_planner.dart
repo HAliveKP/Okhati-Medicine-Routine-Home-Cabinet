@@ -36,6 +36,7 @@ class MedicineReminderPlanner {
 
     for (final Medicine medicine in medicines) {
       if (!medicine.alarmEnabled ||
+          medicine.remindersPaused ||
           medicine.reminderDays.isEmpty ||
           medicine.reminderTimes.isEmpty) {
         continue;

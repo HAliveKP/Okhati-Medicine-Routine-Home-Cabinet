@@ -35,9 +35,11 @@ class HistoryScreen extends ConsumerWidget {
               );
 
               if (pickedRange != null) {
-                ref.read(historyDateRangeProvider.notifier).state = DateRangeState(
+                ref.read(historyDateRangeProvider.notifier).state =
+                    DateRangeState(
                   startDate: pickedRange.start,
-                  endDate: DateTime(pickedRange.end.year, pickedRange.end.month, pickedRange.end.day, 23, 59, 59),
+                  endDate: DateTime(pickedRange.end.year, pickedRange.end.month,
+                      pickedRange.end.day, 23, 59, 59),
                 );
 
                 final repository = ref.read(historyRepositoryProvider);
@@ -45,7 +47,8 @@ class HistoryScreen extends ConsumerWidget {
                 final logs = await repository.getDoseLogs(
                   profileId,
                   pickedRange.start,
-                  DateTime(pickedRange.end.year, pickedRange.end.month, pickedRange.end.day, 23, 59, 59),
+                  DateTime(pickedRange.end.year, pickedRange.end.month,
+                      pickedRange.end.day, 23, 59, 59),
                 );
 
                 final adherence = calculateAdherence(logs);
@@ -76,7 +79,8 @@ class HistoryScreen extends ConsumerWidget {
 
                 await Printing.layoutPdf(
                   onLayout: (format) => Future.value(pdfBytes),
-                  name: 'dose_history_${DateFormat('yyyyMMdd').format(pickedRange.start)}.pdf',
+                  name:
+                      'dose_history_${DateFormat('yyyyMMdd').format(pickedRange.start)}.pdf',
                 );
               }
             },
@@ -106,9 +110,16 @@ class HistoryScreen extends ConsumerWidget {
                       ),
                     );
                     if (pickedRange != null) {
-                      ref.read(historyDateRangeProvider.notifier).state = DateRangeState(
+                      ref.read(historyDateRangeProvider.notifier).state =
+                          DateRangeState(
                         startDate: pickedRange.start,
-                        endDate: DateTime(pickedRange.end.year, pickedRange.end.month, pickedRange.end.day, 23, 59, 59),
+                        endDate: DateTime(
+                            pickedRange.end.year,
+                            pickedRange.end.month,
+                            pickedRange.end.day,
+                            23,
+                            59,
+                            59),
                       );
                     }
                   },
@@ -129,7 +140,8 @@ class HistoryScreen extends ConsumerWidget {
                       child: Text(
                         t.noLogsInRange,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 16, color: Colors.grey),
+                        style:
+                            const TextStyle(fontSize: 16, color: Colors.grey),
                       ),
                     ),
                   );
@@ -141,13 +153,17 @@ class HistoryScreen extends ConsumerWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.all(12),
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.5),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest
+                          .withOpacity(0.5),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
                             '${t.adherenceLabel}: ${adherence.toStringAsFixed(1)}%',
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -157,11 +173,22 @@ class HistoryScreen extends ConsumerWidget {
                         itemCount: logs.length,
                         itemBuilder: (context, index) {
                           final log = logs[index];
-                          final dateStr = DateFormat('yyyy-MM-dd HH:mm').format(log.scheduledAt);
+                          final dateStr = DateFormat('yyyy-MM-dd HH:mm')
+                              .format(log.scheduledAt);
+                          final actualStr = log.actualAt == null
+                              ? null
+                              : DateFormat('yyyy-MM-dd HH:mm')
+                                  .format(log.actualAt!);
                           String statusText = log.status.name;
-                          if (log.status == DoseStatus.taken) statusText = t.statusTaken;
-                          if (log.status == DoseStatus.missed) statusText = t.statusMissed;
-                          if (log.status == DoseStatus.skipped) statusText = t.statusSkipped;
+                          if (log.status == DoseStatus.taken) {
+                            statusText = t.statusTaken;
+                          }
+                          if (log.status == DoseStatus.missed) {
+                            statusText = t.statusMissed;
+                          }
+                          if (log.status == DoseStatus.skipped) {
+                            statusText = t.statusSkipped;
+                          }
 
                           return ListTile(
                             leading: Icon(
@@ -177,7 +204,10 @@ class HistoryScreen extends ConsumerWidget {
                                       : Colors.red,
                             ),
                             title: Text(log.medicineName),
-                            subtitle: Text(dateStr),
+                            subtitle: Text(actualStr == null ||
+                                    actualStr == dateStr
+                                ? dateStr
+                                : '$dateStr · ${t.statusTaken}: $actualStr'),
                             trailing: Text(
                               statusText,
                               style: TextStyle(
