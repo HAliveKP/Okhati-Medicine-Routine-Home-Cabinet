@@ -127,7 +127,7 @@ class _EmptyTodayRepository implements TodayRepository {
   Future<List<Dose>> listDoses() async => const <Dose>[];
 
   @override
-  Future<bool> markTaken(String doseId) async => false;
+  Future<bool> markTaken(String doseId, {DateTime? takenAt}) async => false;
 
   @override
   Future<void> snooze(String doseId, Duration by) async {}
@@ -154,6 +154,7 @@ class _TestDoseHistoryRepository implements DoseHistoryRepository {
     required String medicineName,
     required String medicineStrength,
     required DateTime scheduledAt,
+    DateTime? takenAt,
   }) async =>
       true;
 
