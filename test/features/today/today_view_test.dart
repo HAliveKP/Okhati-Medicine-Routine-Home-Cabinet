@@ -17,6 +17,7 @@ import 'package:okhati/features/history/domain/models/dose_log.dart';
 import 'package:okhati/features/history/domain/repositories/dose_history_repository.dart';
 import 'package:okhati/features/history/presentation/history_provider.dart';
 import 'package:okhati/features/reminder/presentation/widgets/taken_button_widget.dart';
+import 'package:okhati/features/reminders/data/fake_notification_scheduler.dart';
 
 void main() {
   final FakeClock clock = FakeClock(DateTime(2026, 11, 22, 10));
@@ -34,6 +35,10 @@ void main() {
           MockMedicineRepository.withSeed(clock, seedMedicines),
         ),
         activeProfileIdProvider.overrideWith((ref) => 'test-profile'),
+        profileNameProvider.overrideWith((ref) => 'Sita'),
+        notificationSchedulerProvider.overrideWithValue(
+          FakeNotificationScheduler(),
+        ),
         historyRepositoryProvider
             .overrideWithValue(_TestDoseHistoryRepository()),
         ...overrides,

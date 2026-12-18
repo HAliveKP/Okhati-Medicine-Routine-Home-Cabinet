@@ -1,9 +1,14 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/providers.dart';
+import '../../../../core/utils/clock.dart';
 import '../../../medicine/domain/models/medicine.dart';
 import '../../../medicine/domain/models/medicine_stats.dart';
 import '../../../medicine/domain/repositories/medicine_repository.dart';
+import '../../../reminders/domain/models/dose_log_request.dart';
+import '../../../reminders/domain/repositories/notification_scheduler.dart';
 import '../../domain/models/dose.dart';
 import '../../domain/repositories/today_repository.dart';
 
@@ -45,10 +50,17 @@ class TodayViewModel extends StateNotifier<TodayState> {
   TodayViewModel({
     required this.todayRepository,
     required this.medicineRepository,
+    this.notificationScheduler,
+    this.clock = const RealClock(),
+    this.profileId,
   }) : super(const TodayState());
 
   final TodayRepository todayRepository;
   final MedicineRepository medicineRepository;
+  final NotificationScheduler? notificationScheduler;
+  final Clock clock;
+  final String? Function()? profileId;
+  final Set<String> _markingDoses = <String>{};
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, hasError: false);
@@ -67,16 +79,64 @@ class TodayViewModel extends StateNotifier<TodayState> {
 
   Future<bool> markTaken(String doseId, {DateTime? takenAt}) async {
     final Dose? dose = _doseById(doseId);
-    if (dose == null || dose.status == DoseStatus.taken) return false;
-    final bool newlyLogged =
-        await todayRepository.markTaken(doseId, takenAt: takenAt);
-    await _reload();
-    return newlyLogged;
+    if (dose == null ||
+        dose.status == DoseStatus.taken ||
+        !_markingDoses.add(doseId)) {
+      return false;
+    }
+    try {
+      final bool newlyLogged =
+          await todayRepository.markTaken(doseId, takenAt: takenAt);
+      if (newlyLogged) await _cancelNotificationSafely(dose);
+      await _reload();
+      return newlyLogged;
+    } finally {
+      _markingDoses.remove(doseId);
+    }
   }
 
-  Future<void> snooze(String doseId) async {
-    await todayRepository.snooze(doseId, const Duration(minutes: 15));
+  Future<void> snooze(
+    String doseId, {
+    Duration by = const Duration(minutes: 15),
+  }) async {
+    final Dose? dose = _doseById(doseId);
+    await todayRepository.snooze(doseId, by);
+    final String? uid = profileId?.call();
+    if (dose != null && notificationScheduler != null && uid != null) {
+      final Medicine? medicine =
+          await medicineRepository.getMedicine(dose.medicineId);
+      try {
+        await notificationScheduler!.scheduleSnooze(
+          request: DoseLogRequest(
+            medicineId: dose.medicineId,
+            scheduleId: dose.id,
+            profileId: uid,
+            scheduledAt: dose.scheduledAt,
+            doseAmount: medicine?.doseAmount ?? 1,
+            loggedBy: uid,
+            notificationTitle: dose.medicineName,
+            notificationBody: dose.doseLabel,
+          ),
+          snoozedUntil: clock.now().add(by),
+        );
+      } on MissingPluginException {
+        // Isolated widget tests do not attach platform notification channels.
+      }
+    }
     await _reload();
+  }
+
+  Future<void> _cancelNotificationSafely(Dose dose) async {
+    final NotificationScheduler? scheduler = notificationScheduler;
+    if (scheduler == null) return;
+    try {
+      await scheduler.cancelNotification(
+        medicineId: dose.medicineId,
+        at: dose.scheduledAt,
+      );
+    } on MissingPluginException {
+      // Isolated widget tests do not attach platform notification channels.
+    }
   }
 
   Dose? _doseById(String doseId) {
@@ -102,6 +162,15 @@ final todayViewModelProvider =
   final TodayViewModel viewModel = TodayViewModel(
     todayRepository: ref.watch(todayRepositoryProvider),
     medicineRepository: ref.watch(medicineRepositoryProvider),
+    notificationScheduler: ref.watch(notificationSchedulerProvider),
+    clock: ref.watch(clockProvider),
+    profileId: () {
+      try {
+        return FirebaseAuth.instance.currentUser?.uid;
+      } catch (_) {
+        return null;
+      }
+    },
   );
   viewModel.load();
   return viewModel;

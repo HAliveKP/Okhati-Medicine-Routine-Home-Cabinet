@@ -9,7 +9,6 @@ import '../../features/history/presentation/history_provider.dart';
 import '../../features/medicine/data/firebase_medicine_repository.dart';
 import '../utils/clock.dart';
 import '../../features/medicine/domain/repositories/medicine_repository.dart';
-import '../../features/reminders/data/mock_reminder_scheduler.dart';
 import '../../features/reminders/domain/reminder_scheduler.dart';
 import '../../features/today/data/firebase_today_repository.dart';
 import '../../features/today/domain/repositories/today_repository.dart';
@@ -17,6 +16,9 @@ import '../settings/domain/app_preferences.dart';
 import '../settings/data/shared_preferences_app_preferences_repository.dart';
 import '../../features/reminders/domain/repositories/notification_scheduler.dart';
 import '../../features/reminders/data/local_notification_scheduler.dart';
+import '../../features/reminders/data/firebase_dose_action_repository.dart';
+import '../../features/reminders/presentation/reminder_action_handler.dart';
+import '../../features/reminders/presentation/medicine_reminder_sync_controller.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Provides the app clock. Tests override with [FakeClock] via
@@ -37,10 +39,20 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 final authUserProvider = StreamProvider<User?>(
   (ref) => FirebaseAuth.instance.authStateChanges(),
 );
-final notificationSchedulerProvider = Provider<NotificationScheduler>(
+final localNotificationSchedulerProvider = Provider<LocalNotificationScheduler>(
   (ref) => LocalNotificationScheduler(
     FlutterLocalNotificationsPlugin(),
     ref.watch(clockProvider),
+  ),
+);
+final notificationSchedulerProvider = Provider<NotificationScheduler>(
+  (ref) => ref.watch(localNotificationSchedulerProvider),
+);
+final reminderActionHandlerProvider = Provider<ReminderActionHandler>(
+  (ref) => ReminderActionHandler(
+    FirebaseDoseActionRepository(clock: ref.watch(clockProvider)),
+    ref.watch(notificationSchedulerProvider),
+    clock: ref.watch(clockProvider),
   ),
 );
 final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
@@ -115,7 +127,7 @@ final appSettingsControllerProvider = Provider<AppSettingsController>(
 );
 
 final reminderSchedulerProvider = Provider<ReminderScheduler>(
-  (ref) => MockReminderScheduler(),
+  (ref) => ref.watch(localNotificationSchedulerProvider),
 );
 
 /// Each signed-in user's medicine cabinet is stored in their Firestore record.

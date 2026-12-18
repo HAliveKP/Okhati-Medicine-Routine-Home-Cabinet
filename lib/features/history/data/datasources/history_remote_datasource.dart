@@ -106,7 +106,7 @@ class HistoryRemoteDatasource {
           'doseId': doseId,
           'scheduledAt': Timestamp.fromDate(scheduledAt),
           'status': 'taken',
-          'loggedAt': Timestamp.fromDate(actualTime),
+          'loggedAt': FieldValue.serverTimestamp(),
           'takenAt': Timestamp.fromDate(actualTime),
           'actualAt': Timestamp.fromDate(actualTime),
           'snoozedUntil': FieldValue.delete(),

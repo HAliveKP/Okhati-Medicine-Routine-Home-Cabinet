@@ -9,7 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../viewmodels/medicine_details_view_model.dart';
-import 'schedule_editor_page.dart';
+import 'schedule_time_controls.dart';
 
 class MedicineReminderTimesPage extends ConsumerStatefulWidget {
   const MedicineReminderTimesPage({super.key, required this.medicineId});
