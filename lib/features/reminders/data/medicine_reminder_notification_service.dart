@@ -11,21 +11,37 @@ class MedicineReminderNotificationService {
   MedicineReminderNotificationService({
     FlutterLocalNotificationsPlugin? plugin,
     MedicineReminderPlanner planner = const MedicineReminderPlanner(),
+    this.pluginAlreadyInitialized = false,
   })  : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
         _planner = planner;
 
   static const String _payloadPrefix = 'okhati-reminder-v1|';
   static const MethodChannel _timezoneChannel =
       MethodChannel('okhati/device_time_zone');
-  static const AndroidNotificationChannel _channel = AndroidNotificationChannel(
-    'okhati_medicine_reminders',
+  static const AndroidNotificationChannel _soundChannel =
+      AndroidNotificationChannel(
+    'okhati_medicine_alarm_sound',
     'Medicine reminders',
-    description: 'Scheduled reminders for medicines in your cabinet.',
-    importance: Importance.high,
+    description: 'Loud scheduled medicine alarms.',
+    importance: Importance.max,
+    playSound: true,
+    enableVibration: true,
+    audioAttributesUsage: AudioAttributesUsage.alarm,
+  );
+  static const AndroidNotificationChannel _silentChannel =
+      AndroidNotificationChannel(
+    'okhati_medicine_alarm_silent',
+    'Medicine reminders (silent)',
+    description: 'Silent scheduled medicine alarms.',
+    importance: Importance.max,
+    playSound: false,
+    enableVibration: true,
+    audioAttributesUsage: AudioAttributesUsage.alarm,
   );
 
   final FlutterLocalNotificationsPlugin _plugin;
   final MedicineReminderPlanner _planner;
+  final bool pluginAlreadyInitialized;
   bool _initialized = false;
   Future<void>? _initialization;
 
@@ -47,27 +63,35 @@ class MedicineReminderNotificationService {
     timezone_data.initializeTimeZones();
     await _setDeviceTimezone();
 
-    final bool? initialized = await _plugin.initialize(
-      const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      ),
-    );
-    if (initialized == false) {
-      throw StateError('Medicine reminder notifications could not initialize.');
+    if (!pluginAlreadyInitialized) {
+      final bool? initialized = await _plugin.initialize(
+        const InitializationSettings(
+          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        ),
+      );
+      if (initialized == false) {
+        throw StateError(
+          'Medicine reminder notifications could not initialize.',
+        );
+      }
     }
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
-        ?.createNotificationChannel(_channel);
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    await android?.createNotificationChannel(_soundChannel);
+    await android?.createNotificationChannel(_silentChannel);
     _initialized = true;
   }
 
-  Future<bool?> requestNotificationsPermission() async {
+  Future<bool> requestPermissions() async {
     await initialize();
-    return _plugin
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
-        ?.requestNotificationsPermission();
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android == null) return true;
+    final bool notifications =
+        await android.requestNotificationsPermission() ?? true;
+    final bool exactAlarms =
+        await android.requestExactAlarmsPermission() ?? true;
+    return notifications && exactAlarms;
   }
 
   Future<void> synchronize({
@@ -75,6 +99,7 @@ class MedicineReminderNotificationService {
     required Iterable<Medicine> medicines,
     required DateTime now,
     required String notificationTitle,
+    required bool alarmSoundEnabled,
   }) async {
     await initialize();
     final List<MedicineReminderPlan> plans = userId == null
@@ -85,6 +110,10 @@ class MedicineReminderNotificationService {
     };
     final List<PendingNotificationRequest> pending =
         await _plugin.pendingNotificationRequests();
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    final bool canScheduleExact =
+        await android?.canScheduleExactNotifications() ?? true;
 
     for (final PendingNotificationRequest request in pending) {
       if (!_isOwnedReminder(request.payload)) continue;
@@ -100,19 +129,28 @@ class MedicineReminderNotificationService {
         notificationTitle,
         _notificationBody(plan.medicine),
         _scheduledTime(plan.scheduledAt),
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
-            'okhati_medicine_reminders',
+            alarmSoundEnabled
+                ? 'okhati_medicine_alarm_sound'
+                : 'okhati_medicine_alarm_silent',
             'Medicine reminders',
-            channelDescription:
-                'Scheduled reminders for medicines in your cabinet.',
-            importance: Importance.high,
-            priority: Priority.high,
+            channelDescription: alarmSoundEnabled
+                ? 'Loud scheduled medicine alarms.'
+                : 'Silent scheduled medicine alarms.',
+            importance: Importance.max,
+            priority: Priority.max,
+            playSound: alarmSoundEnabled,
+            enableVibration: true,
+            audioAttributesUsage: AudioAttributesUsage.alarm,
+            category: AndroidNotificationCategory.alarm,
           ),
         ),
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: canScheduleExact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
         payload: plan.payload,
         matchDateTimeComponents:
             plan.repeatsWeekly ? DateTimeComponents.dayOfWeekAndTime : null,

@@ -61,6 +61,7 @@ class TodayViewModel extends StateNotifier<TodayState> {
   final Clock clock;
   final String? Function()? profileId;
   final Set<String> _markingDoses = <String>{};
+  final Set<String> _undoingDoses = <String>{};
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, hasError: false);
@@ -85,13 +86,52 @@ class TodayViewModel extends StateNotifier<TodayState> {
       return false;
     }
     try {
-      final bool newlyLogged =
-          await todayRepository.markTaken(doseId, takenAt: takenAt);
+      Medicine? medicine;
+      if (todayRepository is! InventoryUpdatingTodayRepository) {
+        medicine = await medicineRepository.getMedicine(dose.medicineId);
+        if (medicine == null || medicine.quantity < dose.doseAmount) {
+          return false;
+        }
+      }
+      final bool newlyLogged = await todayRepository.markTaken(
+        doseId,
+        takenAt: takenAt,
+      );
+      if (newlyLogged && todayRepository is! InventoryUpdatingTodayRepository) {
+        await medicineRepository.updateMedicine(
+          medicine!.copyWith(quantity: medicine.quantity - dose.doseAmount),
+        );
+      }
       if (newlyLogged) await _cancelNotificationSafely(dose);
       await _reload();
       return newlyLogged;
     } finally {
       _markingDoses.remove(doseId);
+    }
+  }
+
+  Future<bool> undoTaken(String doseId) async {
+    final Dose? dose = _doseById(doseId);
+    if (dose == null ||
+        dose.status != DoseStatus.taken ||
+        !_undoingDoses.add(doseId)) {
+      return false;
+    }
+    try {
+      final bool undone = await todayRepository.undoTaken(doseId);
+      if (undone && todayRepository is! InventoryUpdatingTodayRepository) {
+        final Medicine? medicine =
+            await medicineRepository.getMedicine(dose.medicineId);
+        if (medicine != null) {
+          await medicineRepository.updateMedicine(
+            medicine.copyWith(quantity: medicine.quantity + dose.doseAmount),
+          );
+        }
+      }
+      if (undone) await _reload();
+      return undone;
+    } finally {
+      _undoingDoses.remove(doseId);
     }
   }
 

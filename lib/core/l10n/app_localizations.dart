@@ -2696,11 +2696,29 @@ abstract class AppLocalizations {
   /// **'Marked as taken'**
   String get doseMarkedTaken;
 
+  /// No description provided for @doseUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get doseUndo;
+
   /// No description provided for @doseAlreadyLogged.
   ///
   /// In en, this message translates to:
   /// **'This dose is already logged'**
   String get doseAlreadyLogged;
+
+  /// No description provided for @alarmSoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm sound'**
+  String get alarmSoundTitle;
+
+  /// No description provided for @alarmSoundDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a loud sound for medicine reminders'**
+  String get alarmSoundDesc;
 
   /// No description provided for @cabinetConditionAll.
   ///

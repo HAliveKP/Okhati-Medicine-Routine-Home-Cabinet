@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -188,6 +189,14 @@ class _TodayDoseRow extends ConsumerWidget {
                           ? l10n.doseMarkedTaken
                           : l10n.doseAlreadyLogged,
                     ),
+                    action: newlyLogged
+                        ? SnackBarAction(
+                            label: l10n.doseUndo,
+                            onPressed: () {
+                              unawaited(viewModel.undoTaken(dose.id));
+                            },
+                          )
+                        : null,
                   ),
                 );
                 return newlyLogged;

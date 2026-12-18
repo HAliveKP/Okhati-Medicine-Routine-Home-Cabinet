@@ -1397,7 +1397,17 @@ class AppLocalizationsNe extends AppLocalizations {
   String get doseMarkedTaken => 'लिइएको भनी दर्ता भयो';
 
   @override
+  String get doseUndo => 'फिर्ता गर्नुहोस्';
+
+  @override
   String get doseAlreadyLogged => 'यो खुराक पहिले नै दर्ता छ';
+
+  @override
+  String get alarmSoundTitle => 'अलार्मको आवाज';
+
+  @override
+  String get alarmSoundDesc =>
+      'औषधि सम्झाउने सूचनाका लागि ठूलो आवाज बजाउनुहोस्';
 
   @override
   String get cabinetConditionAll => 'सबै अवस्था';

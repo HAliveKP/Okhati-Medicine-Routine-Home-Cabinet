@@ -26,13 +26,18 @@ void main() {
     Locale locale = const Locale('en'),
     double textScale = 1.0,
     List<Override> overrides = const <Override>[],
+    TodayRepository? todayRepository,
+    MockMedicineRepository? medicineRepository,
   }) {
     return ProviderScope(
       overrides: <Override>[
         clockProvider.overrideWithValue(clock),
-        todayRepositoryProvider.overrideWithValue(MockTodayRepository(clock)),
+        todayRepositoryProvider.overrideWithValue(
+          todayRepository ?? MockTodayRepository(clock),
+        ),
         medicineRepositoryProvider.overrideWithValue(
-          MockMedicineRepository.withSeed(clock, seedMedicines),
+          medicineRepository ??
+              MockMedicineRepository.withSeed(clock, seedMedicines),
         ),
         activeProfileIdProvider.overrideWith((ref) => 'test-profile'),
         profileNameProvider.overrideWith((ref) => 'Sita'),
@@ -95,6 +100,30 @@ void main() {
     expect(find.text('Taken'), findsNWidgets(2));
   });
 
+  testWidgets('Taken shows Undo and restores dose and stock once', (
+    tester,
+  ) async {
+    final MockMedicineRepository medicines =
+        MockMedicineRepository.withSeed(clock, seedMedicines);
+    await tester.pumpWidget(
+      harness(
+        todayRepository: MockTodayRepository(clock),
+        medicineRepository: medicines,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(TakenButtonWidget));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsOneWidget);
+    expect((await medicines.getMedicine('m2'))?.quantity, 5);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect((await medicines.getMedicine('m2'))?.quantity, 6);
+    expect(find.text('Snooze'), findsOneWidget);
+  });
+
   testWidgets('Today shows the empty state when nothing is scheduled', (
     tester,
   ) async {
@@ -133,6 +162,9 @@ class _EmptyTodayRepository implements TodayRepository {
 
   @override
   Future<bool> markTaken(String doseId, {DateTime? takenAt}) async => false;
+
+  @override
+  Future<bool> undoTaken(String doseId) async => false;
 
   @override
   Future<void> snooze(String doseId, Duration by) async {}

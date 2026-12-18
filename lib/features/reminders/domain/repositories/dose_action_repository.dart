@@ -13,4 +13,7 @@ abstract interface class DoseActionRepository {
     DoseLogRequest request, {
     required DateTime snoozedUntil,
   });
+
+  /// Reverses a taken dose and restores stock at most once.
+  Future<bool> undoTaken(DoseLogRequest request);
 }
