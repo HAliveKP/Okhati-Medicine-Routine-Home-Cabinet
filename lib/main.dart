@@ -60,7 +60,11 @@ NotificationActionLabels _actionLabelsFor(
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  if (Firebase.apps.isEmpty) {
+    try {
+      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    } catch (_) {}
+  }
   // Firestore offline persistence: medicines, schedules and dose logs keep
   // working offline and sync later when the connection returns.
   FirebaseFirestore.instance.settings =
@@ -160,9 +164,11 @@ Future<void> notificationActionBackgroundCallback(
 ) async {
   WidgetsFlutterBinding.ensureInitialized();
   if (Firebase.apps.isEmpty) {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    } catch (_) {}
   }
   try {
     FirebaseFirestore.instance.settings =
