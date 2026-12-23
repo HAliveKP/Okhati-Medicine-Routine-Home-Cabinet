@@ -89,9 +89,9 @@ class MedicineReminderPlanner {
         }
       } else {
         // Weekly matching alarms cannot encode a future start date. Keep a
-        // year of one-shot occurrences for a future-start, open-ended course;
+        // rolling month of one-shot occurrences for a future-start course;
         // the app refreshes this window whenever it returns to the foreground.
-        final DateTime lastDay = end ?? start.add(const Duration(days: 366));
+        final DateTime lastDay = end ?? start.add(const Duration(days: 29));
         for (DateTime day = start;
             !day.isAfter(lastDay);
             day = day.add(const Duration(days: 1))) {
