@@ -8,18 +8,32 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/date_format.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../domain/models/medicine.dart';
+import '../../domain/models/medicine_status.dart';
 import 'medicine_status_chip.dart';
 
 /// Medicine-specific row card, composed from the shared AppCard primitive.
 class MedicineCard extends StatelessWidget {
-  const MedicineCard({super.key, required this.medicine, this.onTap});
+  const MedicineCard({
+    super.key,
+    required this.medicine,
+    this.onTap,
+    this.now,
+    this.warningDays = 30,
+  });
 
   final Medicine medicine;
   final VoidCallback? onTap;
+  final DateTime? now;
+  final int warningDays;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final expiry = expiryStatus(
+      expiryDate: medicine.expiryDate,
+      now: now ?? DateTime.now(),
+      warningDays: warningDays,
+    );
     final String condition = medicine.allConditionTags.join(', ');
     final String subtitle = condition.isEmpty
         ? l10n.medicineCardSubtitleNoCondition(medicine.strength)
@@ -34,7 +48,7 @@ class MedicineCard extends StatelessWidget {
       semanticLabel: l10n.medicineCardAccessibility(
         medicine.name,
         subtitle,
-        medicine.status.label(l10n),
+        expiry.label(l10n),
       ),
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Row(
@@ -71,7 +85,16 @@ class MedicineCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.s),
-          MedicineStatusChip(status: medicine.status),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              MedicineStatusChip(status: expiry),
+              if (medicine.quantity <= 0)
+                const MedicineStatusChip(status: MedicineStatus.completed)
+              else if (medicine.quantity <= medicine.alertAt)
+                const MedicineStatusChip(status: MedicineStatus.lowStock),
+            ],
+          ),
         ],
       ),
     );
@@ -93,24 +116,24 @@ class _MedicinePhoto extends StatelessWidget {
     if (source == null || source.isEmpty) {
       photo = const _MedicinePhotoPlaceholder();
     } else {
-      final Image image = source.startsWith('https://') ||
-              source.startsWith('http://')
-          ? Image.network(
-              source,
-              width: AppSizes.medicineThumb,
-              height: AppSizes.medicineThumb,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) =>
-                  const _MedicinePhotoPlaceholder(),
-            )
-          : Image.asset(
-              source,
-              width: AppSizes.medicineThumb,
-              height: AppSizes.medicineThumb,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) =>
-                  const _MedicinePhotoPlaceholder(),
-            );
+      final Image image =
+          source.startsWith('https://') || source.startsWith('http://')
+              ? Image.network(
+                  source,
+                  width: AppSizes.medicineThumb,
+                  height: AppSizes.medicineThumb,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const _MedicinePhotoPlaceholder(),
+                )
+              : Image.asset(
+                  source,
+                  width: AppSizes.medicineThumb,
+                  height: AppSizes.medicineThumb,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const _MedicinePhotoPlaceholder(),
+                );
       photo = image;
     }
 

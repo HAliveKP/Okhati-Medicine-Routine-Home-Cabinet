@@ -74,7 +74,6 @@
   "scheduleEditorTitle": "Reminder",
   "scheduleEditorTimes": "TIMES",
   "scheduleEditorAddTime": "Add time",
-  "scheduleEditorRemoveTime": "Remove time",
   "scheduleEditorDays": "DAYS",
   "scheduleCourseDates": "COURSE DATES",
   "scheduleCourseStart": "Start date",
@@ -607,5 +606,16 @@
     "placeholders": {"minutes": {"type": "int"}}
   },
   "doseLogActualTime": "Log actual time",
-  "scheduleEditorRemoveTime": "Remove reminder time"
+  "scheduleEditorRemoveTime": "Remove reminder time",
+  "expiryWarningSoon": "Medicine expiring soon",
+  "expiryWarningExpired": "Medicine expired",
+  "expiryWarningWindow": "Expiry warning window",
+  "expiryWarningDays": "{days, plural, one{1 day} other{{days} days}}",
+  "@expiryWarningDays": {"placeholders": {"days": {"type": "int"}}},
+  "medicineHistoryTitle": "Medicine dose history",
+  "medicineHistoryAdherence": "Adherence: {percent}%",
+  "medicineHistoryPreviousMonth": "Previous month",
+  "medicineHistoryNextMonth": "Next month",
+  "medicineHistoryEmpty": "No recorded doses yet",
+  "@medicineHistoryAdherence": {"placeholders": {"percent": {"type": "String"}}}
 }

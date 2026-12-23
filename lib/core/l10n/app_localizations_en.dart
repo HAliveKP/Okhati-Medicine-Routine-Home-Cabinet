@@ -236,9 +236,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleEditorAddTime => 'Add time';
 
   @override
-  String get scheduleEditorRemoveTime => 'Remove reminder time';
-
-  @override
   String get scheduleEditorDays => 'DAYS';
 
   @override
@@ -1549,4 +1546,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doseLogActualTime => 'Log actual time';
+
+  @override
+  String get scheduleEditorRemoveTime => 'Remove reminder time';
+
+  @override
+  String get expiryWarningSoon => 'Medicine expiring soon';
+
+  @override
+  String get expiryWarningExpired => 'Medicine expired';
+
+  @override
+  String get expiryWarningWindow => 'Expiry warning window';
+
+  @override
+  String expiryWarningDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medicineHistoryTitle => 'Medicine dose history';
+
+  @override
+  String medicineHistoryAdherence(String percent) {
+    return 'Adherence: $percent%';
+  }
+
+  @override
+  String get medicineHistoryPreviousMonth => 'Previous month';
+
+  @override
+  String get medicineHistoryNextMonth => 'Next month';
+
+  @override
+  String get medicineHistoryEmpty => 'No recorded doses yet';
 }

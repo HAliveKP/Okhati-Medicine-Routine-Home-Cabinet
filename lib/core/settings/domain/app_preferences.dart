@@ -6,11 +6,14 @@ class AppPreferences {
     this.textScale = 1,
     this.highContrast = false,
     this.alarmSoundEnabled = true,
+    this.expiryWarningDays = 30,
   });
   final String languageCode;
   final double textScale;
   final bool highContrast;
   final bool alarmSoundEnabled;
+  final int expiryWarningDays;
+  static const expiryWarningOptions = <int>[7, 14, 30, 60];
   bool get notificationsEnabled => true;
   Locale get locale => Locale(languageCode);
 }

@@ -518,12 +518,6 @@ abstract class AppLocalizations {
   /// **'Add time'**
   String get scheduleEditorAddTime;
 
-  /// No description provided for @scheduleEditorRemoveTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove reminder time'**
-  String get scheduleEditorRemoveTime;
-
   /// No description provided for @scheduleEditorDays.
   ///
   /// In en, this message translates to:
@@ -2959,6 +2953,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log actual time'**
   String get doseLogActualTime;
+
+  /// No description provided for @scheduleEditorRemoveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reminder time'**
+  String get scheduleEditorRemoveTime;
+
+  /// No description provided for @expiryWarningSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine expiring soon'**
+  String get expiryWarningSoon;
+
+  /// No description provided for @expiryWarningExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine expired'**
+  String get expiryWarningExpired;
+
+  /// No description provided for @expiryWarningWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry warning window'**
+  String get expiryWarningWindow;
+
+  /// No description provided for @expiryWarningDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{1 day} other{{days} days}}'**
+  String expiryWarningDays(int days);
+
+  /// No description provided for @medicineHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine dose history'**
+  String get medicineHistoryTitle;
+
+  /// No description provided for @medicineHistoryAdherence.
+  ///
+  /// In en, this message translates to:
+  /// **'Adherence: {percent}%'**
+  String medicineHistoryAdherence(String percent);
+
+  /// No description provided for @medicineHistoryPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get medicineHistoryPreviousMonth;
+
+  /// No description provided for @medicineHistoryNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get medicineHistoryNextMonth;
+
+  /// No description provided for @medicineHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No recorded doses yet'**
+  String get medicineHistoryEmpty;
 }
 
 class _AppLocalizationsDelegate
