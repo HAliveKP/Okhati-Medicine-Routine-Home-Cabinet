@@ -7,6 +7,7 @@ import '../../../../core/utils/clock.dart';
 import '../../../medicine/domain/models/medicine.dart';
 import '../../../medicine/domain/models/medicine_stats.dart';
 import '../../../medicine/domain/repositories/medicine_repository.dart';
+import '../../../medicine/domain/repositories/inventory_repository.dart';
 import '../../../reminders/domain/models/dose_log_request.dart';
 import '../../../reminders/domain/repositories/notification_scheduler.dart';
 import '../../domain/models/dose.dart';
@@ -61,6 +62,7 @@ class TodayViewModel extends StateNotifier<TodayState> {
   final Clock clock;
   final String? Function()? profileId;
   final Set<String> _markingDoses = <String>{};
+  final Set<String> _undoingDoses = <String>{};
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, hasError: false);
@@ -85,16 +87,70 @@ class TodayViewModel extends StateNotifier<TodayState> {
       return false;
     }
     try {
-      final bool newlyLogged =
-          await todayRepository.markTaken(doseId, takenAt: takenAt);
-      if (newlyLogged) {
-        await medicineRepository.markTaken(dose.medicineId);
+      Medicine? medicine;
+      int doseAmount = dose.doseAmount;
+      if (todayRepository is! InventoryUpdatingTodayRepository) {
+        medicine = await medicineRepository.getMedicine(dose.medicineId);
+        if (medicine == null || medicine.quantity < medicine.doseAmount) {
+          return false;
+        }
+        doseAmount = medicine.doseAmount;
       }
-      await _cancelNotificationSafely(dose);
+      final bool newlyLogged = await todayRepository.markTaken(
+        doseId,
+        takenAt: takenAt,
+      );
+      if (newlyLogged && todayRepository is! InventoryUpdatingTodayRepository) {
+        await medicineRepository.updateMedicine(
+          medicine!.copyWith(quantity: medicine.quantity - doseAmount),
+        );
+      }
+      if (newlyLogged) await _cancelNotificationSafely(dose);
       await _reload();
       return newlyLogged;
     } finally {
       _markingDoses.remove(doseId);
+    }
+  }
+
+  Future<bool> undoTaken(String doseId) async {
+    final Dose? dose = _doseById(doseId);
+    if (dose == null ||
+        dose.status != DoseStatus.taken ||
+        !_undoingDoses.add(doseId)) {
+      return false;
+    }
+    try {
+      int doseAmount = dose.doseAmount;
+      if (todayRepository is! InventoryUpdatingTodayRepository) {
+        doseAmount =
+            (await medicineRepository.getMedicine(dose.medicineId))?.doseAmount ??
+                doseAmount;
+      }
+      final bool undone = await todayRepository.undoTaken(doseId);
+      if (undone && todayRepository is! InventoryUpdatingTodayRepository) {
+        final Medicine? medicine =
+            await medicineRepository.getMedicine(dose.medicineId);
+        if (medicine != null) {
+          if (medicineRepository is MedicineInventoryAuditRepository) {
+            await (medicineRepository as MedicineInventoryAuditRepository)
+                .recordInventoryEvent(
+              medicineId: medicine.id,
+              action: 'dose_undo',
+              delta: doseAmount,
+              before: medicine.quantity,
+              after: medicine.quantity + doseAmount,
+            );
+          }
+          await medicineRepository.updateMedicine(
+            medicine.copyWith(quantity: medicine.quantity + doseAmount),
+          );
+        }
+      }
+      if (undone) await _reload();
+      return undone;
+    } finally {
+      _undoingDoses.remove(doseId);
     }
   }
 

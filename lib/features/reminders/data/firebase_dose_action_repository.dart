@@ -22,6 +22,24 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
   final FirebaseAuth auth;
   final Clock clock;
 
+  Future<void> _appendInventoryEvent({
+    required Transaction transaction,
+    required DocumentReference<Map<String, dynamic>> medicineRef,
+    required String action,
+    required int delta,
+    required int before,
+    required int after,
+  }) async {
+    final auditRef = medicineRef.collection('inventoryEvents').doc();
+    transaction.set(auditRef, <String, Object?>{
+      'action': action,
+      'delta': delta,
+      'before': before,
+      'after': after,
+      'recordedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
   @override
   Future<bool> recordTaken(DoseLogRequest request) =>
       _record(request, status: 'taken', decrementStock: true);
@@ -52,6 +70,94 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
     } catch (_) {
       return auth.currentUser?.uid;
     }
+  }
+
+  @override
+  Future<bool> undoTaken(DoseLogRequest request) async {
+    final uid = auth.currentUser?.uid;
+    if (uid == null || uid != request.profileId) {
+      throw StateError('Sign in to undo a dose action.');
+    }
+    final user = firestore.collection('users').doc(uid);
+    final medicineRef = user.collection('medicines').doc(request.medicineId);
+    final logRef = user
+        .collection('doseLogs')
+        .doc(Uri.encodeComponent(request.scheduleId));
+
+    try {
+      return await firestore.runTransaction<bool>((transaction) async {
+      final logSnapshot = await transaction.get(logRef);
+      if (logSnapshot.data()?['status'] != 'taken') return false;
+      final medicineSnapshot = await transaction.get(medicineRef);
+      final medicine = medicineSnapshot.data();
+      if (!medicineSnapshot.exists || medicine == null) {
+        throw StateError('Medicine no longer exists.');
+      }
+      final quantity = (medicine['quantity'] as num?)?.toInt() ?? 0;
+      final int restoredAmount =
+          (logSnapshot.data()?['doseAmount'] as num?)?.toInt() ??
+              request.doseAmount;
+      final int updatedQuantity = quantity + restoredAmount;
+      transaction.update(medicineRef, <String, Object?>{
+        'quantity': updatedQuantity,
+        'status': _statusFor(updatedQuantity, medicine).name,
+      });
+      await _appendInventoryEvent(
+        transaction: transaction,
+        medicineRef: medicineRef,
+        action: 'dose_undo',
+        delta: restoredAmount,
+        before: quantity,
+        after: updatedQuantity,
+      );
+      transaction.delete(logRef);
+      return true;
+      });
+    } on FirebaseException catch (error) {
+      if (!_isNetworkFailure(error.code)) rethrow;
+      return _undoOffline(
+        request: request,
+        medicineRef: medicineRef,
+        logRef: logRef,
+      );
+    }
+  }
+
+  Future<bool> _undoOffline({
+    required DoseLogRequest request,
+    required DocumentReference<Map<String, dynamic>> medicineRef,
+    required DocumentReference<Map<String, dynamic>> logRef,
+  }) async {
+    final logSnapshot = await logRef.get(const GetOptions(source: Source.cache));
+    if (logSnapshot.data()?['status'] != 'taken') return false;
+    final medicineSnapshot = await medicineRef.get(
+      const GetOptions(source: Source.cache),
+    );
+    final medicine = medicineSnapshot.data();
+    if (!medicineSnapshot.exists || medicine == null) {
+      throw StateError('Medicine must be available offline to undo this dose.');
+    }
+    final quantity = (medicine['quantity'] as num?)?.toInt() ?? 0;
+    final int restoredAmount =
+        (logSnapshot.data()?['doseAmount'] as num?)?.toInt() ??
+            request.doseAmount;
+    final updatedQuantity = quantity + restoredAmount;
+    final batch = firestore.batch();
+    batch.update(medicineRef, <String, Object?>{
+      'quantity': FieldValue.increment(restoredAmount),
+      'status': _statusFor(updatedQuantity, medicine).name,
+    });
+    final auditRef = medicineRef.collection('inventoryEvents').doc();
+    batch.set(auditRef, <String, Object?>{
+      'action': 'dose_undo',
+      'delta': restoredAmount,
+      'before': quantity,
+      'after': updatedQuantity,
+      'recordedAt': FieldValue.serverTimestamp(),
+    });
+    batch.delete(logRef);
+    await batch.commit();
+    return true;
   }
 
   Future<bool> _record(
@@ -108,6 +214,14 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
             'quantity': updatedQuantity,
             'status': _statusFor(updatedQuantity, medicine).name,
           });
+          await _appendInventoryEvent(
+            transaction: transaction,
+            medicineRef: medicineRef,
+            action: 'dose_taken',
+            delta: -request.doseAmount,
+            before: quantity,
+            after: updatedQuantity,
+          );
         }
 
         final now = FieldValue.serverTimestamp();
@@ -163,6 +277,14 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
         'quantity': FieldValue.increment(-request.doseAmount),
         'status': _statusFor(updatedQuantity, medicine).name,
       });
+      final auditRef = medicineRef.collection('inventoryEvents').doc();
+      batch.set(auditRef, <String, Object?>{
+        'action': 'dose_taken',
+        'delta': -request.doseAmount,
+        'before': quantity,
+        'after': updatedQuantity,
+        'recordedAt': FieldValue.serverTimestamp(),
+      });
     }
     batch.set(
       logRef,
@@ -194,6 +316,10 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
         'doseId': request.scheduleId,
         'doseAmount': request.doseAmount,
         'scheduledAt': Timestamp.fromDate(request.scheduledAt),
+        if (status == 'taken')
+          'actualAt': request.takenAt != null
+              ? Timestamp.fromDate(request.takenAt!)
+              : loggedAt,
         'status': status,
         'loggedAt': loggedAt,
         'loggedBy': request.loggedBy,

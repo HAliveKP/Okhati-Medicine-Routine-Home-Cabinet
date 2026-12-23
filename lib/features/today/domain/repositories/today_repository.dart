@@ -6,5 +6,11 @@ abstract class TodayRepository {
 
   /// Returns true only if this dose was newly logged as taken.
   Future<bool> markTaken(String doseId, {DateTime? takenAt});
+
+  /// Returns true only if a taken dose was successfully reversed.
+  Future<bool> undoTaken(String doseId);
   Future<void> snooze(String doseId, Duration by);
 }
+
+/// Marks repositories that atomically update the dose log and stock ledger.
+abstract interface class InventoryUpdatingTodayRepository {}

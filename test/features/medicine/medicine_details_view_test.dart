@@ -57,6 +57,9 @@ void main() {
   testWidgets('Details shows summary, stats, dose and shortcuts', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(harness());
     await tester.pumpAndSettle();
 

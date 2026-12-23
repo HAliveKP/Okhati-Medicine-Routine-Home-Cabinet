@@ -14,6 +14,7 @@ class Dose {
     required this.scheduledAt,
     required this.status,
     this.snoozedUntil,
+    this.doseAmount = 1,
   });
 
   final String id;
@@ -24,6 +25,7 @@ class Dose {
   final DateTime scheduledAt;
   final DoseStatus status;
   final DateTime? snoozedUntil;
+  final int doseAmount;
 
   String get timeLabel => hhmm(snoozedUntil ?? scheduledAt);
 
@@ -36,6 +38,7 @@ class Dose {
     DateTime? scheduledAt,
     DoseStatus? status,
     DateTime? snoozedUntil,
+    int? doseAmount,
   }) {
     return Dose(
       id: id ?? this.id,
@@ -46,6 +49,7 @@ class Dose {
       scheduledAt: scheduledAt ?? this.scheduledAt,
       status: status ?? this.status,
       snoozedUntil: snoozedUntil ?? this.snoozedUntil,
+      doseAmount: doseAmount ?? this.doseAmount,
     );
   }
 }

@@ -236,6 +236,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleEditorAddTime => 'Add time';
 
   @override
+  String get scheduleEditorRemoveTime => 'Remove reminder time';
+
+  @override
   String get scheduleEditorDays => 'DAYS';
 
   @override
@@ -1402,7 +1405,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get doseMarkedTaken => 'Marked as taken';
 
   @override
+  String get doseUndo => 'Undo';
+
+  @override
   String get doseAlreadyLogged => 'This dose is already logged';
+
+  @override
+  String get alarmSoundTitle => 'Alarm sound';
+
+  @override
+  String get alarmSoundDesc => 'Play a loud sound for medicine reminders';
 
   @override
   String get cabinetConditionAll => 'All conditions';
@@ -1537,7 +1549,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doseLogActualTime => 'Log actual time';
-
-  @override
-  String get scheduleEditorRemoveTime => 'Remove reminder time';
 }
