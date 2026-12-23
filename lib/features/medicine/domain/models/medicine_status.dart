@@ -26,7 +26,7 @@ extension MedicineStatusLabel on MedicineStatus {
 
 /// Derives the inventory status from the quantity and expiry date.
 ///
-/// Completed wins over expired, which wins over expiring and low stock.
+/// Expiry warnings take priority over stock and completion.
 MedicineStatus statusFor({
   required int quantity,
   required DateTime expiryDate,
@@ -34,19 +34,13 @@ MedicineStatus statusFor({
   int alertAt = 10,
   int warningDays = 30,
 }) {
-  final DateTime today = DateTime(now.year, now.month, now.day);
-  final DateTime expiryDay = DateTime(
-    expiryDate.year,
-    expiryDate.month,
-    expiryDate.day,
+  final expiry = expiryStatus(
+    expiryDate: expiryDate,
+    now: now,
+    warningDays: warningDays,
   );
+  if (expiry != MedicineStatus.good) return expiry;
   if (quantity <= 0) return MedicineStatus.completed;
-  if (expiryDay.isBefore(today)) return MedicineStatus.expired;
-  if (expiryStatus(
-          expiryDate: expiryDate, now: now, warningDays: warningDays) ==
-      MedicineStatus.expiring) {
-    return MedicineStatus.expiring;
-  }
   if (quantity <= alertAt) return MedicineStatus.lowStock;
   return MedicineStatus.good;
 }

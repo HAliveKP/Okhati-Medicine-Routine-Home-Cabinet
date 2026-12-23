@@ -107,6 +107,9 @@ Future<void> main() async {
         localeProvider.overrideWith((ref) => appPreferences.locale),
         textScaleProvider.overrideWith((ref) => appPreferences.textScale),
         highContrastProvider.overrideWith((ref) => appPreferences.highContrast),
+        expiryWarningDaysProvider.overrideWith(
+          (ref) => appPreferences.expiryWarningDays,
+        ),
         notificationSchedulerProvider.overrideWithValue(
           scheduler,
         ),
@@ -128,6 +131,7 @@ Future<void> main() async {
             auth: FirebaseAuth.instance,
             scheduler: scheduler,
             now: () => const RealClock().now(),
+            warningDays: ref.watch(expiryWarningDaysProvider),
             expiryScheduler: LocalExpiryNotificationScheduler(
               notifications,
               (warning) async {

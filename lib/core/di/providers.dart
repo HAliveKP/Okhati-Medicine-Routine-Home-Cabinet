@@ -60,6 +60,24 @@ final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
 /// Text scale factor (1.0 = normal, 1.5 = 150%). Settings writes to this.
 final textScaleProvider = StateProvider<double>((ref) => 1.0);
 final highContrastProvider = StateProvider<bool>((ref) => false);
+final expiryWarningDaysProvider = StateProvider<int>((ref) => 30);
+
+/// Refresh date-based status when the local calendar day changes.
+final expiryDayProvider = StreamProvider.autoDispose<DateTime>((ref) {
+  final clock = ref.watch(clockProvider);
+  return Stream<DateTime>.multi((controller) {
+    Timer? timer;
+    void emit() {
+      final now = clock.now();
+      controller.add(DateTime(now.year, now.month, now.day));
+      final next = DateTime(now.year, now.month, now.day + 1);
+      timer = Timer(next.difference(now), emit);
+    }
+
+    emit();
+    controller.onCancel = () => timer?.cancel();
+  });
+});
 final profileNameProvider = Provider<String>(
   (ref) {
     try {
@@ -84,11 +102,15 @@ class AppSettingsController {
   final Ref _ref;
   Future<void> _persist() async {
     try {
-      await _ref.read(appPreferencesRepositoryProvider).save(AppPreferences(
-            languageCode: _ref.read(localeProvider).languageCode,
-            textScale: _ref.read(textScaleProvider),
-            highContrast: _ref.read(highContrastProvider),
-          ));
+      final repository = _ref.read(appPreferencesRepositoryProvider);
+      final previous = await repository.load();
+      await repository.save(AppPreferences(
+        languageCode: _ref.read(localeProvider).languageCode,
+        textScale: _ref.read(textScaleProvider),
+        highContrast: _ref.read(highContrastProvider),
+        alarmSoundEnabled: previous.alarmSoundEnabled,
+        expiryWarningDays: _ref.read(expiryWarningDaysProvider),
+      ));
     } on StateError {
       // The app root supplies SharedPreferences; isolated provider tests may
       // exercise live setting state without platform storage.
@@ -120,6 +142,12 @@ class AppSettingsController {
     _ref.read(highContrastProvider.notifier).state = enabled;
     unawaited(_persist());
   }
+
+  void setExpiryWarningDays(int days) {
+    if (!AppPreferences.expiryWarningOptions.contains(days)) return;
+    _ref.read(expiryWarningDaysProvider.notifier).state = days;
+    unawaited(_persist());
+  }
 }
 
 final appSettingsControllerProvider = Provider<AppSettingsController>(
@@ -132,7 +160,13 @@ final reminderSchedulerProvider = Provider<ReminderScheduler>(
 
 /// Each signed-in user's medicine cabinet is stored in their Firestore record.
 final medicineRepositoryProvider = Provider<MedicineRepository>(
-  (ref) => FirebaseMedicineRepository(clock: ref.watch(clockProvider)),
+  (ref) {
+    ref.watch(expiryDayProvider);
+    return FirebaseMedicineRepository(
+      clock: ref.watch(clockProvider),
+      warningDays: ref.watch(expiryWarningDaysProvider),
+    );
+  },
 );
 
 /// Today repository binding.
