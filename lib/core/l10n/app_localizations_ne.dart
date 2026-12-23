@@ -1548,4 +1548,10 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
+
+  @override
+  String get expiryWarningSoon => 'औषधिको म्याद छिट्टै सकिँदैछ';
+
+  @override
+  String get expiryWarningExpired => 'औषधिको म्याद सकियो';
 }

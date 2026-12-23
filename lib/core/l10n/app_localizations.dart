@@ -2959,6 +2959,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove reminder time'**
   String get scheduleEditorRemoveTime;
+
+  /// No description provided for @expiryWarningSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine expiring soon'**
+  String get expiryWarningSoon;
+
+  /// No description provided for @expiryWarningExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine expired'**
+  String get expiryWarningExpired;
 }
 
 class _AppLocalizationsDelegate

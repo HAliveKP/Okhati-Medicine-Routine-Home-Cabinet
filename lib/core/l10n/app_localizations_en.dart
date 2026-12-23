@@ -1549,4 +1549,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleEditorRemoveTime => 'Remove reminder time';
+
+  @override
+  String get expiryWarningSoon => 'Medicine expiring soon';
+
+  @override
+  String get expiryWarningExpired => 'Medicine expired';
 }

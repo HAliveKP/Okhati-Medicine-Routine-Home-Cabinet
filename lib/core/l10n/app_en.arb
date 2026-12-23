@@ -606,5 +606,7 @@
     "placeholders": {"minutes": {"type": "int"}}
   },
   "doseLogActualTime": "Log actual time",
-  "scheduleEditorRemoveTime": "Remove reminder time"
+  "scheduleEditorRemoveTime": "Remove reminder time",
+  "expiryWarningSoon": "Medicine expiring soon",
+  "expiryWarningExpired": "Medicine expired"
 }

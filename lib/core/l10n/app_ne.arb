@@ -497,5 +497,7 @@
     "placeholders": {"minutes": {"type": "int"}}
   },
   "doseLogActualTime": "लिएको समय दर्ता गर्नुहोस्",
-  "scheduleEditorRemoveTime": "रिमाइन्डर समय हटाउनुहोस्"
+  "scheduleEditorRemoveTime": "रिमाइन्डर समय हटाउनुहोस्",
+  "expiryWarningSoon": "औषधिको म्याद छिट्टै सकिँदैछ",
+  "expiryWarningExpired": "औषधिको म्याद सकियो"
 }
