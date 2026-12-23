@@ -29,6 +29,7 @@ class FakeNotificationScheduler
     required String body,
     required List<DateTime> dates,
     int doseAmount = 1,
+    String? profileId,
   }) async {
     schedules[medicineId] = List.of(dates);
     snoozes.remove(medicineId);

@@ -219,7 +219,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get scanConfirmAiNotice =>
-      'यो एआईद्वारा पढिएको खस्रो प्रतिलिपि हो। हरेक क्षेत्र जाँच गर्नुहोस्। पुष्टि गर्दासम्म केही जतन हुन्न।';
+      'पाठ यही उपकरणमा पढिएको हो। हरेक विवरण जाँच गर्नुहोस्। पुष्टि नगरेसम्म केही सुरक्षित हुँदैन।';
 
   @override
   String get scanConfirmAiMistakes => 'एआईले गल्ती गर्न सक्छ।';
@@ -1468,10 +1468,26 @@ class AppLocalizationsNe extends AppLocalizations {
   String get settingsPrivacyNotice => 'गढ़्राचे रुभाटी राज्या';
 
   @override
-  String get settingsPermissionHelp => 'रिमाइन्डर सहायता';
+  String get scanPermissionDenied =>
+      'क्यामेराको अनुमति दिइएन। अनुमति दिएर फेरि प्रयास गर्नुहोस् वा विवरण आफैँ भर्नुहोस्।';
 
   @override
-  String get permissionHelpTitle => 'रिमाइन्डर सहायता';
+  String get scanCameraUnavailable =>
+      'स्क्यान गर्न एन्ड्रोइड क्यामेरा चाहिन्छ। विवरण आफैँ भर्न सक्नुहुन्छ।';
+
+  @override
+  String get scanNoText =>
+      'प्याकेटको उपयोगी पाठ भेटिएन। फेरि प्रयास गर्नुहोस् वा विवरण आफैँ भर्नुहोस्।';
+
+  @override
+  String get scanFailed =>
+      'प्याकेट पढ्न सकिएन। फेरि प्रयास गर्नुहोस् वा विवरण आफैँ भर्नुहोस्।';
+
+  @override
+  String get settingsPermissionHelp => 'अनुमतिमा सहायता';
+
+  @override
+  String get permissionHelpTitle => 'अनुमतिमा सहायता';
 
   @override
   String get permissionHelpIntro =>

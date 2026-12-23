@@ -491,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanConfirmAiNotice.
   ///
   /// In en, this message translates to:
-  /// **'This is a draft read by AI. Check every field. Nothing is saved until you confirm.'**
+  /// **'Text was read on this device. Check every field. Nothing is saved until you confirm.'**
   String get scanConfirmAiNotice;
 
   /// No description provided for @scanConfirmAiMistakes.
@@ -2822,231 +2822,47 @@ abstract class AppLocalizations {
   /// **'Privacy and data'**
   String get settingsPrivacyNotice;
 
-  /// No description provided for @settingsPermissionHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Reminder help'**
+  String get scanPermissionDenied;
+  String get scanCameraUnavailable;
+  String get scanNoText;
+  String get scanFailed;
   String get settingsPermissionHelp;
-
-  /// No description provided for @permissionHelpTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Reminder help'**
   String get permissionHelpTitle;
-
-  /// No description provided for @permissionHelpIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Check these phone settings so medicine reminders can reach you on time.'**
   String get permissionHelpIntro;
-
-  /// No description provided for @permissionHelpNotificationsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'1. Allow notifications'**
   String get permissionHelpNotificationsTitle;
-
-  /// No description provided for @permissionHelpNotificationsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Let Okhati show a reminder when it is time for a medicine.'**
   String get permissionHelpNotificationsBody;
-
-  /// No description provided for @permissionHelpExactTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'2. Allow exact alarms'**
-  String get permissionHelpExactTitle;
-
-  /// No description provided for @permissionHelpExactBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This lets reminders ring at the time you chose.'**
-  String get permissionHelpExactBody;
-
-  /// No description provided for @permissionHelpBatteryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'3. Allow background use'**
-  String get permissionHelpBatteryTitle;
-
-  /// No description provided for @permissionHelpBatteryBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Battery saving can pause Okhati and delay reminders.'**
-  String get permissionHelpBatteryBody;
-
-  /// No description provided for @permissionHelpAllowed.
-  ///
-  /// In en, this message translates to:
-  /// **'Allowed'**
-  String get permissionHelpAllowed;
-
-  /// No description provided for @permissionHelpNotAllowed.
-  ///
-  /// In en, this message translates to:
-  /// **'Not allowed'**
-  String get permissionHelpNotAllowed;
-
-  /// No description provided for @permissionHelpCannotCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Can\'t check'**
-  String get permissionHelpCannotCheck;
-
-  /// No description provided for @permissionHelpChecking.
-  ///
-  /// In en, this message translates to:
-  /// **'Checking…'**
-  String get permissionHelpChecking;
-
-  /// No description provided for @permissionHelpOpenSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Open settings'**
-  String get permissionHelpOpenSettings;
-
-  /// No description provided for @permissionHelpManualTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'If this page did not open'**
-  String get permissionHelpManualTitle;
-
-  /// No description provided for @permissionHelpManualNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Settings, then Notifications, App notifications, and Okhati. Turn notifications on.'**
   String get permissionHelpManualNotifications;
-
-  /// No description provided for @permissionHelpManualExact.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Settings, Apps, Special app access, Alarms & reminders, and Okhati. Allow alarms and reminders.'**
+  String get permissionHelpExactTitle;
+  String get permissionHelpExactBody;
   String get permissionHelpManualExact;
-
-  /// No description provided for @permissionHelpManualBattery.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Settings, Apps, Okhati, Battery, then choose Unrestricted or Allow background activity.'**
+  String get permissionHelpBatteryTitle;
+  String get permissionHelpBatteryBody;
   String get permissionHelpManualBattery;
-
-  /// No description provided for @permissionHelpSamsung.
-  ///
-  /// In en, this message translates to:
-  /// **'Samsung tip: Settings → Apps → Okhati → Battery. Choose Unrestricted. Also check Battery and device care → Background usage limits.'**
   String get permissionHelpSamsung;
-
-  /// No description provided for @permissionHelpXiaomi.
-  ///
-  /// In en, this message translates to:
-  /// **'Xiaomi tip: Settings → Apps → Manage apps → Okhati. Turn on Autostart, then set Battery saver to No restrictions.'**
   String get permissionHelpXiaomi;
-
-  /// No description provided for @snoozeConfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Reminder snoozed for {minutes} minutes'**
+  String get permissionHelpAllowed;
+  String get permissionHelpNotAllowed;
+  String get permissionHelpCannotCheck;
+  String get permissionHelpChecking;
+  String get permissionHelpOpenSettings;
+  String get permissionHelpManualTitle;
   String snoozeConfirmed(int minutes);
-
-  /// No description provided for @doseLogActualTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Log actual time'**
   String get doseLogActualTime;
-
-  /// No description provided for @doseMissed.
-  ///
-  /// In en, this message translates to:
-  /// **'Missed'**
   String get doseMissed;
-
-  /// No description provided for @missedBannerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Missed doses today'**
   String get missedBannerTitle;
-
-  /// No description provided for @missedBannerBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} dose(s) were not taken on time'**
   String missedBannerBody(int count);
-
-  /// No description provided for @historyLoadMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Load more'**
   String get historyLoadMore;
-
-  /// No description provided for @historyNoMore.
-  ///
-  /// In en, this message translates to:
-  /// **'All history loaded'**
   String get historyNoMore;
-
-  /// No description provided for @historyEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No dose history yet'**
   String get historyEmpty;
-  /// No description provided for @scheduleEditorRemoveTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove reminder time'**
   String get scheduleEditorRemoveTime;
-
-  /// No description provided for @expiryWarningSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Medicine expiring soon'**
   String get expiryWarningSoon;
-
-  /// No description provided for @expiryWarningExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'Medicine expired'**
   String get expiryWarningExpired;
-
-  /// No description provided for @expiryWarningWindow.
-  ///
-  /// In en, this message translates to:
-  /// **'Expiry warning window'**
   String get expiryWarningWindow;
-
-  /// No description provided for @expiryWarningDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{days, plural, one{1 day} other{{days} days}}'**
   String expiryWarningDays(int days);
-
-  /// No description provided for @medicineHistoryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Medicine dose history'**
   String get medicineHistoryTitle;
-
-  /// No description provided for @medicineHistoryAdherence.
-  ///
-  /// In en, this message translates to:
-  /// **'Adherence: {percent}%'**
   String medicineHistoryAdherence(String percent);
-
-  /// No description provided for @medicineHistoryPreviousMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous month'**
   String get medicineHistoryPreviousMonth;
-
-  /// No description provided for @medicineHistoryNextMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'Next month'**
   String get medicineHistoryNextMonth;
-
-  /// No description provided for @medicineHistoryEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No recorded doses yet'**
   String get medicineHistoryEmpty;
 }
 

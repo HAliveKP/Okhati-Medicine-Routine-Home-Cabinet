@@ -10,13 +10,15 @@ abstract interface class NotificationScheduler {
     required String body,
     required List<DateTime> dates,
     int doseAmount = 1,
+    String? profileId,
   });
   Future<void> scheduleSnooze({
     required DoseLogRequest request,
     required DateTime snoozedUntil,
   });
   /// Cancels the single notification for one scheduled dose [at].
-  Future<void> cancelNotification({required String medicineId, required DateTime at});
+  Future<void> cancelNotification(
+      {required String medicineId, required DateTime at});
   Future<void> cancelMedicine(String medicineId);
   Future<void> cancelAll();
 }

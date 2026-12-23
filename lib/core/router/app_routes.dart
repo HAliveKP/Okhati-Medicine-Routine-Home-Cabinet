@@ -50,7 +50,7 @@ abstract class AppRoutes {
   static String member(String id) => '/member/$id';
   static String snoozeAt(int minutes) => '/snooze?minutes=$minutes';
   static String snoozeForPayload(String payload, {int minutes = 10}) =>
-      '/snooze?minutes=$minutes&payload=${Uri.encodeQueryComponent(payload)}';
+      '$snooze?minutes=$minutes&payload=${Uri.encodeQueryComponent(payload)}';
 }
 
 /// Placeholder views used while the shell is being built. Each real screen

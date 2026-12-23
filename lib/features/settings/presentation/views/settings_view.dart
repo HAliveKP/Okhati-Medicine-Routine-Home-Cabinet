@@ -75,9 +75,9 @@ class SettingsView extends ConsumerWidget {
                             leading: const Icon(
                               Icons.notifications_active_outlined,
                             ),
-                            title: Text(l10n.settingsPermissionHelp),
+                            title: Text(l10n.reminderHelpTitle),
                             trailing: const Icon(Icons.chevron_right),
-                            onTap: () => context.go(AppRoutes.permissionHelp),
+                            onTap: () => context.go(AppRoutes.reminderHelp),
                           ),
                           ListTile(
                             leading: const Icon(Icons.privacy_tip_outlined),
@@ -91,6 +91,13 @@ class SettingsView extends ConsumerWidget {
                             subtitle: Text(l10n.settingsHighContrastDesc),
                             value: highContrast,
                             onChanged: settings.setHighContrast,
+                          ),
+                          ListTile(
+                            leading:
+                                const Icon(Icons.notifications_active_outlined),
+                            title: Text(l10n.settingsPermissionHelp),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => context.go(AppRoutes.permissionHelp),
                           ),
                         ],
                       ),

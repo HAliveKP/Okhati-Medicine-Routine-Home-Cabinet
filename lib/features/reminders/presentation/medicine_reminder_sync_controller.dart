@@ -56,6 +56,8 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
   Future<bool> requestNotificationsPermission() =>
       _scheduler.requestPermissions();
 
+  Future<bool> requestPermissions() => requestNotificationsPermission();
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -132,15 +134,17 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
         .whereType<String>()
         .toSet();
 
-    final List<DoseLog> activeSnoozes = logs.where((DoseLog log) {
-      final DateTime? snoozedUntil = log.snoozedUntil;
-      final Medicine? medicine = activeMedicines[log.medicineId];
-      return log.status == DoseStatus.snoozed &&
-          snoozedUntil != null &&
-          snoozedUntil.isAfter(now) &&
-          medicine != null &&
-          medicine.isScheduleActiveAt(log.scheduledAt);
-    }).toList(growable: false);
+    final List<DoseLog> activeSnoozes = logs
+        .where((DoseLog log) {
+          final DateTime? snoozedUntil = log.snoozedUntil;
+          final Medicine? medicine = activeMedicines[log.medicineId];
+          return log.status == DoseStatus.snoozed &&
+              snoozedUntil != null &&
+              snoozedUntil.isAfter(now) &&
+              medicine != null &&
+              medicine.isScheduleActiveAt(log.scheduledAt);
+        })
+        .toList(growable: false);
     final Set<String> activeSnoozeDoseIds = activeSnoozes
         .map((DoseLog log) =>
             log.doseId ?? doseScheduleId(log.medicineId, log.scheduledAt))
@@ -148,11 +152,13 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
 
     final List<MedicineSchedule> schedules = <MedicineSchedule>[];
     for (final Medicine medicine in activeMedicines.values) {
-      final List<DateTime> dates =
-          _futureDates(medicine, now).where((DateTime at) {
-        final String id = _doseId(medicine.id, at);
-        return !finalDoseIds.contains(id) && !activeSnoozeDoseIds.contains(id);
-      }).toList(growable: false);
+      final List<DateTime> dates = _futureDates(medicine, now)
+          .where((DateTime at) {
+            final String id = _doseId(medicine.id, at);
+            return !finalDoseIds.contains(id) &&
+                !activeSnoozeDoseIds.contains(id);
+          })
+          .toList(growable: false);
       schedules.add(
         MedicineSchedule(
           id: medicine.id,

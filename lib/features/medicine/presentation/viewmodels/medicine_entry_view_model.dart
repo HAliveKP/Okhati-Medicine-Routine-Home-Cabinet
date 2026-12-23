@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/clock.dart';
 import '../../domain/models/medicine.dart';
 import '../../domain/models/medicine_status.dart';
+import '../../domain/medicine_package_parser.dart';
 import '../../domain/repositories/medicine_repository.dart';
 import 'medicine_entry_state.dart';
 
@@ -17,7 +18,8 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
   final Clock _clock;
   Medicine? _editingMedicine;
 
-  void setName(String value) => state = state.copyWith(name: value, error: false);
+  void setName(String value) =>
+      state = state.copyWith(name: value, error: false);
   void setStrength(String value) => state = state.copyWith(strength: value);
   void setQuantity(String value) => state = state.copyWith(quantity: value);
   void setForm(String value) => state = state.copyWith(form: value);
@@ -37,9 +39,8 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
   void setConditionTag(String? value) => state = state.copyWith(
         conditionTag: value,
         clearConditionTag: value == null,
-        conditionTags: value == null || value.isEmpty
-            ? const <String>[]
-            : <String>[value],
+        conditionTags:
+            value == null || value.isEmpty ? const <String>[] : <String>[value],
       );
 
   void setPhotoUrl(String value) {
@@ -52,13 +53,19 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
     state = state.copyWith(clearPhotoUrl: true);
   }
 
-  void prepareScanDraft() => state = state.copyWith(
-        name: 'Amoxicillin',
-        strength: '500 mg',
-        quantity: '',
-        expiryDate: DateTime(2027, 1),
-        error: false,
-      );
+  /// Replaces the add form with an unsaved draft from the scanner.
+  void applyScanDraft(MedicinePackageDraft draft) {
+    _editingMedicine = null;
+    state = MedicineEntryState(
+      name: draft.name,
+      strength: draft.strength,
+      form: draft.form,
+      quantity: draft.quantity,
+      expiryDate: draft.expiry,
+      courseStartDate: _clock.now(),
+      hasScanDraft: true,
+    );
+  }
 
   void toggleDay(int day) {
     final Set<int> days = Set<int>.of(state.days);
@@ -90,8 +97,10 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
 
   void setCourseStartDate(DateTime value) {
     final DateTime? end = state.courseEndDate;
-    final bool clearEnd = end != null && _dayOnly(end).isBefore(_dayOnly(value));
-    state = state.copyWith(courseStartDate: value, clearCourseEndDate: clearEnd);
+    final bool clearEnd =
+        end != null && _dayOnly(end).isBefore(_dayOnly(value));
+    state =
+        state.copyWith(courseStartDate: value, clearCourseEndDate: clearEnd);
   }
 
   void setCourseEndDate(DateTime? value) => state = state.copyWith(
@@ -116,7 +125,8 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
     }
   }
 
-  MedicineEntryState _stateFromMedicine(Medicine medicine) => MedicineEntryState(
+  MedicineEntryState _stateFromMedicine(Medicine medicine) =>
+      MedicineEntryState(
         name: medicine.name,
         strength: medicine.strength,
         quantity: medicine.quantity.toString(),
@@ -174,9 +184,15 @@ class MedicineEntryViewModel extends StateNotifier<MedicineEntryState> {
     final int? quantity = int.tryParse(state.quantity.trim());
     final int? alertAt = int.tryParse(state.alertAt.trim());
     final DateTime? expiry = state.expiryDate;
-    if (state.name.trim().isEmpty || state.strength.trim().isEmpty ||
-        quantity == null || quantity < 0 || alertAt == null || alertAt < 0 ||
-        expiry == null || state.isSaving) {
+    if (state.name.trim().isEmpty ||
+        state.strength.trim().isEmpty ||
+        quantity == null ||
+        quantity < 0 ||
+        alertAt == null ||
+        alertAt < 0 ||
+        expiry == null ||
+        (state.hasScanDraft && state.form.trim().isEmpty) ||
+        state.isSaving) {
       state = state.copyWith(error: true);
       return false;
     }
