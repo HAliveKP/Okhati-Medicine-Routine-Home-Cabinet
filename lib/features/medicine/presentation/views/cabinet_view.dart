@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/di/providers.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -24,6 +25,9 @@ class CabinetView extends ConsumerWidget {
       cabinetViewModelProvider.notifier,
     );
     final AppLocalizations l10n = AppLocalizations.of(context);
+    ref.watch(expiryDayProvider);
+    final now = ref.watch(clockProvider).now();
+    final warningDays = ref.watch(expiryWarningDaysProvider);
     final List<Medicine> visible = state.visibleMedicines;
     final bool showSearchEmpty = state.isSearching &&
         state.query.trim().isNotEmpty &&
@@ -36,7 +40,7 @@ class CabinetView extends ConsumerWidget {
         query: state.query,
         onQueryChanged: viewModel.setQuery,
         onBack: viewModel.closeSearch,
-        onAddMedicine: () => context.go(AppRoutes.addMedicine),
+        onAddMedicine: () => context.push(AppRoutes.addMedicine),
       );
     }
     return ColoredBox(
@@ -48,6 +52,8 @@ class CabinetView extends ConsumerWidget {
             Column(
               children: [
                 CabinetHeader(
+                  isSearching: state.isSearching,
+                  onToggleSearch: viewModel.toggleSearch,
                   query: state.query,
                   isSearching: state.isSearching,
                   onToggleSearch: viewModel.toggleSearch,
@@ -95,8 +101,8 @@ class CabinetView extends ConsumerWidget {
                                         child: AppButton(
                                           text: l10n.cabinetAdd,
                                           icon: Icons.add,
-                                          onPressed: () =>
-                                              context.go(AppRoutes.addMedicine),
+                                          onPressed: () => context
+                                              .push(AppRoutes.addMedicine),
                                         ),
                                       ),
                                       child: const SizedBox.shrink(),
@@ -112,8 +118,10 @@ class CabinetView extends ConsumerWidget {
                                     final Medicine medicine = visible[index];
                                     return MedicineCard(
                                       medicine: medicine,
-                                      onTap: () => context
-                                          .go(AppRoutes.medicine(medicine.id)),
+                                      now: now,
+                                      warningDays: warningDays,
+                                      onTap: () => context.push(
+                                          AppRoutes.medicine(medicine.id)),
                                     );
                                   },
                                 ),
@@ -125,7 +133,7 @@ class CabinetView extends ConsumerWidget {
               bottom: 16,
               child: CabinetAddButton(
                 tooltip: l10n.cabinetAdd,
-                onTap: () => context.go(AppRoutes.addMedicine),
+                onTap: () => context.push(AppRoutes.addMedicine),
               ),
             ),
           ],

@@ -1484,9 +1484,6 @@ class AppLocalizationsNe extends AppLocalizations {
       'प्याकेट पढ्न सकिएन। फेरि प्रयास गर्नुहोस् वा विवरण आफैँ भर्नुहोस्।';
 
   @override
-  String get scheduleEditorRemoveTime => 'समय हटाउनुहोस्';
-
-  @override
   String get settingsPermissionHelp => 'अनुमतिमा सहायता';
 
   @override
@@ -1494,64 +1491,126 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get permissionHelpIntro =>
-      'औषधिको सम्झना चलिरहन यी सेटिङ जाँच गर्नुहोस्।';
+      'औषधिको रिमाइन्डर समयमा पाउन फोनका यी सेटिङ जाँच्नुहोस्।';
 
   @override
-  String get permissionHelpNotificationsTitle => 'सूचनाहरू';
+  String get permissionHelpNotificationsTitle => '१. सूचना खुला गर्नुहोस्';
 
   @override
   String get permissionHelpNotificationsBody =>
-      'औषधिको सम्झना हेर्न सूचना अनुमति दिनुहोस्।';
+      'औषधि खाने समय हुँदा ओखतीले सूचना देखाउन दिनुहोस्।';
 
   @override
-  String get permissionHelpManualNotifications =>
-      'एप सेटिङ खोलेर सूचना अनुमति दिनुहोस्।';
-
-  @override
-  String get permissionHelpExactTitle => 'ठ्याक्कै समयका अलार्म';
+  String get permissionHelpExactTitle =>
+      '२. ठ्याक्कै समयमा अलार्म खुला गर्नुहोस्';
 
   @override
   String get permissionHelpExactBody =>
-      'निर्धारित समयमा सम्झनाका लागि अलार्म अनुमति दिनुहोस्।';
+      'यसले तपाईंले छानेको समयमा रिमाइन्डर बज्न मद्दत गर्छ।';
 
   @override
-  String get permissionHelpManualExact =>
-      'एप सेटिङमा अलार्म र सम्झनाको अनुमति दिनुहोस्।';
-
-  @override
-  String get permissionHelpBatteryTitle => 'ब्याट्री';
+  String get permissionHelpBatteryTitle =>
+      '३. ब्याकग्राउन्ड प्रयोग खुला गर्नुहोस्';
 
   @override
   String get permissionHelpBatteryBody =>
-      'ब्याट्री प्रतिबन्धले सम्झना ढिलो हुन सक्छ।';
+      'ब्याट्री बचतले ओखती रोक्न र रिमाइन्डर ढिला गर्न सक्छ।';
 
   @override
-  String get permissionHelpManualBattery =>
-      'Okhati को ब्याट्री सेटिङमा प्रतिबन्ध जाँच गर्नुहोस्।';
+  String get permissionHelpAllowed => 'खुला छ';
 
   @override
-  String get permissionHelpSamsung =>
-      'Samsung मा ब्याट्री सेटिङका सुत्ने एपहरू जाँच गर्नुहोस्।';
-
-  @override
-  String get permissionHelpXiaomi =>
-      'Xiaomi मा एप सेटिङको पृष्ठभूमि गतिविधि जाँच गर्नुहोस्।';
-
-  @override
-  String get permissionHelpAllowed => 'अनुमति छ';
-
-  @override
-  String get permissionHelpNotAllowed => 'अनुमति छैन';
+  String get permissionHelpNotAllowed => 'खुला छैन';
 
   @override
   String get permissionHelpCannotCheck => 'जाँच गर्न सकिएन';
 
   @override
-  String get permissionHelpChecking => 'जाँच हुँदैछ';
+  String get permissionHelpChecking => 'जाँच हुँदैछ…';
 
   @override
   String get permissionHelpOpenSettings => 'सेटिङ खोल्नुहोस्';
 
   @override
-  String get permissionHelpManualTitle => 'आफैँ गर्ने चरणहरू';
+  String get permissionHelpManualTitle => 'यो पृष्ठ नखुलेमा';
+
+  @override
+  String get permissionHelpManualNotifications =>
+      'सेटिङ खोल्नुहोस्, त्यसपछि सूचनाहरू, एप सूचना, र ओखती छान्नुहोस्। सूचना खुला गर्नुहोस्।';
+
+  @override
+  String get permissionHelpManualExact =>
+      'सेटिङ खोल्नुहोस्, एपहरू, विशेष एप पहुँच, अलार्म र रिमाइन्डर, अनि ओखती छान्नुहोस्। अनुमति दिनुहोस्।';
+
+  @override
+  String get permissionHelpManualBattery =>
+      'सेटिङ खोल्नुहोस्, एपहरू, ओखती, ब्याट्री छान्नुहोस्। त्यसपछि रोकटोक नगर्ने वा ब्याकग्राउन्ड चल्न दिने छान्नुहोस्।';
+
+  @override
+  String get permissionHelpSamsung =>
+      'Samsung सुझाव: सेटिङ → एपहरू → ओखती → ब्याट्रीमा गएर रोकटोक नगर्ने छान्नुहोस्। ब्याट्री र डिभाइस केयर → ब्याकग्राउन्ड प्रयोग सीमा पनि जाँच्नुहोस्।';
+
+  @override
+  String get permissionHelpXiaomi =>
+      'Xiaomi सुझाव: सेटिङ → एपहरू → एप व्यवस्थापन → ओखतीमा जानुहोस्। अटोस्टार्ट खुला गर्नुहोस् र ब्याट्री सेभरमा रोकटोक नगर्ने छान्नुहोस्।';
+
+  @override
+  String snoozeConfirmed(int minutes) {
+    return '$minutes मिनेटको लागि रिमाइन्डर सारियो';
+  }
+
+  @override
+  String get doseLogActualTime => 'लिएको समय दर्ता गर्नुहोस्';
+
+  @override
+  String get doseMissed => 'छुट्यो';
+
+  @override
+  String get missedBannerTitle => 'आज छुटेका खुराक';
+
+  @override
+  String missedBannerBody(int count) => '$count खुराक समयमा लिइएन';
+
+  @override
+  String get historyLoadMore => 'थप लोड गर्नुहोस्';
+
+  @override
+  String get historyNoMore => 'सम्पूर्ण इतिहास लोड भयो';
+
+  @override
+  String get historyEmpty => 'अहिलेसम्म कुनै खुराक इतिहास छैन';
+
+  @override
+  String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
+
+  @override
+  String get expiryWarningSoon => 'औषधिको म्याद छिट्टै सकिँदैछ';
+
+  @override
+  String get expiryWarningExpired => 'औषधिको म्याद सकियो';
+
+  @override
+  String get expiryWarningWindow => 'म्याद चेतावनी अवधि';
+
+  @override
+  String expiryWarningDays(int days) {
+    return '$days दिन';
+  }
+
+  @override
+  String get medicineHistoryTitle => 'औषधिको खुराक इतिहास';
+
+  @override
+  String medicineHistoryAdherence(String percent) {
+    return 'पालना: $percent%';
+  }
+
+  @override
+  String get medicineHistoryPreviousMonth => 'अघिल्लो महिना';
+
+  @override
+  String get medicineHistoryNextMonth => 'अर्को महिना';
+
+  @override
+  String get medicineHistoryEmpty => 'अहिलेसम्म खुराक दर्ता भएको छैन';
 }

@@ -173,8 +173,11 @@ void main() {
 
     expect(viewModel.state.medicine?.remindersPaused, isFalse);
     expect(viewModel.state.medicine?.resumeAt, isNull);
-    // The app-wide controller reschedules after the medicine is persisted.
-    expect(scheduler.schedules['m2'], isNull);
+    expect(scheduler.schedules['m2'], isNotNull);
+    expect(
+      scheduler.schedules['m2']!.every((date) => date.isAfter(clock.now())),
+      isTrue,
+    );
   });
 
   test(
@@ -203,9 +206,11 @@ void main() {
         '13:00',
         '15:00',
       ]);
-      // Persisting the schedule change updates the watched medicine document;
-      // the app-wide reminder controller owns OS scheduling.
-      expect(scheduler.schedules['m2'], isNull);
+      expect(scheduler.schedules['m2'], isNotNull);
+      expect(
+        scheduler.schedules['m2']!.every((date) => date.isAfter(clock.now())),
+        isTrue,
+      );
       expect(viewModel.state.medicine?.takenLast7Days, original.takenLast7Days);
       expect(
         viewModel.state.medicine?.missedLast7Days,
@@ -216,7 +221,7 @@ void main() {
         await viewModel.updateReminderTimes(<String>['13:00', '15:00']),
         isTrue,
       );
-      expect(scheduler.schedules['m2'], isNull);
+      expect(scheduler.schedules['m2'], isNotNull);
     },
   );
 

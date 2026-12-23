@@ -7,6 +7,13 @@ abstract interface class DoseActionRepository {
 
   Future<bool> recordSkipped(DoseLogRequest request);
 
+  /// Saves or updates a snooze for this dose without changing medicine stock.
+  /// Returns false when the dose has already been taken or skipped.
+  Future<bool> recordSnoozed(
+    DoseLogRequest request, {
+    required DateTime snoozedUntil,
+  });
+
   /// Reverses a taken dose and restores stock at most once.
   Future<bool> undoTaken(DoseLogRequest request);
 }

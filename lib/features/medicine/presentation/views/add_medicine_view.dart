@@ -96,7 +96,9 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                     ? l10n.addMedicineTitle
                     : l10n.medicineDetailsEdit,
                 backLabel: l10n.commonClose,
-                onBack: () => context.pop(),
+                onBack: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.cabinet),
               ),
             ),
             Expanded(
@@ -272,9 +274,11 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.medicineUpdateSuccess)),
         );
+      }
+      if (context.canPop()) {
         context.pop(true);
       } else {
-        context.pop(true);
+        context.go(AppRoutes.cabinet);
       }
     }
   }

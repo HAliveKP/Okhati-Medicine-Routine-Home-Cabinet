@@ -14,8 +14,7 @@ class InMemoryDoseActionRepository implements DoseActionRepository {
   @override
   Future<bool> recordTaken(DoseLogRequest request) async {
     final String key = _key(request);
-    final String? previousStatus = doseLogs[key]?['status'] as String?;
-    if (previousStatus == 'taken' || previousStatus == 'skipped') return false;
+    if (_isFinal(key)) return false;
     final int current = quantities[request.medicineId] ?? 0;
     if (current < request.doseAmount) {
       throw StateError('Not enough stock to record this dose.');
@@ -29,8 +28,25 @@ class InMemoryDoseActionRepository implements DoseActionRepository {
   @override
   Future<bool> recordSkipped(DoseLogRequest request) async {
     final String key = _key(request);
-    if (doseLogs.containsKey(key)) return false;
+    if (_isFinal(key)) return false;
     doseLogs[key] = _entry(request, 'skipped');
+    return true;
+  }
+
+  @override
+  Future<bool> recordSnoozed(
+    DoseLogRequest request, {
+    required DateTime snoozedUntil,
+  }) async {
+    final String key = _key(request);
+    final Map<String, Object?>? existing = doseLogs[key];
+    if (existing?['status'] == 'taken' || existing?['status'] == 'skipped') {
+      return false;
+    }
+    doseLogs[key] = <String, Object?>{
+      ..._entry(request, 'snoozed'),
+      'snoozedUntil': snoozedUntil,
+    };
     return true;
   }
 
@@ -48,14 +64,23 @@ class InMemoryDoseActionRepository implements DoseActionRepository {
   String _key(DoseLogRequest request) =>
       '${request.profileId}_${request.scheduleId}_${request.scheduledAt.toUtc().microsecondsSinceEpoch}';
 
+  bool _isFinal(String key) {
+    final String? status = doseLogs[key]?['status'] as String?;
+    return status == 'taken' || status == 'skipped';
+  }
+
   Map<String, Object?> _entry(DoseLogRequest request, String status) =>
       <String, Object?>{
         'medicineId': request.medicineId,
         'scheduleId': request.scheduleId,
         'profileId': request.profileId,
         'scheduledAt': request.scheduledAt,
+        'doseAmount': request.doseAmount,
+        if (status == 'taken')
+          'actualAt': request.takenAt ?? DateTime.now(),
         'status': status,
         'loggedAt': DateTime.now(),
         'loggedBy': request.loggedBy,
+        if (status == 'taken') 'takenAt': request.takenAt ?? DateTime.now(),
       };
 }

@@ -7,6 +7,7 @@ class DoseLogRequest {
     required this.scheduledAt,
     required this.doseAmount,
     required this.loggedBy,
+    this.takenAt,
     this.notificationTitle,
     this.notificationBody,
   });
@@ -17,6 +18,7 @@ class DoseLogRequest {
   final DateTime scheduledAt;
   final int doseAmount;
   final String loggedBy;
+  final DateTime? takenAt;
   final String? notificationTitle;
   final String? notificationBody;
 }

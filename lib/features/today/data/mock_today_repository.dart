@@ -10,6 +10,7 @@ class MockTodayRepository implements TodayRepository {
 
   final Clock _clock;
   final List<Dose> _doses = <Dose>[];
+  final Map<String, DateTime> recordedTakenAt = <String, DateTime>{};
 
   void _seed() {
     final DateTime now = _clock.now();
@@ -51,10 +52,11 @@ class MockTodayRepository implements TodayRepository {
   Future<List<Dose>> listDoses() async => List<Dose>.unmodifiable(_doses);
 
   @override
-  Future<bool> markTaken(String doseId) async {
+  Future<bool> markTaken(String doseId, {DateTime? takenAt}) async {
     final int index = _doses.indexWhere((d) => d.id == doseId);
     if (index < 0 || _doses[index].status == DoseStatus.taken) return false;
     _doses[index] = _doses[index].copyWith(status: DoseStatus.taken);
+    recordedTakenAt[doseId] = takenAt ?? _clock.now();
     return true;
   }
 

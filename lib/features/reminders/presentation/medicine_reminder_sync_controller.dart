@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 import '../../history/domain/models/dose_log.dart';
 import '../../history/domain/repositories/dose_history_repository.dart';
 import '../../medicine/domain/models/medicine.dart';
+import '../../medicine/domain/models/expiry_warning.dart';
+import '../../medicine/domain/repositories/expiry_notification_scheduler.dart';
 import '../../medicine/domain/repositories/medicine_repository.dart';
 import '../domain/models/dose_log_request.dart';
 import '../domain/repositories/notification_scheduler.dart';
@@ -19,17 +21,23 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
     required FirebaseAuth auth,
     required NotificationScheduler scheduler,
     required DateTime Function() now,
+    ExpiryNotificationScheduler? expiryScheduler,
+    int warningDays = 30,
   })  : _medicines = medicines,
         _doseHistory = doseHistory,
         _auth = auth,
         _scheduler = scheduler,
-        _now = now;
+        _now = now,
+        _expiryScheduler = expiryScheduler,
+        _warningDays = warningDays;
 
   final MedicineRepository _medicines;
   final DoseHistoryRepository _doseHistory;
   final FirebaseAuth _auth;
   final NotificationScheduler _scheduler;
   final DateTime Function() _now;
+  final ExpiryNotificationScheduler? _expiryScheduler;
+  final int _warningDays;
   StreamSubscription<List<Medicine>>? _subscription;
   Future<void> _syncQueue = Future<void>.value();
 
@@ -45,8 +53,10 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
     );
   }
 
-  Future<bool> requestPermissions() =>
+  Future<bool> requestNotificationsPermission() =>
       _scheduler.requestPermissions();
+
+  Future<bool> requestPermissions() => requestNotificationsPermission();
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -83,6 +93,14 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
     if (userId == null) {
       await _scheduler.cancelAll();
       return;
+    }
+    // Expiry alerts are independent of dose history and dose scheduling.
+    try {
+      await _expiryScheduler?.replaceExpiryWarnings(
+        planExpiryWarnings(savedMedicines, now: now, warningDays: _warningDays),
+      );
+    } on Object catch (error) {
+      debugPrint('Expiry warnings could not be scheduled: $error');
     }
 
     final Map<String, Medicine> activeMedicines = <String, Medicine>{};

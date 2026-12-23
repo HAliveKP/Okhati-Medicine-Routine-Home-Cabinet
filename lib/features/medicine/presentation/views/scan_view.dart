@@ -90,18 +90,24 @@ class _ScanViewState extends ConsumerState<ScanView>
                     icon: const Icon(Icons.close),
                   ),
                   Expanded(
-                      child: Text(l10n.scanTitle,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleLarge
-                              ?.copyWith(color: AppColors.surface))),
+                    child: Text(
+                      l10n.scanTitle,
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(color: AppColors.surface),
+                    ),
+                  ),
                 ]),
                 Expanded(
                   child: Center(
                     child: message != null
-                        ? Text(message,
+                        ? Text(
+                            message,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: AppColors.surface))
+                            style:
+                                const TextStyle(color: AppColors.surface),
+                          )
                         : camera != null &&
                                 camera.value.isInitialized &&
                                 state.status == PackageScanStatus.ready
@@ -116,32 +122,36 @@ class _ScanViewState extends ConsumerState<ScanView>
                   AppButton(text: l10n.commonRetry, onPressed: model.retry)
                 else
                   Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        IconButton(
-                          tooltip: l10n.scanFlash,
-                          onPressed: state.status == PackageScanStatus.ready
-                              ? model.toggleFlash
-                              : null,
-                          icon: Icon(
-                              state.flash ? Icons.flash_on : Icons.flash_off,
-                              color: AppColors.surface),
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      IconButton(
+                        tooltip: l10n.scanFlash,
+                        onPressed: state.status == PackageScanStatus.ready
+                            ? model.toggleFlash
+                            : null,
+                        icon: Icon(
+                          state.flash ? Icons.flash_on : Icons.flash_off,
+                          color: AppColors.surface,
                         ),
-                        IconButton.filled(
-                          tooltip: l10n.scanCapture,
-                          onPressed: state.status == PackageScanStatus.ready
-                              ? capture
-                              : null,
-                          icon: const Icon(Icons.camera_alt),
-                        ),
-                      ]),
+                      ),
+                      IconButton.filled(
+                        tooltip: l10n.scanCapture,
+                        onPressed: state.status == PackageScanStatus.ready
+                            ? capture
+                            : null,
+                        icon: const Icon(Icons.camera_alt),
+                      ),
+                    ],
+                  ),
                 const SizedBox(height: AppSpacing.m),
                 TextButton(
                   onPressed: state.status == PackageScanStatus.processing
                       ? null
                       : () => context.go(AppRoutes.addMedicine),
-                  child: Text(l10n.scanManualEntry,
-                      style: const TextStyle(color: AppColors.surface)),
+                  child: Text(
+                    l10n.scanManualEntry,
+                    style: const TextStyle(color: AppColors.surface),
+                  ),
                 ),
               ],
             ),

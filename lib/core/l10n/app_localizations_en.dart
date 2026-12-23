@@ -1487,9 +1487,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The package could not be read. Try again or enter details manually.';
 
   @override
-  String get scheduleEditorRemoveTime => 'Remove time';
-
-  @override
   String get settingsPermissionHelp => 'Permission help';
 
   @override
@@ -1497,48 +1494,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionHelpIntro =>
-      'Check these settings to keep medicine reminders working.';
+      'Check these phone settings so medicine reminders can reach you on time.';
 
   @override
-  String get permissionHelpNotificationsTitle => 'Notifications';
+  String get permissionHelpNotificationsTitle => '1. Allow notifications';
 
   @override
   String get permissionHelpNotificationsBody =>
-      'Allow notifications to see medicine reminders.';
+      'Let Okhati show a reminder when it is time for a medicine.';
 
   @override
-  String get permissionHelpManualNotifications =>
-      'Open app settings and allow notifications.';
-
-  @override
-  String get permissionHelpExactTitle => 'Exact alarms';
+  String get permissionHelpExactTitle => '2. Allow exact alarms';
 
   @override
   String get permissionHelpExactBody =>
-      'Allow alarms to deliver reminders at the scheduled time.';
+      'This lets reminders ring at the time you chose.';
 
   @override
-  String get permissionHelpManualExact =>
-      'Open app settings and allow alarms and reminders.';
-
-  @override
-  String get permissionHelpBatteryTitle => 'Battery';
+  String get permissionHelpBatteryTitle => '3. Allow background use';
 
   @override
   String get permissionHelpBatteryBody =>
-      'Battery restrictions can delay reminders.';
-
-  @override
-  String get permissionHelpManualBattery =>
-      'Open battery settings for Okhati and review restrictions.';
-
-  @override
-  String get permissionHelpSamsung =>
-      'On Samsung, review sleeping apps in battery settings.';
-
-  @override
-  String get permissionHelpXiaomi =>
-      'On Xiaomi, review background activity in app settings.';
+      'Battery saving can pause Okhati and delay reminders.';
 
   @override
   String get permissionHelpAllowed => 'Allowed';
@@ -1547,14 +1524,101 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionHelpNotAllowed => 'Not allowed';
 
   @override
-  String get permissionHelpCannotCheck => 'Cannot check';
+  String get permissionHelpCannotCheck => 'Can\'t check';
 
   @override
-  String get permissionHelpChecking => 'Checking';
+  String get permissionHelpChecking => 'Checking…';
 
   @override
   String get permissionHelpOpenSettings => 'Open settings';
 
   @override
-  String get permissionHelpManualTitle => 'Manual steps';
+  String get permissionHelpManualTitle => 'If this page did not open';
+
+  @override
+  String get permissionHelpManualNotifications =>
+      'Open Settings, then Notifications, App notifications, and Okhati. Turn notifications on.';
+
+  @override
+  String get permissionHelpManualExact =>
+      'Open Settings, Apps, Special app access, Alarms & reminders, and Okhati. Allow alarms and reminders.';
+
+  @override
+  String get permissionHelpManualBattery =>
+      'Open Settings, Apps, Okhati, Battery, then choose Unrestricted or Allow background activity.';
+
+  @override
+  String get permissionHelpSamsung =>
+      'Samsung tip: Settings → Apps → Okhati → Battery. Choose Unrestricted. Also check Battery and device care → Background usage limits.';
+
+  @override
+  String get permissionHelpXiaomi =>
+      'Xiaomi tip: Settings → Apps → Manage apps → Okhati. Turn on Autostart, then set Battery saver to No restrictions.';
+
+  @override
+  String snoozeConfirmed(int minutes) {
+    return 'Reminder snoozed for $minutes minutes';
+  }
+
+  @override
+  String get doseLogActualTime => 'Log actual time';
+
+  @override
+  String get doseMissed => 'Missed';
+
+  @override
+  String get missedBannerTitle => 'Missed doses today';
+
+  @override
+  String missedBannerBody(int count) =>
+      '$count dose(s) were not taken on time';
+
+  @override
+  String get historyLoadMore => 'Load more';
+
+  @override
+  String get historyNoMore => 'All history loaded';
+
+  @override
+  String get historyEmpty => 'No dose history yet';
+
+  @override
+  String get scheduleEditorRemoveTime => 'Remove reminder time';
+
+  @override
+  String get expiryWarningSoon => 'Medicine expiring soon';
+
+  @override
+  String get expiryWarningExpired => 'Medicine expired';
+
+  @override
+  String get expiryWarningWindow => 'Expiry warning window';
+
+  @override
+  String expiryWarningDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medicineHistoryTitle => 'Medicine dose history';
+
+  @override
+  String medicineHistoryAdherence(String percent) {
+    return 'Adherence: $percent%';
+  }
+
+  @override
+  String get medicineHistoryPreviousMonth => 'Previous month';
+
+  @override
+  String get medicineHistoryNextMonth => 'Next month';
+
+  @override
+  String get medicineHistoryEmpty => 'No recorded doses yet';
 }

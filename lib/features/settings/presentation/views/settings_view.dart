@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/providers.dart';
+import '../../../../core/settings/domain/app_preferences.dart';
 import '../../../../core/constants/spacing.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
@@ -19,6 +20,7 @@ class SettingsView extends ConsumerWidget {
     final Locale current = ref.watch(localeProvider);
     final bool largeText = ref.watch(textScaleProvider) > 1.0;
     final bool highContrast = ref.watch(highContrastProvider);
+    final int warningDays = ref.watch(expiryWarningDaysProvider);
     final AppSettingsController settings = ref.read(
       appSettingsControllerProvider,
     );
@@ -119,6 +121,24 @@ class SettingsView extends ConsumerWidget {
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.go(AppRoutes.deleteAccount),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.l),
+                    Text(l10n.expiryWarningWindow, style: AppTypography.meta),
+                    Material(
+                      color: AppColors.background,
+                      child: Wrap(
+                        spacing: AppSpacing.s,
+                        children: [
+                          for (final days
+                              in AppPreferences.expiryWarningOptions)
+                            ChoiceChip(
+                              label: Text(l10n.expiryWarningDays(days)),
+                              selected: warningDays == days,
+                              onSelected: (_) =>
+                                  settings.setExpiryWarningDays(days),
+                            ),
+                        ],
                       ),
                     ),
                   ],

@@ -47,7 +47,7 @@ class ReminderHelpView extends ConsumerWidget {
                 onPressed: () async {
                   final sync = ref.read(medicineReminderSyncControllerProvider);
                   if (sync != null) {
-                    await sync.requestPermissions();
+                    await sync.requestNotificationsPermission();
                   } else {
                     await ref
                         .read(notificationSchedulerProvider)

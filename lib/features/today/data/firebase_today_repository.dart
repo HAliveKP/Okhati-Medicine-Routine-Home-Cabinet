@@ -63,12 +63,17 @@ class FirebaseTodayRepository
                     log.snoozedUntil!.isAfter(now)
                 ? log.snoozedUntil
                 : null;
-        final DoseStatus status = log?.status == history.DoseStatus.taken ||
-                log?.status == history.DoseStatus.skipped
-            ? DoseStatus.taken
-            : (snoozedUntil ?? scheduledAt).isAfter(now)
-                ? DoseStatus.upcoming
-                : DoseStatus.due;
+        final DoseStatus status;
+        if (log?.status == history.DoseStatus.taken ||
+            log?.status == history.DoseStatus.skipped) {
+          status = DoseStatus.taken;
+        } else if (log?.status == history.DoseStatus.missed) {
+          status = DoseStatus.missed;
+        } else if ((snoozedUntil ?? scheduledAt).isAfter(now)) {
+          status = DoseStatus.upcoming;
+        } else {
+          status = DoseStatus.due;
+        }
         doses.add(
           Dose(
             id: doseId,
@@ -78,6 +83,7 @@ class FirebaseTodayRepository
             doseLabel: _doseLabel(medicine),
             scheduledAt: scheduledAt,
             snoozedUntil: snoozedUntil,
+            doseAmount: medicine.doseAmount,
             status: status,
           ),
         );
@@ -94,7 +100,7 @@ class FirebaseTodayRepository
   }
 
   @override
-  Future<bool> markTaken(String doseId) async {
+  Future<bool> markTaken(String doseId, {DateTime? takenAt}) async {
     final List<Dose> doses = await listDoses();
     Dose? dose;
     for (final Dose candidate in doses) {
@@ -120,6 +126,7 @@ class FirebaseTodayRepository
         scheduledAt: dose.scheduledAt,
         doseAmount: medicine.doseAmount,
         loggedBy: profileId,
+        takenAt: takenAt,
       ),
     );
   }
@@ -139,14 +146,13 @@ class FirebaseTodayRepository
     if (dose == null || dose.status != DoseStatus.taken) return false;
     final Medicine? medicine =
         await medicineRepository.getMedicine(dose.medicineId);
-    if (medicine == null) return false;
     return doseActions.undoTaken(
       DoseLogRequest(
         medicineId: dose.medicineId,
         scheduleId: dose.id,
         profileId: profileId,
         scheduledAt: dose.scheduledAt,
-        doseAmount: medicine.doseAmount,
+        doseAmount: medicine?.doseAmount ?? 1,
         loggedBy: profileId,
       ),
     );

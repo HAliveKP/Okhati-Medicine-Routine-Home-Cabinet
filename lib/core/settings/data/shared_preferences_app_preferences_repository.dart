@@ -9,6 +9,7 @@ class SharedPreferencesAppPreferencesRepository
   static const _scale = 'app.textScale';
   static const _contrast = 'app.highContrast';
   static const _alarmSoundEnabled = 'app.alarmSoundEnabled';
+  static const _expiryWarningDays = 'app.expiryWarningDays';
 
   @override
   Future<AppPreferences> load() async => AppPreferences(
@@ -16,6 +17,11 @@ class SharedPreferencesAppPreferencesRepository
         textScale: preferences.getDouble(_scale) ?? 1,
         highContrast: preferences.getBool(_contrast) ?? false,
         alarmSoundEnabled: preferences.getBool(_alarmSoundEnabled) ?? true,
+        expiryWarningDays: AppPreferences.expiryWarningOptions.contains(
+          preferences.getInt(_expiryWarningDays),
+        )
+            ? preferences.getInt(_expiryWarningDays)!
+            : 30,
       );
 
   @override
@@ -24,5 +30,6 @@ class SharedPreferencesAppPreferencesRepository
     await preferences.setDouble(_scale, value.textScale);
     await preferences.setBool(_contrast, value.highContrast);
     await preferences.setBool(_alarmSoundEnabled, value.alarmSoundEnabled);
+    await preferences.setInt(_expiryWarningDays, value.expiryWarningDays);
   }
 }

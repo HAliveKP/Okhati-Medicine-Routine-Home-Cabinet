@@ -9,7 +9,6 @@ import '../../features/history/presentation/history_provider.dart';
 import '../../features/medicine/data/firebase_medicine_repository.dart';
 import '../utils/clock.dart';
 import '../../features/medicine/domain/repositories/medicine_repository.dart';
-import '../../features/reminders/data/mock_reminder_scheduler.dart';
 import '../../features/reminders/domain/reminder_scheduler.dart';
 import '../../features/today/data/firebase_today_repository.dart';
 import '../../features/today/domain/repositories/today_repository.dart';
@@ -17,7 +16,10 @@ import '../settings/domain/app_preferences.dart';
 import '../settings/data/shared_preferences_app_preferences_repository.dart';
 import '../../features/reminders/domain/repositories/notification_scheduler.dart';
 import '../../features/reminders/data/local_notification_scheduler.dart';
+import '../../features/reminders/data/firebase_dose_action_repository.dart';
+import '../../features/reminders/presentation/reminder_action_handler.dart';
 import '../../features/reminders/presentation/medicine_reminder_sync_controller.dart';
+import '../../features/reminders/data/missed_dose_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Provides the app clock. Tests override with [FakeClock] via
@@ -38,10 +40,20 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 final authUserProvider = StreamProvider<User?>(
   (ref) => FirebaseAuth.instance.authStateChanges(),
 );
-final notificationSchedulerProvider = Provider<NotificationScheduler>(
+final localNotificationSchedulerProvider = Provider<LocalNotificationScheduler>(
   (ref) => LocalNotificationScheduler(
     FlutterLocalNotificationsPlugin(),
     ref.watch(clockProvider),
+  ),
+);
+final notificationSchedulerProvider = Provider<NotificationScheduler>(
+  (ref) => ref.watch(localNotificationSchedulerProvider),
+);
+final reminderActionHandlerProvider = Provider<ReminderActionHandler>(
+  (ref) => ReminderActionHandler(
+    FirebaseDoseActionRepository(clock: ref.watch(clockProvider)),
+    ref.watch(notificationSchedulerProvider),
+    clock: ref.watch(clockProvider),
   ),
 );
 final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
@@ -49,7 +61,24 @@ final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
 /// Text scale factor (1.0 = normal, 1.5 = 150%). Settings writes to this.
 final textScaleProvider = StateProvider<double>((ref) => 1.0);
 final highContrastProvider = StateProvider<bool>((ref) => false);
-final alarmSoundEnabledProvider = StateProvider<bool>((ref) => true);
+final expiryWarningDaysProvider = StateProvider<int>((ref) => 30);
+
+/// Refresh date-based status when the local calendar day changes.
+final expiryDayProvider = StreamProvider.autoDispose<DateTime>((ref) {
+  final clock = ref.watch(clockProvider);
+  return Stream<DateTime>.multi((controller) {
+    Timer? timer;
+    void emit() {
+      final now = clock.now();
+      controller.add(DateTime(now.year, now.month, now.day));
+      final next = DateTime(now.year, now.month, now.day + 1);
+      timer = Timer(next.difference(now), emit);
+    }
+
+    emit();
+    controller.onCancel = () => timer?.cancel();
+  });
+});
 final profileNameProvider = Provider<String>(
   (ref) {
     try {
@@ -74,12 +103,15 @@ class AppSettingsController {
   final Ref _ref;
   Future<void> _persist() async {
     try {
-      await _ref.read(appPreferencesRepositoryProvider).save(AppPreferences(
-            languageCode: _ref.read(localeProvider).languageCode,
-            textScale: _ref.read(textScaleProvider),
-            highContrast: _ref.read(highContrastProvider),
-            alarmSoundEnabled: _ref.read(alarmSoundEnabledProvider),
-          ));
+      final repository = _ref.read(appPreferencesRepositoryProvider);
+      final previous = await repository.load();
+      await repository.save(AppPreferences(
+        languageCode: _ref.read(localeProvider).languageCode,
+        textScale: _ref.read(textScaleProvider),
+        highContrast: _ref.read(highContrastProvider),
+        alarmSoundEnabled: previous.alarmSoundEnabled,
+        expiryWarningDays: _ref.read(expiryWarningDaysProvider),
+      ));
     } on StateError {
       // The app root supplies SharedPreferences; isolated provider tests may
       // exercise live setting state without platform storage.
@@ -112,8 +144,9 @@ class AppSettingsController {
     unawaited(_persist());
   }
 
-  void setAlarmSoundEnabled(bool enabled) {
-    _ref.read(alarmSoundEnabledProvider.notifier).state = enabled;
+  void setExpiryWarningDays(int days) {
+    if (!AppPreferences.expiryWarningOptions.contains(days)) return;
+    _ref.read(expiryWarningDaysProvider.notifier).state = days;
     unawaited(_persist());
   }
 }
@@ -123,12 +156,18 @@ final appSettingsControllerProvider = Provider<AppSettingsController>(
 );
 
 final reminderSchedulerProvider = Provider<ReminderScheduler>(
-  (ref) => MockReminderScheduler(),
+  (ref) => ref.watch(localNotificationSchedulerProvider),
 );
 
 /// Each signed-in user's medicine cabinet is stored in their Firestore record.
 final medicineRepositoryProvider = Provider<MedicineRepository>(
-  (ref) => FirebaseMedicineRepository(clock: ref.watch(clockProvider)),
+  (ref) {
+    ref.watch(expiryDayProvider);
+    return FirebaseMedicineRepository(
+      clock: ref.watch(clockProvider),
+      warningDays: ref.watch(expiryWarningDaysProvider),
+    );
+  },
 );
 
 /// Today repository binding.
@@ -139,3 +178,12 @@ final todayRepositoryProvider = Provider<TodayRepository>((ref) {
     doseHistoryRepository: ref.watch(historyRepositoryProvider),
   );
 });
+
+/// Service that checks for and writes missed dose records.
+/// Returns null when Firebase is not yet initialized (e.g., in isolated tests).
+final missedDoseServiceProvider = Provider<MissedDoseService?>(
+  (ref) => MissedDoseService(
+    medicineRepository: ref.watch(medicineRepositoryProvider),
+    doseHistoryRepository: ref.watch(historyRepositoryProvider),
+  ),
+);

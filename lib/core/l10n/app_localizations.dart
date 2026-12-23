@@ -2822,155 +2822,48 @@ abstract class AppLocalizations {
   /// **'Privacy and data'**
   String get settingsPrivacyNotice;
 
-  /// No description provided for @scanPermissionDenied.
-  ///
-  /// In en, this message translates to:
-  /// **'Camera permission was denied. Allow camera access and retry, or enter details manually.'**
   String get scanPermissionDenied;
-
-  /// No description provided for @scanCameraUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Package scanning requires an Android camera. You can enter details manually.'**
   String get scanCameraUnavailable;
-
-  /// No description provided for @scanNoText.
-  ///
-  /// In en, this message translates to:
-  /// **'No usable package text was found. Try again or enter details manually.'**
   String get scanNoText;
-
-  /// No description provided for @scanFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'The package could not be read. Try again or enter details manually.'**
   String get scanFailed;
-
-  /// No description provided for @scheduleEditorRemoveTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove time'**
-  String get scheduleEditorRemoveTime;
-
-  /// No description provided for @settingsPermissionHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Permission help'**
   String get settingsPermissionHelp;
-
-  /// No description provided for @permissionHelpTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Permission help'**
   String get permissionHelpTitle;
-
-  /// No description provided for @permissionHelpIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Check these settings to keep medicine reminders working.'**
   String get permissionHelpIntro;
-
-  /// No description provided for @permissionHelpNotificationsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications'**
   String get permissionHelpNotificationsTitle;
-
-  /// No description provided for @permissionHelpNotificationsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow notifications to see medicine reminders.'**
   String get permissionHelpNotificationsBody;
-
-  /// No description provided for @permissionHelpManualNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Open app settings and allow notifications.'**
   String get permissionHelpManualNotifications;
-
-  /// No description provided for @permissionHelpExactTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Exact alarms'**
   String get permissionHelpExactTitle;
-
-  /// No description provided for @permissionHelpExactBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow alarms to deliver reminders at the scheduled time.'**
   String get permissionHelpExactBody;
-
-  /// No description provided for @permissionHelpManualExact.
-  ///
-  /// In en, this message translates to:
-  /// **'Open app settings and allow alarms and reminders.'**
   String get permissionHelpManualExact;
-
-  /// No description provided for @permissionHelpBatteryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Battery'**
   String get permissionHelpBatteryTitle;
-
-  /// No description provided for @permissionHelpBatteryBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Battery restrictions can delay reminders.'**
   String get permissionHelpBatteryBody;
-
-  /// No description provided for @permissionHelpManualBattery.
-  ///
-  /// In en, this message translates to:
-  /// **'Open battery settings for Okhati and review restrictions.'**
   String get permissionHelpManualBattery;
-
-  /// No description provided for @permissionHelpSamsung.
-  ///
-  /// In en, this message translates to:
-  /// **'On Samsung, review sleeping apps in battery settings.'**
   String get permissionHelpSamsung;
-
-  /// No description provided for @permissionHelpXiaomi.
-  ///
-  /// In en, this message translates to:
-  /// **'On Xiaomi, review background activity in app settings.'**
   String get permissionHelpXiaomi;
-
-  /// No description provided for @permissionHelpAllowed.
-  ///
-  /// In en, this message translates to:
-  /// **'Allowed'**
   String get permissionHelpAllowed;
-
-  /// No description provided for @permissionHelpNotAllowed.
-  ///
-  /// In en, this message translates to:
-  /// **'Not allowed'**
   String get permissionHelpNotAllowed;
-
-  /// No description provided for @permissionHelpCannotCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Cannot check'**
   String get permissionHelpCannotCheck;
-
-  /// No description provided for @permissionHelpChecking.
-  ///
-  /// In en, this message translates to:
-  /// **'Checking'**
   String get permissionHelpChecking;
-
-  /// No description provided for @permissionHelpOpenSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Open settings'**
   String get permissionHelpOpenSettings;
-
-  /// No description provided for @permissionHelpManualTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Manual steps'**
   String get permissionHelpManualTitle;
+  String snoozeConfirmed(int minutes);
+  String get doseLogActualTime;
+  String get doseMissed;
+  String get missedBannerTitle;
+  String missedBannerBody(int count);
+  String get historyLoadMore;
+  String get historyNoMore;
+  String get historyEmpty;
+  String get scheduleEditorRemoveTime;
+  String get expiryWarningSoon;
+  String get expiryWarningExpired;
+  String get expiryWarningWindow;
+  String expiryWarningDays(int days);
+  String get medicineHistoryTitle;
+  String medicineHistoryAdherence(String percent);
+  String get medicineHistoryPreviousMonth;
+  String get medicineHistoryNextMonth;
+  String get medicineHistoryEmpty;
 }
 
 class _AppLocalizationsDelegate

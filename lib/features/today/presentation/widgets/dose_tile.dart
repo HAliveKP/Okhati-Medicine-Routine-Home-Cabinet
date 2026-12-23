@@ -9,7 +9,7 @@ import '../../../../core/widgets/status_chip.dart';
 import '../../../reminder/presentation/widgets/taken_button_widget.dart';
 
 /// Where a dose sits in today's routine.
-enum DoseTileStatus { taken, due, upcoming }
+enum DoseTileStatus { taken, due, upcoming, missed }
 
 /// Today-specific dose card composed from shared controls.
 class DoseTile extends StatelessWidget {
@@ -151,6 +151,12 @@ class DoseTile extends StatelessWidget {
             label: l10n.doseUpcoming,
             color: AppColors.textSecondary,
             backgroundColor: AppColors.line,
+          ),
+        DoseTileStatus.missed => StatusChip(
+            icon: Icons.warning_amber_outlined,
+            label: l10n.doseMissed,
+            color: AppColors.statusExpiring,
+            backgroundColor: AppColors.statusExpiringBackground,
           ),
       };
 }
