@@ -83,8 +83,6 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
 
   Future<bool> requestPermissions() => _scheduler.requestPermissions();
 
-  Future<bool> requestPermissions() => requestNotificationsPermission();
-
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
