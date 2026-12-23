@@ -2809,6 +2809,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy and data'**
   String get settingsPrivacyNotice;
+
+  /// No description provided for @settingsPermissionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder help'**
+  String get settingsPermissionHelp;
+
+  /// No description provided for @permissionHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder help'**
+  String get permissionHelpTitle;
+
+  /// No description provided for @permissionHelpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Check these phone settings so medicine reminders can reach you on time.'**
+  String get permissionHelpIntro;
+
+  /// No description provided for @permissionHelpNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Allow notifications'**
+  String get permissionHelpNotificationsTitle;
+
+  /// No description provided for @permissionHelpNotificationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Let Okhati show a reminder when it is time for a medicine.'**
+  String get permissionHelpNotificationsBody;
+
+  /// No description provided for @permissionHelpExactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Allow exact alarms'**
+  String get permissionHelpExactTitle;
+
+  /// No description provided for @permissionHelpExactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This lets reminders ring at the time you chose.'**
+  String get permissionHelpExactBody;
+
+  /// No description provided for @permissionHelpBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Allow background use'**
+  String get permissionHelpBatteryTitle;
+
+  /// No description provided for @permissionHelpBatteryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery saving can pause Okhati and delay reminders.'**
+  String get permissionHelpBatteryBody;
+
+  /// No description provided for @permissionHelpAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get permissionHelpAllowed;
+
+  /// No description provided for @permissionHelpNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed'**
+  String get permissionHelpNotAllowed;
+
+  /// No description provided for @permissionHelpCannotCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t check'**
+  String get permissionHelpCannotCheck;
+
+  /// No description provided for @permissionHelpChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get permissionHelpChecking;
+
+  /// No description provided for @permissionHelpOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get permissionHelpOpenSettings;
+
+  /// No description provided for @permissionHelpManualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If this page did not open'**
+  String get permissionHelpManualTitle;
+
+  /// No description provided for @permissionHelpManualNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings, then Notifications, App notifications, and Okhati. Turn notifications on.'**
+  String get permissionHelpManualNotifications;
+
+  /// No description provided for @permissionHelpManualExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings, Apps, Special app access, Alarms & reminders, and Okhati. Allow alarms and reminders.'**
+  String get permissionHelpManualExact;
+
+  /// No description provided for @permissionHelpManualBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings, Apps, Okhati, Battery, then choose Unrestricted or Allow background activity.'**
+  String get permissionHelpManualBattery;
+
+  /// No description provided for @permissionHelpSamsung.
+  ///
+  /// In en, this message translates to:
+  /// **'Samsung tip: Settings → Apps → Okhati → Battery. Choose Unrestricted. Also check Battery and device care → Background usage limits.'**
+  String get permissionHelpSamsung;
+
+  /// No description provided for @permissionHelpXiaomi.
+  ///
+  /// In en, this message translates to:
+  /// **'Xiaomi tip: Settings → Apps → Manage apps → Okhati. Turn on Autostart, then set Battery saver to No restrictions.'**
+  String get permissionHelpXiaomi;
 }
 
 class _AppLocalizationsDelegate

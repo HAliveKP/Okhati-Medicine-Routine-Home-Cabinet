@@ -29,7 +29,9 @@ class ScanView extends ConsumerWidget {
               _ScanHeader(
                 title: l10n.scanTitle,
                 closeLabel: l10n.commonClose,
-                onClose: () => context.pop(),
+                onClose: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.addMedicine),
               ),
               const SizedBox(height: AppSpacing.l),
               Expanded(
@@ -121,7 +123,9 @@ class ScanView extends ConsumerWidget {
                   _ScanControl(
                     icon: Icons.edit_outlined,
                     label: l10n.scanManualEntry,
-                    onTap: () => context.pop(),
+                    onTap: () => context.canPop()
+                        ? context.pop()
+                        : context.go(AppRoutes.addMedicine),
                   ),
                 ],
               ),

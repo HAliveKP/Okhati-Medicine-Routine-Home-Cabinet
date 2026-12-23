@@ -82,9 +82,10 @@ class TodayViewModel extends StateNotifier<TodayState> {
   Future<bool> undoTaken(String doseId) async {
     if (!_undoPending.add(doseId)) return false;
     try {
-      final undoRepository = todayRepository;
+      final TodayRepository undoRepository = todayRepository;
       if (undoRepository is! UndoDoseRepository) return false;
-      final bool undone = await undoRepository.undoTaken(doseId);
+      final bool undone =
+          await (undoRepository as UndoDoseRepository).undoTaken(doseId);
       if (undone && todayRepository is! AtomicDoseInventoryRepository) {
         final Dose? dose = _doseById(doseId);
         final Medicine? medicine = dose == null

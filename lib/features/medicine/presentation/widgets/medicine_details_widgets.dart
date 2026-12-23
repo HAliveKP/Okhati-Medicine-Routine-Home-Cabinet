@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/sizes.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/date_format.dart';
@@ -30,7 +31,9 @@ class MedicineDetailsHeader extends StatelessWidget {
         child: Row(
           children: [
             IconButton(
-              onPressed: () => context.pop(),
+              onPressed: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.cabinet),
               tooltip: l10n.commonBack,
               icon: const Icon(Icons.arrow_back_ios_new, size: 20),
               color: AppColors.textPrimary,

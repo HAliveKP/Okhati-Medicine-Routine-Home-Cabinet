@@ -124,9 +124,10 @@ class FirebaseTodayRepository
   Future<bool> undoTaken(String doseId) async {
     final String? profileId = auth.currentUser?.uid;
     if (profileId == null) return false;
-    final repository = doseHistoryRepository;
+    final DoseHistoryRepository repository = doseHistoryRepository;
     if (repository is! UndoDoseHistoryRepository) return false;
-    return repository.undoDoseAsTaken(profileId: profileId, doseId: doseId);
+    return (repository as UndoDoseHistoryRepository)
+        .undoDoseAsTaken(profileId: profileId, doseId: doseId);
   }
 
   @override

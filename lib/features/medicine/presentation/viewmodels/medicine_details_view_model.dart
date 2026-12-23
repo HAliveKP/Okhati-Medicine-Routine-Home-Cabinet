@@ -79,7 +79,9 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
       state = state.copyWith(isLoading: false, medicine: medicine);
       if (repository is InventoryRepository) {
         state = state.copyWith(
-            inventoryEvents: await repository.inventoryEvents(medicineId));
+          inventoryEvents: await (repository as InventoryRepository)
+              .inventoryEvents(medicineId),
+        );
       }
     } catch (_) {
       state = state.copyWith(isLoading: false, hasError: true);

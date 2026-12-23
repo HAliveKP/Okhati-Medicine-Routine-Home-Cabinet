@@ -36,7 +36,7 @@ class CabinetView extends ConsumerWidget {
         query: state.query,
         onQueryChanged: viewModel.setQuery,
         onBack: viewModel.closeSearch,
-        onAddMedicine: () => context.go(AppRoutes.addMedicine),
+        onAddMedicine: () => context.push(AppRoutes.addMedicine),
       );
     }
     return ColoredBox(
@@ -96,7 +96,7 @@ class CabinetView extends ConsumerWidget {
                                           text: l10n.cabinetAdd,
                                           icon: Icons.add,
                                           onPressed: () =>
-                                              context.go(AppRoutes.addMedicine),
+                                              context.push(AppRoutes.addMedicine),
                                         ),
                                       ),
                                       child: const SizedBox.shrink(),
@@ -113,7 +113,7 @@ class CabinetView extends ConsumerWidget {
                                     return MedicineCard(
                                       medicine: medicine,
                                       onTap: () => context
-                                          .go(AppRoutes.medicine(medicine.id)),
+                                          .push(AppRoutes.medicine(medicine.id)),
                                     );
                                   },
                                 ),
@@ -125,7 +125,7 @@ class CabinetView extends ConsumerWidget {
               bottom: 16,
               child: CabinetAddButton(
                 tooltip: l10n.cabinetAdd,
-                onTap: () => context.go(AppRoutes.addMedicine),
+                onTap: () => context.push(AppRoutes.addMedicine),
               ),
             ),
           ],
