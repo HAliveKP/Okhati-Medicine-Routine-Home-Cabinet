@@ -1046,6 +1046,24 @@ abstract class AppLocalizations {
   /// **'Log out'**
   String get settingsLogOut;
 
+  /// No description provided for @settingsSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get settingsSignedIn;
+
+  /// No description provided for @settingsLogOutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get settingsLogOutConfirmTitle;
+
+  /// No description provided for @settingsLogOutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders on this phone will stop until you sign in again.'**
+  String get settingsLogOutConfirmBody;
+
   /// No description provided for @settingsDeleteAccount.
   ///
   /// In en, this message translates to:
@@ -1277,20 +1295,14 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding1Title.
   ///
   /// In en, this message translates to:
-  /// **'Know what to take today'**
+  /// **'Never miss a dose'**
   String get onboarding1Title;
 
   /// No description provided for @onboarding2Title.
   ///
   /// In en, this message translates to:
-  /// **'See what is in your cabinet'**
+  /// **'Care for your family'**
   String get onboarding2Title;
-
-  /// No description provided for @onboarding3Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Share with family, safely'**
-  String get onboarding3Title;
 
   /// No description provided for @languageTitle.
   ///
@@ -1355,20 +1367,14 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding1Body.
   ///
   /// In en, this message translates to:
-  /// **'One simple Today screen shows every dose, what you already took, and what is coming next.'**
+  /// **'Scan or type your medicine once. Okhati reminds you at the right time.'**
   String get onboarding1Body;
 
   /// No description provided for @onboarding2Body.
   ///
   /// In en, this message translates to:
-  /// **'Track how much is left, get a low-stock warning, and never use an expired medicine by mistake.'**
+  /// **'See your parents’ doses and get told when one is missed.'**
   String get onboarding2Body;
-
-  /// No description provided for @onboarding3Body.
-  ///
-  /// In en, this message translates to:
-  /// **'Help a parent stay on track. See their doses and get an alert if one is missed.'**
-  String get onboarding3Body;
 
   /// No description provided for @onboardingGetStarted.
   ///
@@ -1495,6 +1501,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get authSignIn;
+
+  /// No description provided for @authSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get authSignOut;
 
   /// No description provided for @authContinueGoogle.
   ///

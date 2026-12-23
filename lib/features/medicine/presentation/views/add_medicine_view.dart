@@ -95,7 +95,13 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                     ? l10n.addMedicineTitle
                     : l10n.medicineDetailsEdit,
                 backLabel: l10n.commonClose,
-                onBack: () => context.pop(),
+                onBack: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go(AppRoutes.cabinet);
+                  }
+                },
               ),
             ),
             Expanded(
@@ -107,7 +113,7 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                   AppSpacing.l,
                 ),
                 children: [
-                  _ScanCallout(onTap: () => context.go(AppRoutes.scan)),
+                  _ScanCallout(onTap: () => context.push(AppRoutes.scan)),
                   if (widget.medicineId != null &&
                       state.editingMedicineId != null) ...[
                     const SizedBox(height: AppSpacing.l),

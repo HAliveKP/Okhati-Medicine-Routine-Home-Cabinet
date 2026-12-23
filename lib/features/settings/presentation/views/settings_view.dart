@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/providers.dart';
 import '../../../../core/constants/spacing.dart';
+import '../../../../core/di/providers.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -73,9 +73,9 @@ class SettingsView extends ConsumerWidget {
                             leading: const Icon(
                               Icons.notifications_active_outlined,
                             ),
-                            title: Text(l10n.reminderHelpTitle),
+                            title: Text(l10n.settingsPermissionHelp),
                             trailing: const Icon(Icons.chevron_right),
-                            onTap: () => context.go(AppRoutes.reminderHelp),
+                            onTap: () => context.go(AppRoutes.permissionHelp),
                           ),
                           ListTile(
                             leading: const Icon(Icons.privacy_tip_outlined),
@@ -92,53 +92,33 @@ class SettingsView extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      ListTile(
-                        leading: const Icon(Icons.notifications_active_outlined),
-                        title: Text(l10n.settingsPermissionHelp),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.go(AppRoutes.permissionHelp),
-                      ),
-                      ListTile(
-                        leading: const Icon(Icons.privacy_tip_outlined),
-                        title: Text(l10n.settingsPrivacyNotice),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.go(AppRoutes.privacyAndData),
-                      ),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(l10n.settingsHighContrast),
-                        subtitle: Text(l10n.settingsHighContrastDesc),
-                        value: highContrast,
-                        onChanged: settings.setHighContrast,
-                      ),
-                    ]),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(l10n.settingsAccount, style: AppTypography.meta),
-                  const SizedBox(height: AppSpacing.m),
-                  Material(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    child: ListTile(
-                      leading: const Icon(
-                        Icons.delete_outline,
-                        color: AppColors.statusExpiring,
-                      ),
-                      title: Text(
-                        l10n.settingsDeleteAccount,
-                        style: AppTypography.title.copyWith(
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Text(l10n.settingsAccount, style: AppTypography.meta),
+                    const SizedBox(height: AppSpacing.m),
+                    Material(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      child: ListTile(
+                        leading: const Icon(
+                          Icons.delete_outline,
                           color: AppColors.statusExpiring,
                         ),
+                        title: Text(
+                          l10n.settingsDeleteAccount,
+                          style: AppTypography.title.copyWith(
+                            color: AppColors.statusExpiring,
+                          ),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.go(AppRoutes.deleteAccount),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.go(AppRoutes.deleteAccount),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
-        ),
         ),
       ),
     );

@@ -75,11 +75,14 @@ class AppButton extends StatelessWidget {
         ),
       ],
     );
+    final bool highContrast =
+        Theme.of(context).colorScheme.primary == AppColors.textPrimary;
+    final bool clayPrimary = variant == AppButtonVariant.primary && !highContrast;
 
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: Material(
-        color: background,
+        color: clayPrimary ? Colors.transparent : background,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
           side: border,
@@ -92,6 +95,23 @@ class AppButton extends StatelessWidget {
             width: fullWidth ? double.infinity : null,
             padding: const EdgeInsets.symmetric(horizontal: 24),
             alignment: Alignment.center,
+            decoration: clayPrimary
+                ? BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.gradientEnd, AppColors.primary],
+                    ),
+                    borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: AppColors.shadow,
+                        blurRadius: 12,
+                        offset: Offset(0, 5),
+                      ),
+                    ],
+                  )
+                : null,
             child: label,
           ),
         ),

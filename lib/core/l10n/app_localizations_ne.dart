@@ -515,6 +515,16 @@ class AppLocalizationsNe extends AppLocalizations {
   String get settingsLogOut => 'लग आउट';
 
   @override
+  String get settingsSignedIn => 'लगइन गर्नुभयो';
+
+  @override
+  String get settingsLogOutConfirmTitle => 'लग आउट गर्ने?';
+
+  @override
+  String get settingsLogOutConfirmBody =>
+      'फेरि साइन इन नगरेसम्म यो फोनमा औषधि सम्झना रोकिनेछ।';
+
+  @override
   String get settingsDeleteAccount => 'खाता हटाउनुहोस्';
 
   @override
@@ -643,13 +653,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get signUpTitle => 'खाता बनाउनुहोस्';
 
   @override
-  String get onboarding1Title => 'आज के खान्े थाहा पाउनुहोस्';
+  String get onboarding1Title => 'औषधि लिन नबिर्सनुहोस्';
 
   @override
-  String get onboarding2Title => 'तपाईंको दराजमा के छ हेरौँ';
-
-  @override
-  String get onboarding3Title => 'सुरक्षित रूपमा परिवारसँग साझा गर्नुहोस्';
+  String get onboarding2Title => 'परिवारको हेरचाह गर्नुहोस्';
 
   @override
   String get languageTitle => 'भाषा छान्नुहोस्';
@@ -686,15 +693,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get onboarding1Body =>
-      'एउटै Today पर्दामा हरेक मात्रा, तपाईंले लिइसकेको औषधि र अब आउने औषधि देखिन्छ।';
+      'औषधि एकपटक स्क्यान वा टाइप गर्नुहोस्। ओखतीले सही समयमा सम्झाउँछ।';
 
   @override
   String get onboarding2Body =>
-      'बाँकी मात्रा हेर्नुहोस्, कम स्टकको चेतावनी पाउनुहोस् र म्याद सकिएको औषधि प्रयोग हुन नदिनुहोस्।';
-
-  @override
-  String get onboarding3Body =>
-      'अभिभावकलाई औषधि समयमै लिन सहयोग गर्नुहोस्। मात्रा हेर्नुहोस् र छुटेमा सूचना पाउनुहोस्।';
+      'आमाबुबाको औषधि हेर्नुहोस् र खुराक छुट्दा जानकारी पाउनुहोस्।';
 
   @override
   String get onboardingGetStarted => 'सुरु गर्नुहोस्';
@@ -761,6 +764,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get authSignIn => 'साइन इन';
+
+  @override
+  String get authSignOut => 'साइन आउट';
 
   @override
   String get authContinueGoogle => 'Google बाट जारी राख्नुहोस्';
