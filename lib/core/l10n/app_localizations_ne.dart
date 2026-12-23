@@ -1554,4 +1554,12 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get expiryWarningExpired => 'औषधिको म्याद सकियो';
+
+  @override
+  String get expiryWarningWindow => 'म्याद चेतावनी अवधि';
+
+  @override
+  String expiryWarningDays(int days) {
+    return '$days दिन';
+  }
 }

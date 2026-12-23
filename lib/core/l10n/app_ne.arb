@@ -499,5 +499,8 @@
   "doseLogActualTime": "लिएको समय दर्ता गर्नुहोस्",
   "scheduleEditorRemoveTime": "रिमाइन्डर समय हटाउनुहोस्",
   "expiryWarningSoon": "औषधिको म्याद छिट्टै सकिँदैछ",
-  "expiryWarningExpired": "औषधिको म्याद सकियो"
+  "expiryWarningExpired": "औषधिको म्याद सकियो",
+  "expiryWarningWindow": "म्याद चेतावनी अवधि",
+  "expiryWarningDays": "{days} दिन",
+  "@expiryWarningDays": {"placeholders": {"days": {"type": "int"}}}
 }

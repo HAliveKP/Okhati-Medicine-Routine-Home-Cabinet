@@ -2971,6 +2971,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Medicine expired'**
   String get expiryWarningExpired;
+
+  /// No description provided for @expiryWarningWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry warning window'**
+  String get expiryWarningWindow;
+
+  /// No description provided for @expiryWarningDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{1 day} other{{days} days}}'**
+  String expiryWarningDays(int days);
 }
 
 class _AppLocalizationsDelegate
