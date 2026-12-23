@@ -8,6 +8,7 @@ import '../../../medicine/domain/models/medicine.dart';
 import '../../../medicine/domain/models/medicine_stats.dart';
 import '../../../medicine/domain/repositories/medicine_repository.dart';
 import '../../../medicine/domain/repositories/inventory_repository.dart';
+import '../../../reminders/data/missed_dose_service.dart';
 import '../../../reminders/domain/models/dose_log_request.dart';
 import '../../../reminders/domain/repositories/notification_scheduler.dart';
 import '../../domain/models/dose.dart';
@@ -54,6 +55,7 @@ class TodayViewModel extends StateNotifier<TodayState> {
     this.notificationScheduler,
     this.clock = const RealClock(),
     this.profileId,
+    this.missedDoseService,
   }) : super(const TodayState());
 
   final TodayRepository todayRepository;
@@ -61,6 +63,7 @@ class TodayViewModel extends StateNotifier<TodayState> {
   final NotificationScheduler? notificationScheduler;
   final Clock clock;
   final String? Function()? profileId;
+  final MissedDoseService? missedDoseService;
   final Set<String> _markingDoses = <String>{};
   final Set<String> _undoingDoses = <String>{};
 
@@ -76,6 +79,21 @@ class TodayViewModel extends StateNotifier<TodayState> {
       );
     } catch (_) {
       state = state.copyWith(isLoading: false, hasError: true);
+    }
+  }
+
+  /// Checks for missed doses and, if any are recorded, reloads the Today list.
+  Future<void> checkMissedDoses() async {
+    final MissedDoseService? service = missedDoseService;
+    if (service == null) return;
+    final String? uid = profileId?.call();
+    if (uid == null) return;
+    try {
+      final int written =
+          await service.checkAndMarkMissedDoses(profileId: uid);
+      if (written > 0) await _reload();
+    } catch (_) {
+      // Silently ignore — missed-dose check is best-effort.
     }
   }
 
@@ -223,6 +241,7 @@ final todayViewModelProvider =
     medicineRepository: ref.watch(medicineRepositoryProvider),
     notificationScheduler: ref.watch(notificationSchedulerProvider),
     clock: ref.watch(clockProvider),
+    missedDoseService: ref.watch(missedDoseServiceProvider),
     profileId: () {
       try {
         return FirebaseAuth.instance.currentUser?.uid;

@@ -19,6 +19,7 @@ import '../../features/reminders/data/local_notification_scheduler.dart';
 import '../../features/reminders/data/firebase_dose_action_repository.dart';
 import '../../features/reminders/presentation/reminder_action_handler.dart';
 import '../../features/reminders/presentation/medicine_reminder_sync_controller.dart';
+import '../../features/reminders/data/missed_dose_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Provides the app clock. Tests override with [FakeClock] via
@@ -143,3 +144,12 @@ final todayRepositoryProvider = Provider<TodayRepository>((ref) {
     doseHistoryRepository: ref.watch(historyRepositoryProvider),
   );
 });
+
+/// Service that checks for and writes missed dose records.
+/// Returns null when Firebase is not yet initialized (e.g., in isolated tests).
+final missedDoseServiceProvider = Provider<MissedDoseService?>(
+  (ref) => MissedDoseService(
+    medicineRepository: ref.watch(medicineRepositoryProvider),
+    doseHistoryRepository: ref.watch(historyRepositoryProvider),
+  ),
+);
