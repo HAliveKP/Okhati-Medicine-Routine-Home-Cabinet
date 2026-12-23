@@ -75,26 +75,111 @@ class TodayDoseContent extends StatelessWidget {
       );
     }
     if (state.doses.isEmpty) {
-      return ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-        children: [
-          AsyncStateView(
-            state: AsyncState.empty,
-            emptyTitle: l10n.todayEmptyTitle,
-            emptyBody: l10n.todayEmptyBody,
-            child: const SizedBox.shrink(),
+      if (state.stats.total == 0) {
+        return RefreshIndicator(
+          onRefresh: viewModel.load,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryTint,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Column(children: [
+                  Image.asset('assets/illustrations/onboarding_dose.png',
+                      height: 116, fit: BoxFit.contain),
+                  const SizedBox(height: 8),
+                  Text(l10n.todayEmptyTitle,
+                      style: Theme.of(context).textTheme.titleLarge,
+                      textAlign: TextAlign.center),
+                  const SizedBox(height: 8),
+                  Text(l10n.todayEmptyBody, textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () => context.push(AppRoutes.scan),
+                        icon: const Icon(Icons.photo_camera_outlined),
+                        label: Text(l10n.todayScan),
+                      )),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () => context.push(AppRoutes.addMedicine),
+                        child: Text(l10n.todayAdd),
+                      )),
+                ]),
+              ),
+              const SizedBox(height: 16),
+              CabinetSummaryCard(
+                  stats: state.stats,
+                  onTap: () => context.go(AppRoutes.cabinet)),
+              const SizedBox(height: 12),
+              _TodayQuickActions(labels: l10n),
+            ],
           ),
-          const SizedBox(height: 12),
-          CabinetSummaryCard(
-            stats: state.stats,
-            onTap: () => context.go(AppRoutes.cabinet),
-          ),
-          const SizedBox(height: 12),
-          _TodayQuickActions(labels: l10n),
-        ],
+        );
+      }
+      return RefreshIndicator(
+        onRefresh: viewModel.load,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                    colors: [AppColors.amberTint, AppColors.coralTint]),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: const [
+                  BoxShadow(
+                      color: AppColors.shadow,
+                      blurRadius: 14,
+                      offset: Offset(0, 6))
+                ],
+              ),
+              child: Column(children: [
+                Image.asset('assets/illustrations/onboarding_dose.png',
+                    height: 116, fit: BoxFit.contain),
+                const SizedBox(height: 8),
+                Text(l10n.todayEmptyTitle,
+                    style: Theme.of(context).textTheme.titleLarge,
+                    textAlign: TextAlign.center),
+                const SizedBox(height: 8),
+                Text(l10n.todayEmptyBody, textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                        onPressed: () => context.push(AppRoutes.scan),
+                        icon: const Icon(Icons.photo_camera_outlined),
+                        label: Text(l10n.todayScan))),
+                const SizedBox(height: 8),
+                SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                        onPressed: () => context.push(AppRoutes.addMedicine),
+                        child: Text(l10n.todayAdd))),
+              ]),
+            ),
+            const SizedBox(height: 12),
+            CabinetSummaryCard(
+              stats: state.stats,
+              onTap: () => context.go(AppRoutes.cabinet),
+            ),
+            const SizedBox(height: 12),
+            _TodayQuickActions(labels: l10n),
+          ],
+        ),
       );
     }
-    return TodayDoseList(state: state, viewModel: viewModel);
+    return RefreshIndicator(
+      onRefresh: viewModel.load,
+      child: TodayDoseList(state: state, viewModel: viewModel),
+    );
   }
 }
 
@@ -366,7 +451,7 @@ class _TodayQuickActions extends StatelessWidget {
             child: QuickActionTile(
               icon: Icons.history,
               label: labels.todayHistory,
-              onTap: () => context.go(AppRoutes.history),
+              onTap: () => context.push(AppRoutes.history),
             ),
           ),
           const SizedBox(width: 8),
@@ -374,7 +459,7 @@ class _TodayQuickActions extends StatelessWidget {
             child: QuickActionTile(
               icon: Icons.chat_bubble_outline,
               label: labels.todayMediGuide,
-              onTap: () => context.go(AppRoutes.mediGuide),
+              onTap: () => context.push(AppRoutes.mediGuide),
             ),
           ),
         ],

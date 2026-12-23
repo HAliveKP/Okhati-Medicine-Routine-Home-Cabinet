@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../di/providers.dart';
 import '../../features/medicine/presentation/views/cabinet_view.dart';
 import '../../features/medicine/presentation/views/add_medicine_view.dart';
 import '../../features/medicine/presentation/views/condition_tags_view.dart';
@@ -12,7 +13,6 @@ import '../../features/medicine/presentation/views/scan_confirm_view.dart';
 import '../../features/medicine/presentation/views/scan_view.dart';
 import '../../features/medicine/presentation/views/schedule_editor_view.dart';
 import '../../features/auth/presentation/views/auth_view.dart';
-import '../../features/onboarding/presentation/views/language_view.dart';
 import '../../features/onboarding/presentation/views/onboarding_view.dart';
 import '../../features/onboarding/presentation/views/permissions_view.dart';
 import '../../features/onboarding/presentation/views/splash_view.dart';
@@ -36,6 +36,8 @@ import './app_routes.dart';
 /// The router is exposed through Riverpod so tests can override it and
 /// `MaterialApp.router` can rebuild when the configuration changes.
 final appRouterProvider = Provider<GoRouter>((ref) {
+  ref.watch(authUserProvider);
+  final prefs = ref.watch(sharedPreferencesProvider);
   final router = AppRouter.create(
     isSignedIn: () {
       try {
@@ -46,6 +48,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return false;
       }
     },
+    onboardingSeen: () => prefs.getBool('onboarding_seen') ?? false,
+    currentUserId: () => FirebaseAuth.instance.currentUser?.uid,
+    permissionsPrompted: (uid) =>
+        prefs.getBool('permissions_prompted_$uid') ?? false,
   );
   ref.onDispose(router.dispose);
   return router;
@@ -57,16 +63,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 /// Navigator.push directly.
 class AppRouter {
   AppRouter._();
-  static GoRouter create({required bool Function() isSignedIn}) => GoRouter(
-        initialLocation: isSignedIn() ? AppRoutes.today : AppRoutes.splash,
+  static GoRouter create({
+    required bool Function() isSignedIn,
+    bool Function()? onboardingSeen,
+    String? Function()? currentUserId,
+    bool Function(String uid)? permissionsPrompted,
+  }) =>
+      GoRouter(
+        initialLocation: AppRoutes.splash,
+        redirect: (context, state) => resolveRedirect(
+          path: state.uri.path,
+          signedIn: isSignedIn(),
+          onboardingSeen: onboardingSeen?.call() ?? false,
+          uid: currentUserId?.call(),
+          permissionsPrompted: permissionsPrompted,
+        ),
         routes: <RouteBase>[
           GoRoute(
             path: AppRoutes.splash,
             builder: (context, state) => const SplashView(),
-          ),
-          GoRoute(
-            path: AppRoutes.language,
-            builder: (context, state) => const LanguageView(),
           ),
           GoRoute(
             path: AppRoutes.onboarding,
@@ -232,6 +247,40 @@ class AppRouter {
           ),
         ],
       );
+
+  static String? resolveRedirect({
+    required String path,
+    required bool signedIn,
+    required bool onboardingSeen,
+    required String? uid,
+    required bool Function(String uid)? permissionsPrompted,
+  }) {
+    if (!signedIn) {
+      const publicRoutes = <String>{
+        AppRoutes.splash,
+        AppRoutes.onboarding,
+        AppRoutes.signIn,
+        AppRoutes.signUp,
+        AppRoutes.privacyAndData,
+        AppRoutes.privacyFirstRun
+      };
+      if (!publicRoutes.contains(path)) return AppRoutes.signIn;
+      if (onboardingSeen &&
+          (path == AppRoutes.splash || path == AppRoutes.onboarding)) {
+        return AppRoutes.signIn;
+      }
+      return null;
+    }
+    if (uid != null && !(permissionsPrompted?.call(uid) ?? true)) {
+      return path == AppRoutes.permissions ? null : AppRoutes.permissions;
+    }
+    if (path == AppRoutes.permissions ||
+        path == AppRoutes.signIn ||
+        path == AppRoutes.signUp ||
+        path == AppRoutes.splash ||
+        path == AppRoutes.onboarding) return AppRoutes.today;
+    return null;
+  }
 }
 
 /// 4-tab shell: Today, Cabinet, Family, More. Floating + for Add medicine.

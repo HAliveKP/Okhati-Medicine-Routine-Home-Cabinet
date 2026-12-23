@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/di/providers.dart';
 import '../../../../core/settings/domain/app_preferences.dart';
 import '../../../../core/constants/spacing.dart';
+import '../../../../core/di/providers.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -75,9 +75,9 @@ class SettingsView extends ConsumerWidget {
                             leading: const Icon(
                               Icons.notifications_active_outlined,
                             ),
-                            title: Text(l10n.reminderHelpTitle),
+                            title: Text(l10n.settingsPermissionHelp),
                             trailing: const Icon(Icons.chevron_right),
-                            onTap: () => context.go(AppRoutes.reminderHelp),
+                            onTap: () => context.go(AppRoutes.permissionHelp),
                           ),
                           ListTile(
                             leading: const Icon(Icons.privacy_tip_outlined),
