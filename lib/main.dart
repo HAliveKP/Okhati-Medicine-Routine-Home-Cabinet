@@ -23,6 +23,8 @@ import './features/auth/presentation/viewmodels/auth_view_model.dart';
 import './features/history/data/firebase_history_summary_repository.dart';
 import './features/history/presentation/history_provider.dart' as dose_history;
 import './features/history/presentation/viewmodels/history_view_model.dart';
+import './features/medicine/data/local_expiry_notification_scheduler.dart';
+import './features/medicine/domain/models/expiry_warning.dart';
 import './features/reminders/data/firebase_dose_action_repository.dart';
 import './features/reminders/data/local_notification_scheduler.dart';
 import './features/reminders/presentation/medicine_reminder_sync_controller.dart';
@@ -109,6 +111,9 @@ Future<void> main() async {
         localeProvider.overrideWith((ref) => appPreferences.locale),
         textScaleProvider.overrideWith((ref) => appPreferences.textScale),
         highContrastProvider.overrideWith((ref) => appPreferences.highContrast),
+        expiryWarningDaysProvider.overrideWith(
+          (ref) => appPreferences.expiryWarningDays,
+        ),
         notificationSchedulerProvider.overrideWithValue(
           scheduler,
         ),
@@ -130,6 +135,22 @@ Future<void> main() async {
             auth: FirebaseAuth.instance,
             scheduler: scheduler,
             now: () => const RealClock().now(),
+            warningDays: ref.watch(expiryWarningDaysProvider),
+            expiryScheduler: LocalExpiryNotificationScheduler(
+              notifications,
+              (warning) async {
+                final saved = await preferencesRepository.load();
+                final labels =
+                    await AppLocalizations.delegate.load(saved.locale);
+                return (
+                  warning.kind == ExpiryWarningKind.soon
+                      ? labels.expiryWarningSoon
+                      : labels.expiryWarningExpired,
+                  warning.name,
+                );
+              },
+              preferences,
+            ),
           );
           unawaited(controller.start());
           ref.onDispose(() => unawaited(controller.dispose()));

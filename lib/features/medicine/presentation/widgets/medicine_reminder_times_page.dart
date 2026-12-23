@@ -102,10 +102,10 @@ class _MedicineReminderTimesPageState
   }
 
   void _removeTime(String time) => setState(() {
-    _times = (_times ?? <String>[])
-        .where((String item) => item != time)
-        .toList();
-  });
+        _times = (_times ?? <String>[])
+            .where((String item) => item != time)
+            .toList();
+      });
 
   Future<void> _save(MedicineDetailsViewModel model) async {
     final bool saved = await model.updateReminderTimes(_times ?? <String>[]);

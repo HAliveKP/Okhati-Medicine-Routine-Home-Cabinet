@@ -234,9 +234,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get scheduleEditorAddTime => 'समय थप्नुहोस्';
 
   @override
-  String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
-
-  @override
   String get scheduleEditorDays => 'दिन';
 
   @override
@@ -1566,4 +1563,38 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get historyEmpty => 'अहिलेसम्म कुनै खुराक इतिहास छैन';
+
+  @override
+  String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
+
+  @override
+  String get expiryWarningSoon => 'औषधिको म्याद छिट्टै सकिँदैछ';
+
+  @override
+  String get expiryWarningExpired => 'औषधिको म्याद सकियो';
+
+  @override
+  String get expiryWarningWindow => 'म्याद चेतावनी अवधि';
+
+  @override
+  String expiryWarningDays(int days) {
+    return '$days दिन';
+  }
+
+  @override
+  String get medicineHistoryTitle => 'औषधिको खुराक इतिहास';
+
+  @override
+  String medicineHistoryAdherence(String percent) {
+    return 'पालना: $percent%';
+  }
+
+  @override
+  String get medicineHistoryPreviousMonth => 'अघिल्लो महिना';
+
+  @override
+  String get medicineHistoryNextMonth => 'अर्को महिना';
+
+  @override
+  String get medicineHistoryEmpty => 'अहिलेसम्म खुराक दर्ता भएको छैन';
 }

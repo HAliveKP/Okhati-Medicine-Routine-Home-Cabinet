@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 import '../../history/domain/models/dose_log.dart';
 import '../../history/domain/repositories/dose_history_repository.dart';
 import '../../medicine/domain/models/medicine.dart';
+import '../../medicine/domain/models/expiry_warning.dart';
+import '../../medicine/domain/repositories/expiry_notification_scheduler.dart';
 import '../../medicine/domain/repositories/medicine_repository.dart';
 import '../domain/models/dose_log_request.dart';
 import '../domain/repositories/notification_scheduler.dart';
@@ -19,17 +21,23 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
     required FirebaseAuth auth,
     required NotificationScheduler scheduler,
     required DateTime Function() now,
+    ExpiryNotificationScheduler? expiryScheduler,
+    int warningDays = 30,
   })  : _medicines = medicines,
         _doseHistory = doseHistory,
         _auth = auth,
         _scheduler = scheduler,
-        _now = now;
+        _now = now,
+        _expiryScheduler = expiryScheduler,
+        _warningDays = warningDays;
 
   final MedicineRepository _medicines;
   final DoseHistoryRepository _doseHistory;
   final FirebaseAuth _auth;
   final NotificationScheduler _scheduler;
   final DateTime Function() _now;
+  final ExpiryNotificationScheduler? _expiryScheduler;
+  final int _warningDays;
   StreamSubscription<List<Medicine>>? _subscription;
   Future<void> _syncQueue = Future<void>.value();
 
@@ -84,6 +92,14 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
       await _scheduler.cancelAll();
       return;
     }
+    // Expiry alerts are independent of dose history and dose scheduling.
+    try {
+      await _expiryScheduler?.replaceExpiryWarnings(
+        planExpiryWarnings(savedMedicines, now: now, warningDays: _warningDays),
+      );
+    } on Object catch (error) {
+      debugPrint('Expiry warnings could not be scheduled: $error');
+    }
 
     final Map<String, Medicine> activeMedicines = <String, Medicine>{};
     for (Medicine medicine in savedMedicines) {
@@ -116,17 +132,15 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
         .whereType<String>()
         .toSet();
 
-    final List<DoseLog> activeSnoozes = logs
-        .where((DoseLog log) {
-          final DateTime? snoozedUntil = log.snoozedUntil;
-          final Medicine? medicine = activeMedicines[log.medicineId];
-          return log.status == DoseStatus.snoozed &&
-              snoozedUntil != null &&
-              snoozedUntil.isAfter(now) &&
-              medicine != null &&
-              medicine.isScheduleActiveAt(log.scheduledAt);
-        })
-        .toList(growable: false);
+    final List<DoseLog> activeSnoozes = logs.where((DoseLog log) {
+      final DateTime? snoozedUntil = log.snoozedUntil;
+      final Medicine? medicine = activeMedicines[log.medicineId];
+      return log.status == DoseStatus.snoozed &&
+          snoozedUntil != null &&
+          snoozedUntil.isAfter(now) &&
+          medicine != null &&
+          medicine.isScheduleActiveAt(log.scheduledAt);
+    }).toList(growable: false);
     final Set<String> activeSnoozeDoseIds = activeSnoozes
         .map((DoseLog log) =>
             log.doseId ?? doseScheduleId(log.medicineId, log.scheduledAt))
@@ -134,13 +148,11 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
 
     final List<MedicineSchedule> schedules = <MedicineSchedule>[];
     for (final Medicine medicine in activeMedicines.values) {
-      final List<DateTime> dates = _futureDates(medicine, now)
-          .where((DateTime at) {
-            final String id = _doseId(medicine.id, at);
-            return !finalDoseIds.contains(id) &&
-                !activeSnoozeDoseIds.contains(id);
-          })
-          .toList(growable: false);
+      final List<DateTime> dates =
+          _futureDates(medicine, now).where((DateTime at) {
+        final String id = _doseId(medicine.id, at);
+        return !finalDoseIds.contains(id) && !activeSnoozeDoseIds.contains(id);
+      }).toList(growable: false);
       schedules.add(
         MedicineSchedule(
           id: medicine.id,

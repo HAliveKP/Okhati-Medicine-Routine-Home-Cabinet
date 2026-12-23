@@ -132,7 +132,7 @@ class TodayDoseList extends StatelessWidget {
           onTap: () => context.go(AppRoutes.cabinet),
         ),
         const SizedBox(height: 12),
-        InsightCard(onTap: () => context.go(AppRoutes.weeklyInsight)),
+        InsightCard(onTap: () => context.push(AppRoutes.weeklyInsight)),
         const SizedBox(height: 12),
         _TodayQuickActions(labels: l10n),
       ],
@@ -207,7 +207,7 @@ class _TodayDoseRow extends ConsumerWidget {
       onSnooze: dose.status == DoseStatus.due
           ? () => viewModel.snooze(dose.id)
           : null,
-      onTap: () => context.go(AppRoutes.medicine(dose.medicineId)),
+      onTap: () => context.push(AppRoutes.medicine(dose.medicineId)),
     );
   }
 }
@@ -350,7 +350,7 @@ class _TodayQuickActions extends StatelessWidget {
             child: QuickActionTile(
               icon: Icons.add,
               label: labels.todayAdd,
-              onTap: () => context.go(AppRoutes.addMedicine),
+              onTap: () => context.push(AppRoutes.addMedicine),
             ),
           ),
           const SizedBox(width: 8),
@@ -358,7 +358,7 @@ class _TodayQuickActions extends StatelessWidget {
             child: QuickActionTile(
               icon: Icons.photo_camera_outlined,
               label: labels.todayScan,
-              onTap: () => context.go(AppRoutes.scan),
+              onTap: () => context.push(AppRoutes.scan),
             ),
           ),
           const SizedBox(width: 8),

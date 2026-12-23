@@ -141,9 +141,9 @@ class TodayViewModel extends StateNotifier<TodayState> {
     try {
       int doseAmount = dose.doseAmount;
       if (todayRepository is! InventoryUpdatingTodayRepository) {
-        doseAmount =
-            (await medicineRepository.getMedicine(dose.medicineId))?.doseAmount ??
-                doseAmount;
+        doseAmount = (await medicineRepository.getMedicine(dose.medicineId))
+                ?.doseAmount ??
+            doseAmount;
       }
       final bool undone = await todayRepository.undoTaken(doseId);
       if (undone && todayRepository is! InventoryUpdatingTodayRepository) {

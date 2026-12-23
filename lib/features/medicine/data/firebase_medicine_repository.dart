@@ -22,6 +22,7 @@ class FirebaseMedicineRepository
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
     Clock clock = const RealClock(),
+    this.warningDays = 30,
   })  : firestore = firestore ?? FirebaseFirestore.instance,
         auth = auth ?? FirebaseAuth.instance,
         clock = clock;
@@ -29,6 +30,7 @@ class FirebaseMedicineRepository
   final FirebaseFirestore firestore;
   final FirebaseAuth auth;
   final Clock clock;
+  final int warningDays;
 
   CollectionReference<Map<String, dynamic>> _collection(String uid) =>
       firestore.collection('users').doc(uid).collection('medicines');
@@ -234,9 +236,6 @@ class FirebaseMedicineRepository
     final quantity = (data['quantity'] as num?)?.toInt() ?? 0;
     final expiryDate = _readDate(data['expiryDate']) ?? DateTime(1970);
     final now = clock.now();
-    final savedStatus = data['status'] as String?;
-    final status =
-        MedicineStatus.values.where((value) => value.name == savedStatus);
     final alertAt = (data['alertAt'] as num?)?.toInt() ?? 10;
     return Medicine(
       id: id,
@@ -244,14 +243,13 @@ class FirebaseMedicineRepository
       strength: data['strength'] as String? ?? '',
       quantity: quantity,
       expiryDate: expiryDate,
-      status: status.isNotEmpty
-          ? status.first
-          : statusFor(
-              quantity: quantity,
-              expiryDate: expiryDate,
-              now: now,
-              alertAt: alertAt,
-            ),
+      status: statusFor(
+        quantity: quantity,
+        expiryDate: expiryDate,
+        now: now,
+        alertAt: alertAt,
+        warningDays: warningDays,
+      ),
       conditionTag: data['conditionTag'] as String?,
       conditionTags: (data['conditionTags'] as List<dynamic>? ?? const [])
           .whereType<String>()
