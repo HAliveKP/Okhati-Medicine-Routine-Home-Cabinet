@@ -60,20 +60,6 @@ class SettingsView extends ConsumerWidget {
                       onTap: () => settings.setLocale(const Locale('ne')),
                     ),
                     const SizedBox(height: AppSpacing.l),
-                    Text(l10n.expiryWarningWindow, style: AppTypography.meta),
-                    Wrap(
-                      spacing: AppSpacing.s,
-                      children: [
-                        for (final days in AppPreferences.expiryWarningOptions)
-                          ChoiceChip(
-                            label: Text(l10n.expiryWarningDays(days)),
-                            selected: warningDays == days,
-                            onSelected: (_) =>
-                                settings.setExpiryWarningDays(days),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.l),
                     Text(l10n.settingsTextSize, style: AppTypography.meta),
                     Material(
                       color: AppColors.background,
@@ -128,6 +114,24 @@ class SettingsView extends ConsumerWidget {
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => context.go(AppRoutes.deleteAccount),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.l),
+                    Text(l10n.expiryWarningWindow, style: AppTypography.meta),
+                    Material(
+                      color: AppColors.background,
+                      child: Wrap(
+                        spacing: AppSpacing.s,
+                        children: [
+                          for (final days
+                              in AppPreferences.expiryWarningOptions)
+                            ChoiceChip(
+                              label: Text(l10n.expiryWarningDays(days)),
+                              selected: warningDays == days,
+                              onSelected: (_) =>
+                                  settings.setExpiryWarningDays(days),
+                            ),
+                        ],
                       ),
                     ),
                   ],

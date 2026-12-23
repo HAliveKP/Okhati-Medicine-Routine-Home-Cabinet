@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/spacing.dart';
 import '../../../../core/constants/sizes.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/di/providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/date_format.dart';
@@ -14,20 +12,27 @@ import '../../domain/models/medicine_status.dart';
 import 'medicine_status_chip.dart';
 
 /// Medicine-specific row card, composed from the shared AppCard primitive.
-class MedicineCard extends ConsumerWidget {
-  const MedicineCard({super.key, required this.medicine, this.onTap});
+class MedicineCard extends StatelessWidget {
+  const MedicineCard({
+    super.key,
+    required this.medicine,
+    this.onTap,
+    this.now,
+    this.warningDays = 30,
+  });
 
   final Medicine medicine;
   final VoidCallback? onTap;
+  final DateTime? now;
+  final int warningDays;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    ref.watch(expiryDayProvider);
     final expiry = expiryStatus(
       expiryDate: medicine.expiryDate,
-      now: ref.watch(clockProvider).now(),
-      warningDays: ref.watch(expiryWarningDaysProvider),
+      now: now ?? DateTime.now(),
+      warningDays: warningDays,
     );
     final String condition = medicine.allConditionTags.join(', ');
     final String subtitle = condition.isEmpty
@@ -43,7 +48,7 @@ class MedicineCard extends ConsumerWidget {
       semanticLabel: l10n.medicineCardAccessibility(
         medicine.name,
         subtitle,
-        medicine.status.label(l10n),
+        expiry.label(l10n),
       ),
       padding: const EdgeInsets.all(AppSpacing.m),
       child: Row(
@@ -84,9 +89,10 @@ class MedicineCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               MedicineStatusChip(status: expiry),
-              if (medicine.status == MedicineStatus.lowStock ||
-                  medicine.status == MedicineStatus.completed)
-                MedicineStatusChip(status: medicine.status),
+              if (medicine.quantity <= 0)
+                const MedicineStatusChip(status: MedicineStatus.completed)
+              else if (medicine.quantity <= medicine.alertAt)
+                const MedicineStatusChip(status: MedicineStatus.lowStock),
             ],
           ),
         ],

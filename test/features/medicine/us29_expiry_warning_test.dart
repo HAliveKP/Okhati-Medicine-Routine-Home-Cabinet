@@ -33,4 +33,25 @@ void main() {
     expect(planExpiryWarnings([medicine], now: DateTime(2026, 5, 18, 10)),
         isEmpty);
   });
+
+  test('US29 catches up when a changed window includes an existing medicine',
+      () {
+    final medicine = Medicine(
+      id: 'm',
+      name: 'Test',
+      strength: '',
+      quantity: 5,
+      expiryDate: DateTime(2026, 5, 30),
+      status: MedicineStatus.good,
+    );
+    final warnings = planExpiryWarnings(
+      [medicine],
+      now: DateTime(2026, 5, 10, 10),
+      warningDays: 30,
+    );
+    expect(warnings.first.kind, ExpiryWarningKind.soon);
+    expect(warnings.first.at, DateTime(2026, 5, 11, 9));
+    expect(ExpiryWarning.isExpiryPayload('expiry|m|soon'), isTrue);
+    expect(ExpiryWarning.isExpiryPayload('m|dose'), isFalse);
+  });
 }

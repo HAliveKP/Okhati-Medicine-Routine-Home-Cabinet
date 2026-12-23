@@ -120,7 +120,7 @@ class _Heatmap extends StatelessWidget {
   Widget build(BuildContext context) {
     final count = DateTime(month.year, month.month + 1, 0).day;
     final offset = month.weekday - 1;
-    return GridView.count(
+    final grid = GridView.count(
       crossAxisCount: 7,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -134,6 +134,23 @@ class _Heatmap extends StatelessWidget {
             logs: history.onDay(DateTime(month.year, month.month, day)),
             locale: locale,
           ),
+      ],
+    );
+    return Column(
+      children: [
+        Row(
+          children: [
+            for (int i = 0; i < 7; i++)
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                      DateFormat.E(locale).format(DateTime(2024, 1, i + 1))),
+                ),
+              ),
+          ],
+        ),
+        grid,
       ],
     );
   }

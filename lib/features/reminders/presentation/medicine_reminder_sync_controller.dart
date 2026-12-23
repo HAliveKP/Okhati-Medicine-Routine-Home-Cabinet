@@ -92,6 +92,14 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
       await _scheduler.cancelAll();
       return;
     }
+    // Expiry alerts are independent of dose history and dose scheduling.
+    try {
+      await _expiryScheduler?.replaceExpiryWarnings(
+        planExpiryWarnings(savedMedicines, now: now, warningDays: _warningDays),
+      );
+    } on Object catch (error) {
+      debugPrint('Expiry warnings could not be scheduled: $error');
+    }
 
     final Map<String, Medicine> activeMedicines = <String, Medicine>{};
     for (Medicine medicine in savedMedicines) {
@@ -159,9 +167,6 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
     // This removes stale alarms before rebuilding, so updates cannot duplicate
     // notifications and account changes cannot leave another user's reminders.
     await _scheduler.rescheduleAll(schedules);
-    await _expiryScheduler?.replaceExpiryWarnings(
-      planExpiryWarnings(savedMedicines, now: now, warningDays: _warningDays),
-    );
 
     for (final DoseLog log in activeSnoozes) {
       final DateTime snoozedUntil = log.snoozedUntil!;

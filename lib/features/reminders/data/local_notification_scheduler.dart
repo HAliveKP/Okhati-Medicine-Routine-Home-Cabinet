@@ -5,13 +5,14 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/utils/clock.dart';
 import '../../medicine/domain/models/medicine.dart';
+import '../../medicine/domain/models/expiry_warning.dart';
 import '../domain/models/dose_log_request.dart';
 import '../domain/reminder_scheduler.dart';
 import '../domain/repositories/notification_scheduler.dart';
 import '../presentation/reminder_action_handler.dart';
 
-typedef NotificationActionLabels =
-    Future<(String taken, String snooze, String skip)> Function();
+typedef NotificationActionLabels
+    = Future<(String taken, String snooze, String skip)> Function();
 
 class LocalNotificationScheduler
     implements NotificationScheduler, ReminderScheduler {
@@ -52,7 +53,13 @@ class LocalNotificationScheduler
 
   @override
   Future<void> rescheduleAll(List<MedicineSchedule> schedules) async {
-    await cancelAll();
+    final pending = await plugin.pendingNotificationRequests();
+    for (final request in pending) {
+      if (!ExpiryWarning.isExpiryPayload(request.payload)) {
+        await plugin.cancel(request.id);
+      }
+    }
+    _ids.clear();
     for (final schedule in schedules) {
       await replaceSchedule(
         medicineId: schedule.id,
@@ -120,8 +127,10 @@ class LocalNotificationScheduler
         ? request.notificationTitle!.trim()
         : 'Medicine reminder';
     final String body = request.notificationBody ?? '';
-    final int regularId = stableRegularId(request.medicineId, request.scheduledAt);
-    final int snoozeId = stableSnoozeId(request.medicineId, request.scheduledAt);
+    final int regularId =
+        stableRegularId(request.medicineId, request.scheduledAt);
+    final int snoozeId =
+        stableSnoozeId(request.medicineId, request.scheduledAt);
     await plugin.cancel(regularId);
     await plugin.cancel(snoozeId);
     await _scheduleNotification(
@@ -224,6 +233,7 @@ class LocalNotificationScheduler
     // can cancel notifications whose IDs are no longer in this instance map.
     final pending = await plugin.pendingNotificationRequests();
     for (final request in pending) {
+      if (ExpiryWarning.isExpiryPayload(request.payload)) continue;
       final first = request.payload?.split('|').first;
       final payloadMedicineId =
           first == null ? null : Uri.decodeComponent(first);

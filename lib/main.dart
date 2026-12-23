@@ -145,6 +145,7 @@ Future<void> main() async {
                   warning.name,
                 );
               },
+              preferences,
             ),
           );
           unawaited(controller.start());
