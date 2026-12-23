@@ -1562,4 +1562,21 @@ class AppLocalizationsNe extends AppLocalizations {
   String expiryWarningDays(int days) {
     return '$days दिन';
   }
+
+  @override
+  String get medicineHistoryTitle => 'औषधिको खुराक इतिहास';
+
+  @override
+  String medicineHistoryAdherence(String percent) {
+    return 'पालना: $percent%';
+  }
+
+  @override
+  String get medicineHistoryPreviousMonth => 'अघिल्लो महिना';
+
+  @override
+  String get medicineHistoryNextMonth => 'अर्को महिना';
+
+  @override
+  String get medicineHistoryEmpty => 'अहिलेसम्म खुराक दर्ता भएको छैन';
 }

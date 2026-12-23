@@ -2983,6 +2983,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days, plural, one{1 day} other{{days} days}}'**
   String expiryWarningDays(int days);
+
+  /// No description provided for @medicineHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine dose history'**
+  String get medicineHistoryTitle;
+
+  /// No description provided for @medicineHistoryAdherence.
+  ///
+  /// In en, this message translates to:
+  /// **'Adherence: {percent}%'**
+  String medicineHistoryAdherence(String percent);
+
+  /// No description provided for @medicineHistoryPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get medicineHistoryPreviousMonth;
+
+  /// No description provided for @medicineHistoryNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get medicineHistoryNextMonth;
+
+  /// No description provided for @medicineHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No recorded doses yet'**
+  String get medicineHistoryEmpty;
 }
 
 class _AppLocalizationsDelegate

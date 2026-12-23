@@ -502,5 +502,11 @@
   "expiryWarningExpired": "औषधिको म्याद सकियो",
   "expiryWarningWindow": "म्याद चेतावनी अवधि",
   "expiryWarningDays": "{days} दिन",
-  "@expiryWarningDays": {"placeholders": {"days": {"type": "int"}}}
+  "@expiryWarningDays": {"placeholders": {"days": {"type": "int"}}},
+  "medicineHistoryTitle": "औषधिको खुराक इतिहास",
+  "medicineHistoryAdherence": "पालना: {percent}%",
+  "medicineHistoryPreviousMonth": "अघिल्लो महिना",
+  "medicineHistoryNextMonth": "अर्को महिना",
+  "medicineHistoryEmpty": "अहिलेसम्म खुराक दर्ता भएको छैन",
+  "@medicineHistoryAdherence": {"placeholders": {"percent": {"type": "String"}}}
 }

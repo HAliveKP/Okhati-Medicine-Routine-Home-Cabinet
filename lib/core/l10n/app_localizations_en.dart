@@ -1569,4 +1569,21 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get medicineHistoryTitle => 'Medicine dose history';
+
+  @override
+  String medicineHistoryAdherence(String percent) {
+    return 'Adherence: $percent%';
+  }
+
+  @override
+  String get medicineHistoryPreviousMonth => 'Previous month';
+
+  @override
+  String get medicineHistoryNextMonth => 'Next month';
+
+  @override
+  String get medicineHistoryEmpty => 'No recorded doses yet';
 }
