@@ -49,6 +49,8 @@ class CabinetView extends ConsumerWidget {
               children: [
                 CabinetHeader(
                   query: state.query,
+                  isSearching: state.isSearching,
+                  onToggleSearch: viewModel.toggleSearch,
                   onQueryChanged: viewModel.setQuery,
                 ),
                 const SizedBox(height: 4),

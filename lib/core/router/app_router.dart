@@ -25,6 +25,7 @@ import '../../features/reminders/presentation/views/snooze_view.dart';
 import '../../features/settings/presentation/views/more_view.dart';
 import '../../features/settings/presentation/views/settings_view.dart';
 import '../../features/settings/presentation/views/reminder_help_view.dart';
+import '../../features/settings/presentation/views/permission_help_view.dart';
 import '../../features/settings/presentation/views/delete_account_view.dart';
 import '../../features/settings/presentation/views/privacy_and_data_view.dart';
 import '../widgets/app_bottom_nav.dart';
@@ -150,6 +151,10 @@ class AppRouter {
           GoRoute(
             path: AppRoutes.snooze,
             builder: (context, state) => const SnoozeView(),
+          ),
+          GoRoute(
+            path: AppRoutes.permissionHelp,
+            builder: (context, state) => const PermissionHelpView(),
           ),
           GoRoute(
             path: AppRoutes.weeklyInsight,

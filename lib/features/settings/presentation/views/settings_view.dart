@@ -19,7 +19,6 @@ class SettingsView extends ConsumerWidget {
     final Locale current = ref.watch(localeProvider);
     final bool largeText = ref.watch(textScaleProvider) > 1.0;
     final bool highContrast = ref.watch(highContrastProvider);
-    final bool alarmSoundEnabled = ref.watch(alarmSoundEnabledProvider);
     final AppSettingsController settings = ref.read(
       appSettingsControllerProvider,
     );
@@ -62,42 +61,44 @@ class SettingsView extends ConsumerWidget {
                     Text(l10n.settingsTextSize, style: AppTypography.meta),
                     Material(
                       color: AppColors.background,
-                      child: Column(children: [
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(l10n.settingsTextSizeLabel),
-                          value: largeText,
-                          onChanged: settings.setLargeText,
-                        ),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          secondary: const Icon(Icons.alarm),
-                          title: Text(l10n.alarmSoundTitle),
-                          subtitle: Text(l10n.alarmSoundDesc),
-                          value: alarmSoundEnabled,
-                          onChanged: settings.setAlarmSoundEnabled,
-                        ),
-                        ListTile(
-                          leading:
-                              const Icon(Icons.notifications_active_outlined),
-                          title: Text(l10n.reminderHelpTitle),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => context.go(AppRoutes.reminderHelp),
-                        ),
-                        ListTile(
-                          leading: const Icon(Icons.privacy_tip_outlined),
-                          title: Text(l10n.settingsPrivacyNotice),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => context.go(AppRoutes.privacyAndData),
-                        ),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(l10n.settingsHighContrast),
-                          subtitle: Text(l10n.settingsHighContrastDesc),
-                          value: highContrast,
-                          onChanged: settings.setHighContrast,
-                        ),
-                      ]),
+                      child: Column(
+                        children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(l10n.settingsTextSizeLabel),
+                            value: largeText,
+                            onChanged: settings.setLargeText,
+                          ),
+                          ListTile(
+                            leading: const Icon(
+                              Icons.notifications_active_outlined,
+                            ),
+                            title: Text(l10n.reminderHelpTitle),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => context.go(AppRoutes.reminderHelp),
+                          ),
+                          ListTile(
+                            leading: const Icon(Icons.privacy_tip_outlined),
+                            title: Text(l10n.settingsPrivacyNotice),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => context.go(AppRoutes.privacyAndData),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(l10n.settingsHighContrast),
+                            subtitle: Text(l10n.settingsHighContrastDesc),
+                            value: highContrast,
+                            onChanged: settings.setHighContrast,
+                          ),
+                          ListTile(
+                            leading:
+                                const Icon(Icons.notifications_active_outlined),
+                            title: Text(l10n.settingsPermissionHelp),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => context.go(AppRoutes.permissionHelp),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     Text(l10n.settingsAccount, style: AppTypography.meta),

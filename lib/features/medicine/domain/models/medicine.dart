@@ -16,7 +16,7 @@ class Medicine {
     this.imageUrl,
     this.notes,
     this.remindersPaused = false,
-    this.resumeAt,
+    DateTime? resumeAt,
     this.pausedAt,
     this.form,
     this.doseInstruction,
@@ -27,11 +27,10 @@ class Medicine {
     this.alarmEnabled = true,
     this.courseStartDate,
     this.courseEndDate,
-    this.remindersPaused = false,
-    this.remindersResumeAt,
+    DateTime? remindersResumeAt,
     this.takenLast7Days = 0,
     this.missedLast7Days = 0,
-  });
+  }) : resumeAt = resumeAt ?? remindersResumeAt;
 
   final String id;
   final String name;
@@ -87,8 +86,7 @@ class Medicine {
   final bool alarmEnabled;
   final DateTime? courseStartDate;
   final DateTime? courseEndDate;
-  final bool remindersPaused;
-  final DateTime? remindersResumeAt;
+  DateTime? get remindersResumeAt => resumeAt;
 
   /// Mock schedule matching for a local date/time; it does not post an OS alert.
   bool isReminderDueAt(DateTime dateTime) {
@@ -150,7 +148,6 @@ class Medicine {
     DateTime? courseStartDate,
     DateTime? courseEndDate,
     bool clearCourseEndDate = false,
-    bool? remindersPaused,
     DateTime? remindersResumeAt,
     bool clearRemindersResumeAt = false,
     int? takenLast7Days,
@@ -170,7 +167,9 @@ class Medicine {
       imageUrl: clearImageUrl ? null : imageUrl ?? this.imageUrl,
       notes: clearNotes ? null : notes ?? this.notes,
       remindersPaused: remindersPaused ?? this.remindersPaused,
-      resumeAt: clearResumeAt ? null : resumeAt ?? this.resumeAt,
+      resumeAt: clearResumeAt || clearRemindersResumeAt
+          ? null
+          : resumeAt ?? remindersResumeAt ?? this.resumeAt,
       pausedAt: clearPausedAt ? null : pausedAt ?? this.pausedAt,
       form: form ?? this.form,
       doseInstruction:
@@ -183,10 +182,6 @@ class Medicine {
       courseStartDate: courseStartDate ?? this.courseStartDate,
       courseEndDate:
           clearCourseEndDate ? null : courseEndDate ?? this.courseEndDate,
-      remindersPaused: remindersPaused ?? this.remindersPaused,
-      remindersResumeAt: clearRemindersResumeAt
-          ? null
-          : remindersResumeAt ?? this.remindersResumeAt,
       takenLast7Days: takenLast7Days ?? this.takenLast7Days,
       missedLast7Days: missedLast7Days ?? this.missedLast7Days,
     );

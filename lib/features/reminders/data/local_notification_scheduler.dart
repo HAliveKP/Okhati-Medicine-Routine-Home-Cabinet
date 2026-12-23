@@ -41,6 +41,8 @@ class LocalNotificationScheduler implements NotificationScheduler {
         title: schedule.title,
         body: schedule.body,
         dates: schedule.dates,
+        doseAmount: schedule.doseAmount,
+        profileId: schedule.profileId,
       );
     }
   }
@@ -61,6 +63,8 @@ class LocalNotificationScheduler implements NotificationScheduler {
     required String title,
     required String body,
     required List<DateTime> dates,
+    int doseAmount = 1,
+    String? profileId,
   }) async {
     await cancelMedicine(medicineId);
     final ids = <int>{};
@@ -97,7 +101,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
           ),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        payload: _actionPayload(medicineId, date),
+        payload: _actionPayload(medicineId, date, doseAmount, profileId),
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
       );
@@ -105,8 +109,10 @@ class LocalNotificationScheduler implements NotificationScheduler {
     _ids[medicineId] = ids;
   }
 
-  String? _actionPayload(String medicineId, DateTime at) {
-    final profileId = FirebaseAuth.instance.currentUser?.uid;
+  String? _actionPayload(String medicineId, DateTime at, int doseAmount,
+      String? suppliedProfileId) {
+    final profileId =
+        suppliedProfileId ?? FirebaseAuth.instance.currentUser?.uid;
     if (profileId == null) return null;
     return encodeDoseRequest(
       DoseLogRequest(
@@ -114,9 +120,39 @@ class LocalNotificationScheduler implements NotificationScheduler {
         scheduleId: doseScheduleId(medicineId, at),
         profileId: profileId,
         scheduledAt: at,
-        doseAmount: 1,
+        doseAmount: doseAmount,
         loggedBy: profileId,
       ),
+    );
+  }
+
+  @override
+  Future<void> scheduleSnooze({
+    required DoseLogRequest request,
+    required DateTime snoozedUntil,
+  }) async {
+    final labels = await actionLabels?.call() ?? ('Taken', 'Skip');
+    await plugin.zonedSchedule(
+      _stableId(request.medicineId, request.scheduledAt) ^ 0x40000000,
+      request.notificationTitle ?? 'Medicine reminder',
+      request.notificationBody ?? '',
+      tz.TZDateTime.from(snoozedUntil, tz.local),
+      NotificationDetails(
+          android: AndroidNotificationDetails(
+        'medicine_reminders',
+        'Medicine reminders',
+        importance: Importance.max,
+        actions: <AndroidNotificationAction>[
+          AndroidNotificationAction('taken', labels.$1,
+              showsUserInterface: false),
+          AndroidNotificationAction('skip', labels.$2,
+              showsUserInterface: false),
+        ],
+      )),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      payload: encodeDoseRequest(request),
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
@@ -146,6 +182,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
       {required String medicineId, required DateTime at}) async {
     final id = _stableId(medicineId, at);
     await plugin.cancel(id);
+    await plugin.cancel(id ^ 0x40000000);
     final ids = _ids.putIfAbsent(medicineId, () => <int>{});
     ids.remove(id);
     if (ids.isEmpty) _ids.remove(medicineId);

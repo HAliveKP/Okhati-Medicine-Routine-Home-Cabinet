@@ -7,6 +7,8 @@ class DoseLogRequest {
     required this.scheduledAt,
     required this.doseAmount,
     required this.loggedBy,
+    this.notificationTitle,
+    this.notificationBody,
   });
 
   final String medicineId;
@@ -15,6 +17,8 @@ class DoseLogRequest {
   final DateTime scheduledAt;
   final int doseAmount;
   final String loggedBy;
+  final String? notificationTitle;
+  final String? notificationBody;
 }
 
 /// Stable daily dose document ID shared by Today and notification scheduling.

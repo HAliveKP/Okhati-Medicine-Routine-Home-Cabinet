@@ -221,7 +221,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanConfirmAiNotice =>
-      'This is a draft read by AI. Check every field. Nothing is saved until you confirm.';
+      'Text was read on this device. Check every field. Nothing is saved until you confirm.';
 
   @override
   String get scanConfirmAiMistakes => 'AI can make mistakes.';
@@ -1469,4 +1469,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPrivacyNotice => 'Privacy and data';
+
+  @override
+  String get scanPermissionDenied =>
+      'Camera permission was denied. Allow camera access and retry, or enter details manually.';
+
+  @override
+  String get scanCameraUnavailable =>
+      'Package scanning requires an Android camera. You can enter details manually.';
+
+  @override
+  String get scanNoText =>
+      'No usable package text was found. Try again or enter details manually.';
+
+  @override
+  String get scanFailed =>
+      'The package could not be read. Try again or enter details manually.';
+
+  @override
+  String get scheduleEditorRemoveTime => 'Remove time';
+
+  @override
+  String get settingsPermissionHelp => 'Permission help';
+
+  @override
+  String get permissionHelpTitle => 'Permission help';
+
+  @override
+  String get permissionHelpIntro =>
+      'Check these settings to keep medicine reminders working.';
+
+  @override
+  String get permissionHelpNotificationsTitle => 'Notifications';
+
+  @override
+  String get permissionHelpNotificationsBody =>
+      'Allow notifications to see medicine reminders.';
+
+  @override
+  String get permissionHelpManualNotifications =>
+      'Open app settings and allow notifications.';
+
+  @override
+  String get permissionHelpExactTitle => 'Exact alarms';
+
+  @override
+  String get permissionHelpExactBody =>
+      'Allow alarms to deliver reminders at the scheduled time.';
+
+  @override
+  String get permissionHelpManualExact =>
+      'Open app settings and allow alarms and reminders.';
+
+  @override
+  String get permissionHelpBatteryTitle => 'Battery';
+
+  @override
+  String get permissionHelpBatteryBody =>
+      'Battery restrictions can delay reminders.';
+
+  @override
+  String get permissionHelpManualBattery =>
+      'Open battery settings for Okhati and review restrictions.';
+
+  @override
+  String get permissionHelpSamsung =>
+      'On Samsung, review sleeping apps in battery settings.';
+
+  @override
+  String get permissionHelpXiaomi =>
+      'On Xiaomi, review background activity in app settings.';
+
+  @override
+  String get permissionHelpAllowed => 'Allowed';
+
+  @override
+  String get permissionHelpNotAllowed => 'Not allowed';
+
+  @override
+  String get permissionHelpCannotCheck => 'Cannot check';
+
+  @override
+  String get permissionHelpChecking => 'Checking';
+
+  @override
+  String get permissionHelpOpenSettings => 'Open settings';
+
+  @override
+  String get permissionHelpManualTitle => 'Manual steps';
 }
