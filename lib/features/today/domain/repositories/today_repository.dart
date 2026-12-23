@@ -5,13 +5,12 @@ abstract class TodayRepository {
   Future<List<Dose>> listDoses();
 
   /// Returns true only if this dose was newly logged as taken.
-  Future<bool> markTaken(String doseId);
+  Future<bool> markTaken(String doseId, {DateTime? takenAt});
+
+  /// Returns true only if a taken dose was successfully reversed.
+  Future<bool> undoTaken(String doseId);
   Future<void> snooze(String doseId, Duration by);
 }
 
-/// Firebase performs the dose log and stock mutation in one transaction.
-abstract interface class AtomicDoseInventoryRepository {}
-
-abstract interface class UndoDoseRepository {
-  Future<bool> undoTaken(String doseId);
-}
+/// Marks repositories that atomically update the dose log and stock ledger.
+abstract interface class InventoryUpdatingTodayRepository {}

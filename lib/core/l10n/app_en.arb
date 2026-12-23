@@ -28,7 +28,6 @@
   "reminderResumeDate": "Resume on {date}",
   "reminderOpenSettings": "Check reminder permissions",
   "@reminderResumeDate": { "placeholders": { "date": { "type": "String" } } },
-  "cabinetFilterProblems": "Needs attention",
   "cabinetFilterLow": "Low",
   "cabinetFilterExpiring": "Expiring",
   "cabinetFilterExpired": "Expired",
@@ -75,7 +74,6 @@
   "scheduleEditorTitle": "Reminder",
   "scheduleEditorTimes": "TIMES",
   "scheduleEditorAddTime": "Add time",
-  "scheduleEditorRemoveTime": "Remove time",
   "scheduleEditorDays": "DAYS",
   "scheduleCourseDates": "COURSE DATES",
   "scheduleCourseStart": "Start date",
@@ -559,7 +557,10 @@
   },
   "doseSkip": "Skip",
   "doseMarkedTaken": "Marked as taken",
+  "doseUndo": "Undo",
   "doseAlreadyLogged": "This dose is already logged",
+  "alarmSoundTitle": "Alarm sound",
+  "alarmSoundDesc": "Play a loud sound for medicine reminders",
   "cabinetConditionAll": "All conditions",
   "cabinetConditionFilter": "Filter by condition",
   "selectPhoto": "Select Photo",
@@ -599,5 +600,11 @@
   "permissionHelpManualExact": "Open Settings, Apps, Special app access, Alarms & reminders, and Okhati. Allow alarms and reminders.",
   "permissionHelpManualBattery": "Open Settings, Apps, Okhati, Battery, then choose Unrestricted or Allow background activity.",
   "permissionHelpSamsung": "Samsung tip: Settings → Apps → Okhati → Battery. Choose Unrestricted. Also check Battery and device care → Background usage limits.",
-  "permissionHelpXiaomi": "Xiaomi tip: Settings → Apps → Manage apps → Okhati. Turn on Autostart, then set Battery saver to No restrictions."
+  "permissionHelpXiaomi": "Xiaomi tip: Settings → Apps → Manage apps → Okhati. Turn on Autostart, then set Battery saver to No restrictions.",
+  "snoozeConfirmed": "Reminder snoozed for {minutes} minutes",
+  "@snoozeConfirmed": {
+    "placeholders": {"minutes": {"type": "int"}}
+  },
+  "doseLogActualTime": "Log actual time",
+  "scheduleEditorRemoveTime": "Remove reminder time"
 }

@@ -1,9 +1,15 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/providers.dart';
+import '../../../../core/utils/clock.dart';
 import '../../../medicine/domain/models/medicine.dart';
 import '../../../medicine/domain/models/medicine_stats.dart';
 import '../../../medicine/domain/repositories/medicine_repository.dart';
+import '../../../medicine/domain/repositories/inventory_repository.dart';
+import '../../../reminders/domain/models/dose_log_request.dart';
+import '../../../reminders/domain/repositories/notification_scheduler.dart';
 import '../../domain/models/dose.dart';
 import '../../domain/repositories/today_repository.dart';
 
@@ -45,11 +51,18 @@ class TodayViewModel extends StateNotifier<TodayState> {
   TodayViewModel({
     required this.todayRepository,
     required this.medicineRepository,
+    this.notificationScheduler,
+    this.clock = const RealClock(),
+    this.profileId,
   }) : super(const TodayState());
 
   final TodayRepository todayRepository;
   final MedicineRepository medicineRepository;
-  final Set<String> _undoPending = <String>{};
+  final NotificationScheduler? notificationScheduler;
+  final Clock clock;
+  final String? Function()? profileId;
+  final Set<String> _markingDoses = <String>{};
+  final Set<String> _undoingDoses = <String>{};
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, hasError: false);
@@ -66,46 +79,123 @@ class TodayViewModel extends StateNotifier<TodayState> {
     }
   }
 
-  Future<bool> markTaken(String doseId) async {
+  Future<bool> markTaken(String doseId, {DateTime? takenAt}) async {
     final Dose? dose = _doseById(doseId);
-    if (dose == null || dose.status == DoseStatus.taken) return false;
-    final bool newlyLogged = await todayRepository.markTaken(doseId);
-    if (newlyLogged) {
-      if (todayRepository is! AtomicDoseInventoryRepository) {
-        await medicineRepository.markTaken(dose.medicineId);
-      }
+    if (dose == null ||
+        dose.status == DoseStatus.taken ||
+        !_markingDoses.add(doseId)) {
+      return false;
     }
-    await _reload();
-    return newlyLogged;
+    try {
+      Medicine? medicine;
+      int doseAmount = dose.doseAmount;
+      if (todayRepository is! InventoryUpdatingTodayRepository) {
+        medicine = await medicineRepository.getMedicine(dose.medicineId);
+        if (medicine == null || medicine.quantity < medicine.doseAmount) {
+          return false;
+        }
+        doseAmount = medicine.doseAmount;
+      }
+      final bool newlyLogged = await todayRepository.markTaken(
+        doseId,
+        takenAt: takenAt,
+      );
+      if (newlyLogged && todayRepository is! InventoryUpdatingTodayRepository) {
+        await medicineRepository.updateMedicine(
+          medicine!.copyWith(quantity: medicine.quantity - doseAmount),
+        );
+      }
+      if (newlyLogged) await _cancelNotificationSafely(dose);
+      await _reload();
+      return newlyLogged;
+    } finally {
+      _markingDoses.remove(doseId);
+    }
   }
 
   Future<bool> undoTaken(String doseId) async {
-    if (!_undoPending.add(doseId)) return false;
+    final Dose? dose = _doseById(doseId);
+    if (dose == null ||
+        dose.status != DoseStatus.taken ||
+        !_undoingDoses.add(doseId)) {
+      return false;
+    }
     try {
-      final TodayRepository undoRepository = todayRepository;
-      if (undoRepository is! UndoDoseRepository) return false;
-      final bool undone =
-          await (undoRepository as UndoDoseRepository).undoTaken(doseId);
-      if (undone && todayRepository is! AtomicDoseInventoryRepository) {
-        final Dose? dose = _doseById(doseId);
-        final Medicine? medicine = dose == null
-            ? null
-            : await medicineRepository.getMedicine(dose.medicineId);
-        if (dose != null && medicine != null) {
+      int doseAmount = dose.doseAmount;
+      if (todayRepository is! InventoryUpdatingTodayRepository) {
+        doseAmount = (await medicineRepository.getMedicine(dose.medicineId))
+                ?.doseAmount ??
+            doseAmount;
+      }
+      final bool undone = await todayRepository.undoTaken(doseId);
+      if (undone && todayRepository is! InventoryUpdatingTodayRepository) {
+        final Medicine? medicine =
+            await medicineRepository.getMedicine(dose.medicineId);
+        if (medicine != null) {
+          if (medicineRepository is MedicineInventoryAuditRepository) {
+            await (medicineRepository as MedicineInventoryAuditRepository)
+                .recordInventoryEvent(
+              medicineId: medicine.id,
+              action: 'dose_undo',
+              delta: doseAmount,
+              before: medicine.quantity,
+              after: medicine.quantity + doseAmount,
+            );
+          }
           await medicineRepository.updateMedicine(
-              medicine.copyWith(quantity: medicine.quantity + 1));
+            medicine.copyWith(quantity: medicine.quantity + doseAmount),
+          );
         }
       }
-      await _reload();
+      if (undone) await _reload();
       return undone;
     } finally {
-      _undoPending.remove(doseId);
+      _undoingDoses.remove(doseId);
     }
   }
 
-  Future<void> snooze(String doseId) async {
-    await todayRepository.snooze(doseId, const Duration(minutes: 15));
+  Future<void> snooze(
+    String doseId, {
+    Duration by = const Duration(minutes: 15),
+  }) async {
+    final Dose? dose = _doseById(doseId);
+    await todayRepository.snooze(doseId, by);
+    final String? uid = profileId?.call();
+    if (dose != null && notificationScheduler != null && uid != null) {
+      final Medicine? medicine =
+          await medicineRepository.getMedicine(dose.medicineId);
+      try {
+        await notificationScheduler!.scheduleSnooze(
+          request: DoseLogRequest(
+            medicineId: dose.medicineId,
+            scheduleId: dose.id,
+            profileId: uid,
+            scheduledAt: dose.scheduledAt,
+            doseAmount: medicine?.doseAmount ?? 1,
+            loggedBy: uid,
+            notificationTitle: dose.medicineName,
+            notificationBody: dose.doseLabel,
+          ),
+          snoozedUntil: clock.now().add(by),
+        );
+      } on MissingPluginException {
+        // Isolated widget tests do not attach platform notification channels.
+      }
+    }
     await _reload();
+  }
+
+  Future<void> _cancelNotificationSafely(Dose dose) async {
+    final NotificationScheduler? scheduler = notificationScheduler;
+    if (scheduler == null) return;
+    try {
+      await scheduler.cancelNotification(
+        medicineId: dose.medicineId,
+        at: dose.scheduledAt,
+      );
+    } on MissingPluginException {
+      // Isolated widget tests do not attach platform notification channels.
+    }
   }
 
   Dose? _doseById(String doseId) {
@@ -131,6 +221,15 @@ final todayViewModelProvider =
   final TodayViewModel viewModel = TodayViewModel(
     todayRepository: ref.watch(todayRepositoryProvider),
     medicineRepository: ref.watch(medicineRepositoryProvider),
+    notificationScheduler: ref.watch(notificationSchedulerProvider),
+    clock: ref.watch(clockProvider),
+    profileId: () {
+      try {
+        return FirebaseAuth.instance.currentUser?.uid;
+      } catch (_) {
+        return null;
+      }
+    },
   );
   viewModel.load();
   return viewModel;

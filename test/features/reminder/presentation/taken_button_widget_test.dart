@@ -40,6 +40,7 @@ class _FakeHistoryRepository implements DoseHistoryRepository {
     required String medicineName,
     required String medicineStrength,
     required DateTime scheduledAt,
+    DateTime? takenAt,
   }) async {
     markCalls++;
     final pending = pendingMark;

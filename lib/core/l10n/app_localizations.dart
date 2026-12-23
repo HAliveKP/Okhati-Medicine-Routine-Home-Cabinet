@@ -518,12 +518,6 @@ abstract class AppLocalizations {
   /// **'Add time'**
   String get scheduleEditorAddTime;
 
-  /// No description provided for @scheduleEditorRemoveTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove time'**
-  String get scheduleEditorRemoveTime;
-
   /// No description provided for @scheduleEditorDays.
   ///
   /// In en, this message translates to:
@@ -2702,11 +2696,29 @@ abstract class AppLocalizations {
   /// **'Marked as taken'**
   String get doseMarkedTaken;
 
+  /// No description provided for @doseUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get doseUndo;
+
   /// No description provided for @doseAlreadyLogged.
   ///
   /// In en, this message translates to:
   /// **'This dose is already logged'**
   String get doseAlreadyLogged;
+
+  /// No description provided for @alarmSoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm sound'**
+  String get alarmSoundTitle;
+
+  /// No description provided for @alarmSoundDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a loud sound for medicine reminders'**
+  String get alarmSoundDesc;
 
   /// No description provided for @cabinetConditionAll.
   ///
@@ -2929,6 +2941,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Xiaomi tip: Settings → Apps → Manage apps → Okhati. Turn on Autostart, then set Battery saver to No restrictions.'**
   String get permissionHelpXiaomi;
+
+  /// No description provided for @snoozeConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder snoozed for {minutes} minutes'**
+  String snoozeConfirmed(int minutes);
+
+  /// No description provided for @doseLogActualTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Log actual time'**
+  String get doseLogActualTime;
+
+  /// No description provided for @scheduleEditorRemoveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reminder time'**
+  String get scheduleEditorRemoveTime;
 }
 
 class _AppLocalizationsDelegate

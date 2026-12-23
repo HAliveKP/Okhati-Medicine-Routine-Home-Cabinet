@@ -234,9 +234,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get scheduleEditorAddTime => 'समय थप्नुहोस्';
 
   @override
-  String get scheduleEditorRemoveTime => 'समय हटाउनुहोस्';
-
-  @override
   String get scheduleEditorDays => 'दिन';
 
   @override
@@ -1400,7 +1397,17 @@ class AppLocalizationsNe extends AppLocalizations {
   String get doseMarkedTaken => 'लिइएको भनी दर्ता भयो';
 
   @override
+  String get doseUndo => 'फिर्ता गर्नुहोस्';
+
+  @override
   String get doseAlreadyLogged => 'यो खुराक पहिले नै दर्ता छ';
+
+  @override
+  String get alarmSoundTitle => 'अलार्मको आवाज';
+
+  @override
+  String get alarmSoundDesc =>
+      'औषधि सम्झाउने सूचनाका लागि ठूलो आवाज बजाउनुहोस्';
 
   @override
   String get cabinetConditionAll => 'सबै अवस्था';
@@ -1530,4 +1537,15 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get permissionHelpXiaomi =>
       'Xiaomi सुझाव: सेटिङ → एपहरू → एप व्यवस्थापन → ओखतीमा जानुहोस्। अटोस्टार्ट खुला गर्नुहोस् र ब्याट्री सेभरमा रोकटोक नगर्ने छान्नुहोस्।';
+
+  @override
+  String snoozeConfirmed(int minutes) {
+    return '$minutes मिनेटको लागि रिमाइन्डर सारियो';
+  }
+
+  @override
+  String get doseLogActualTime => 'लिएको समय दर्ता गर्नुहोस्';
+
+  @override
+  String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
 }

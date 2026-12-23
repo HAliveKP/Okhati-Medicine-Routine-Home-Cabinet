@@ -31,6 +31,7 @@ abstract class AppRoutes {
   static const String mediGuide = '/medi-guide';
   static const String more = '/more';
   static const String settings = '/settings';
+  static const String permissionHelp = '/permission-help';
   static const String reminderHelp = '/reminder-help';
   static const String notificationSettings = '/notification-settings';
   static const String privacyAndData = '/privacy-and-data';
@@ -48,6 +49,8 @@ abstract class AppRoutes {
       '$scheduleEditor?medicineId=${Uri.encodeComponent(medicineId)}';
   static String member(String id) => '/member/$id';
   static String snoozeAt(int minutes) => '/snooze?minutes=$minutes';
+  static String snoozeForPayload(String payload, {int minutes = 10}) =>
+      '/snooze?minutes=$minutes&payload=${Uri.encodeQueryComponent(payload)}';
 }
 
 /// Placeholder views used while the shell is being built. Each real screen

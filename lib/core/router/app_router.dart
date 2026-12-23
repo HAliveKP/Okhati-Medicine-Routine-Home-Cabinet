@@ -24,6 +24,7 @@ import '../../features/reminders/presentation/views/lock_screen_notification_vie
 import '../../features/reminders/presentation/views/snooze_view.dart';
 import '../../features/settings/presentation/views/more_view.dart';
 import '../../features/settings/presentation/views/settings_view.dart';
+import '../../features/settings/presentation/views/permission_help_view.dart';
 import '../../features/settings/presentation/views/reminder_help_view.dart';
 import '../../features/settings/presentation/views/delete_account_view.dart';
 import '../../features/settings/presentation/views/privacy_and_data_view.dart';
@@ -35,7 +36,15 @@ import './app_routes.dart';
 /// `MaterialApp.router` can rebuild when the configuration changes.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = AppRouter.create(
-    isSignedIn: () => FirebaseAuth.instance.currentUser != null,
+    isSignedIn: () {
+      try {
+        return FirebaseAuth.instance.currentUser != null;
+      } on FirebaseException {
+        return false;
+      } on StateError {
+        return false;
+      }
+    },
   );
   ref.onDispose(router.dispose);
   return router;
@@ -149,7 +158,13 @@ class AppRouter {
           ),
           GoRoute(
             path: AppRoutes.snooze,
-            builder: (context, state) => const SnoozeView(),
+            builder: (context, state) => SnoozeView(
+              payload: state.uri.queryParameters['payload'],
+              initialMinutes: int.tryParse(
+                    state.uri.queryParameters['minutes'] ?? '',
+                  ) ??
+                  10,
+            ),
           ),
           GoRoute(
             path: AppRoutes.weeklyInsight,
@@ -187,6 +202,10 @@ class AppRouter {
           GoRoute(
             path: AppRoutes.settings,
             builder: (context, state) => const SettingsView(),
+          ),
+          GoRoute(
+            path: AppRoutes.permissionHelp,
+            builder: (context, state) => const PermissionHelpView(),
           ),
           GoRoute(
             path: AppRoutes.reminderHelp,

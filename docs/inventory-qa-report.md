@@ -2,7 +2,7 @@
 
 ## Changes
 
-- Fetched `origin/main`; current working commit is `08697387d31db0170e6096994b7f72043cc8d56e`, identical to the fetched main commit. Existing workspace changes were retained.
+- Merged inventory threshold and restock controls from the teammate branch.
 - Added a configurable low-stock slider to medicine details. Threshold updates recompute the inventory status, and the view shows a low-stock alert badge when quantity is at or below the threshold.
 - Added a validated quick-restock dialog. Restocks update quantity and status transactionally in Firestore and append an inventory event with before/after quantities and an optional note.
 - Added per-medicine inventory activity records. Manual dose use, Today dose use, notification dose use, restock and Undo record events.
@@ -13,7 +13,7 @@
 
 - `git diff --check`: passed.
 - Dart formatter parsed and formatted the changed Dart files. The formatter then exited with a host telemetry-log access error (`AppData\\Roaming\\.dart-tool\\dart-flutter-telemetry.log`).
-- Flutter tests/analyzer could not be completed: Flutter CLI startup stalled without producing a result. The Android `adb` executable was not available on PATH, so emulator launch and runtime verification were not performed.
+- 69 affected feature tests pass under Flutter 3.50.1 / Dart 3.14.0. Focused analysis on the main changed files reports no errors or warnings; info-level lint suggestions remain. Full-project analysis exceeded the run window.
 - Firebase transaction behavior still requires an emulator or authorized Firebase project to verify against Firestore.
 
 ## QA cases added
@@ -27,4 +27,4 @@
 | Restock invalid quantity | Dialog validation prevents submission |
 | Restock valid quantity | Quantity/status update and audit event are written |
 
-The new automated test cases are present but remain unexecuted because Flutter CLI did not finish startup in this environment.
+The automated test cases ran successfully. No Firestore emulator/project or Android device was used; those integration behaviors remain to be verified.

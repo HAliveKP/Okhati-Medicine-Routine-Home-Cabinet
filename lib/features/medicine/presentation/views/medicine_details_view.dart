@@ -8,7 +8,6 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_toggle.dart';
 import '../../../../core/widgets/async_state_view.dart';
 import '../widgets/medicine_details_widgets.dart';
 import '../../domain/models/medicine.dart';
@@ -66,14 +65,18 @@ class MedicineDetailsView extends ConsumerWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Row(children: [
-                                        const Icon(Icons
-                                            .notifications_active_outlined),
-                                        const SizedBox(width: 8),
-                                        const Text('Low stock alert'),
-                                        const Spacer(),
-                                        Text('${medicine.alertAt}')
-                                      ]),
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 4,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        children: [
+                                          const Icon(Icons
+                                              .notifications_active_outlined),
+                                          const Text('Low stock alert'),
+                                          Text('${medicine.alertAt}'),
+                                        ],
+                                      ),
                                       Slider(
                                           value: medicine.alertAt
                                               .toDouble()

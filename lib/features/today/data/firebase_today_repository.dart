@@ -4,6 +4,8 @@ import '../../../core/utils/clock.dart';
 import '../../history/domain/models/dose_log.dart' as history;
 import '../../history/domain/repositories/dose_history_repository.dart';
 import '../../reminders/domain/models/dose_log_request.dart';
+import '../../reminders/data/firebase_dose_action_repository.dart';
+import '../../reminders/domain/repositories/dose_action_repository.dart';
 import '../../medicine/domain/models/medicine.dart';
 import '../../medicine/domain/repositories/medicine_repository.dart';
 import '../domain/models/dose.dart';
@@ -11,21 +13,21 @@ import '../domain/repositories/today_repository.dart';
 
 /// Builds today's routine from the signed-in user's medicines and dose logs.
 class FirebaseTodayRepository
-    implements
-        TodayRepository,
-        AtomicDoseInventoryRepository,
-        UndoDoseRepository {
+    implements TodayRepository, InventoryUpdatingTodayRepository {
   FirebaseTodayRepository({
     required this.clock,
     required this.medicineRepository,
     required this.doseHistoryRepository,
+    DoseActionRepository? doseActions,
     FirebaseAuth? auth,
-  }) : auth = auth ?? FirebaseAuth.instance;
+  })  : auth = auth ?? FirebaseAuth.instance,
+        doseActions = doseActions ?? FirebaseDoseActionRepository(auth: auth);
 
   final Clock clock;
   final MedicineRepository medicineRepository;
   final DoseHistoryRepository doseHistoryRepository;
   final FirebaseAuth auth;
+  final DoseActionRepository doseActions;
 
   @override
   Future<List<Dose>> listDoses() async {
@@ -76,6 +78,7 @@ class FirebaseTodayRepository
             doseLabel: _doseLabel(medicine),
             scheduledAt: scheduledAt,
             snoozedUntil: snoozedUntil,
+            doseAmount: medicine.doseAmount,
             status: status,
           ),
         );
@@ -92,7 +95,7 @@ class FirebaseTodayRepository
   }
 
   @override
-  Future<bool> markTaken(String doseId) async {
+  Future<bool> markTaken(String doseId, {DateTime? takenAt}) async {
     final List<Dose> doses = await listDoses();
     Dose? dose;
     for (final Dose candidate in doses) {
@@ -107,16 +110,19 @@ class FirebaseTodayRepository
     }
     final Medicine? medicine =
         await medicineRepository.getMedicine(dose.medicineId);
-    if (medicine == null || medicine.quantity <= 0) {
+    if (medicine == null || medicine.quantity < medicine.doseAmount) {
       throw StateError('No stock is available for this dose.');
     }
-    return doseHistoryRepository.markDoseAsTaken(
-      profileId: profileId,
-      doseId: dose.id,
-      medicineId: dose.medicineId,
-      medicineName: dose.medicineName,
-      medicineStrength: dose.strength,
-      scheduledAt: dose.scheduledAt,
+    return doseActions.recordTaken(
+      DoseLogRequest(
+        medicineId: dose.medicineId,
+        scheduleId: dose.id,
+        profileId: profileId,
+        scheduledAt: dose.scheduledAt,
+        doseAmount: medicine.doseAmount,
+        loggedBy: profileId,
+        takenAt: takenAt,
+      ),
     );
   }
 
@@ -124,10 +130,27 @@ class FirebaseTodayRepository
   Future<bool> undoTaken(String doseId) async {
     final String? profileId = auth.currentUser?.uid;
     if (profileId == null) return false;
-    final DoseHistoryRepository repository = doseHistoryRepository;
-    if (repository is! UndoDoseHistoryRepository) return false;
-    return (repository as UndoDoseHistoryRepository)
-        .undoDoseAsTaken(profileId: profileId, doseId: doseId);
+    final List<Dose> doses = await listDoses();
+    Dose? dose;
+    for (final Dose candidate in doses) {
+      if (candidate.id == doseId) {
+        dose = candidate;
+        break;
+      }
+    }
+    if (dose == null || dose.status != DoseStatus.taken) return false;
+    final Medicine? medicine =
+        await medicineRepository.getMedicine(dose.medicineId);
+    return doseActions.undoTaken(
+      DoseLogRequest(
+        medicineId: dose.medicineId,
+        scheduleId: dose.id,
+        profileId: profileId,
+        scheduledAt: dose.scheduledAt,
+        doseAmount: medicine?.doseAmount ?? 1,
+        loggedBy: profileId,
+      ),
+    );
   }
 
   @override

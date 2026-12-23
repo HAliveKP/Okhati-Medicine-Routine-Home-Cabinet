@@ -3,14 +3,14 @@ import '../domain/models/dose.dart';
 import '../domain/repositories/today_repository.dart';
 
 /// In-memory Today repository. Swap for Firebase later via one provider change.
-class MockTodayRepository implements TodayRepository, UndoDoseRepository {
+class MockTodayRepository implements TodayRepository {
   MockTodayRepository(this._clock) {
     _seed();
   }
 
   final Clock _clock;
   final List<Dose> _doses = <Dose>[];
-  final Set<String> _undoable = <String>{};
+  final Map<String, DateTime> recordedTakenAt = <String, DateTime>{};
 
   void _seed() {
     final DateTime now = _clock.now();
@@ -52,17 +52,16 @@ class MockTodayRepository implements TodayRepository, UndoDoseRepository {
   Future<List<Dose>> listDoses() async => List<Dose>.unmodifiable(_doses);
 
   @override
-  Future<bool> markTaken(String doseId) async {
+  Future<bool> markTaken(String doseId, {DateTime? takenAt}) async {
     final int index = _doses.indexWhere((d) => d.id == doseId);
     if (index < 0 || _doses[index].status == DoseStatus.taken) return false;
     _doses[index] = _doses[index].copyWith(status: DoseStatus.taken);
-    _undoable.add(doseId);
+    recordedTakenAt[doseId] = takenAt ?? _clock.now();
     return true;
   }
 
   @override
   Future<bool> undoTaken(String doseId) async {
-    if (!_undoable.remove(doseId)) return false;
     final int index = _doses.indexWhere((d) => d.id == doseId);
     if (index < 0 || _doses[index].status != DoseStatus.taken) return false;
     _doses[index] = _doses[index].copyWith(status: DoseStatus.due);

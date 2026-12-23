@@ -16,7 +16,8 @@ class FirebaseMedicineRepository
     implements
         MedicineRepository,
         SimilarMedicineSearchRepository,
-        InventoryRepository {
+        InventoryRepository,
+        MedicineInventoryAuditRepository {
   FirebaseMedicineRepository({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
@@ -175,6 +176,27 @@ class FirebaseMedicineRepository
   }
 
   @override
+  Future<void> recordInventoryEvent({
+    required String medicineId,
+    required String action,
+    required int delta,
+    required int before,
+    required int after,
+  }) async {
+    final audit = _collection(_requireUid())
+        .doc(medicineId)
+        .collection('inventoryEvents')
+        .doc();
+    await audit.set({
+      'action': action,
+      'delta': delta,
+      'before': before,
+      'after': after,
+      'recordedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
   Stream<List<Medicine>> watchMedicines() {
     return auth.authStateChanges().asyncExpand((user) {
       if (user == null) return Stream.value(const <Medicine>[]);
@@ -212,6 +234,9 @@ class FirebaseMedicineRepository
     final quantity = (data['quantity'] as num?)?.toInt() ?? 0;
     final expiryDate = _readDate(data['expiryDate']) ?? DateTime(1970);
     final now = clock.now();
+    final savedStatus = data['status'] as String?;
+    final status =
+        MedicineStatus.values.where((value) => value.name == savedStatus);
     final alertAt = (data['alertAt'] as num?)?.toInt() ?? 10;
     return Medicine(
       id: id,
@@ -219,11 +244,14 @@ class FirebaseMedicineRepository
       strength: data['strength'] as String? ?? '',
       quantity: quantity,
       expiryDate: expiryDate,
-      status: statusFor(
-          quantity: quantity,
-          expiryDate: expiryDate,
-          now: now,
-          alertAt: alertAt),
+      status: status.isNotEmpty
+          ? status.first
+          : statusFor(
+              quantity: quantity,
+              expiryDate: expiryDate,
+              now: now,
+              alertAt: alertAt,
+            ),
       conditionTag: data['conditionTag'] as String?,
       conditionTags: (data['conditionTags'] as List<dynamic>? ?? const [])
           .whereType<String>()
@@ -246,7 +274,6 @@ class FirebaseMedicineRepository
       courseStartDate: _readDate(data['courseStartDate']),
       courseEndDate: _readDate(data['courseEndDate']),
       remindersPaused: data['remindersPaused'] as bool? ?? false,
-      resumeAt: _readDate(data['resumeAt'] ?? data['remindersResumeAt']),
       pausedAt: _readDate(data['pausedAt']),
       remindersResumeAt:
           _readDate(data['remindersResumeAt'] ?? data['resumeAt']),

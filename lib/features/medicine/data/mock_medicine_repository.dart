@@ -11,7 +11,8 @@ class MockMedicineRepository
     implements
         MedicineRepository,
         SimilarMedicineSearchRepository,
-        InventoryRepository {
+        InventoryRepository,
+        MedicineInventoryAuditRepository {
   MockMedicineRepository(this._clock)
       : _medicines = <String, Medicine>{},
         _controller = StreamController<List<Medicine>>.broadcast();
@@ -80,14 +81,15 @@ class MockMedicineRepository
   Future<void> markTaken(String id) async {
     final m = _medicines[id];
     if (m == null || m.quantity <= 0) return;
-    final nextQuantity = m.quantity - 1;
+    final int nextQuantity = m.quantity - 1;
     _medicines[id] = m.copyWith(
       quantity: nextQuantity,
       status: statusFor(
-          quantity: nextQuantity,
-          expiryDate: m.expiryDate,
-          now: _clock.now(),
-          alertAt: m.alertAt),
+        quantity: nextQuantity,
+        expiryDate: m.expiryDate,
+        now: _clock.now(),
+        alertAt: m.alertAt,
+      ),
     );
     _events.putIfAbsent(id, () => <InventoryEvent>[]).insert(
         0,
@@ -129,6 +131,26 @@ class MockMedicineRepository
   @override
   Future<List<InventoryEvent>> inventoryEvents(String medicineId) async =>
       List.unmodifiable(_events[medicineId] ?? const <InventoryEvent>[]);
+
+  @override
+  Future<void> recordInventoryEvent({
+    required String medicineId,
+    required String action,
+    required int delta,
+    required int before,
+    required int after,
+  }) async {
+    _events.putIfAbsent(medicineId, () => <InventoryEvent>[]).insert(
+          0,
+          InventoryEvent(
+            action: action,
+            delta: delta,
+            before: before,
+            after: after,
+            at: _clock.now(),
+          ),
+        );
+  }
 
   @override
   Future<void> addMedicine(Medicine medicine) async {

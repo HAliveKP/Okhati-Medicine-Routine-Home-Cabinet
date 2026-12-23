@@ -236,9 +236,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleEditorAddTime => 'Add time';
 
   @override
-  String get scheduleEditorRemoveTime => 'Remove time';
-
-  @override
   String get scheduleEditorDays => 'DAYS';
 
   @override
@@ -1405,7 +1402,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get doseMarkedTaken => 'Marked as taken';
 
   @override
+  String get doseUndo => 'Undo';
+
+  @override
   String get doseAlreadyLogged => 'This dose is already logged';
+
+  @override
+  String get alarmSoundTitle => 'Alarm sound';
+
+  @override
+  String get alarmSoundDesc => 'Play a loud sound for medicine reminders';
 
   @override
   String get cabinetConditionAll => 'All conditions';
@@ -1532,4 +1538,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get permissionHelpXiaomi =>
       'Xiaomi tip: Settings → Apps → Manage apps → Okhati. Turn on Autostart, then set Battery saver to No restrictions.';
+
+  @override
+  String snoozeConfirmed(int minutes) {
+    return 'Reminder snoozed for $minutes minutes';
+  }
+
+  @override
+  String get doseLogActualTime => 'Log actual time';
+
+  @override
+  String get scheduleEditorRemoveTime => 'Remove reminder time';
 }

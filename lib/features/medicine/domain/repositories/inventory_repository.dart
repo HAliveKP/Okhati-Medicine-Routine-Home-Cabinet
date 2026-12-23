@@ -18,3 +18,13 @@ abstract interface class InventoryRepository {
   Future<Medicine> restock(String medicineId, int amount, {String? note});
   Future<List<InventoryEvent>> inventoryEvents(String medicineId);
 }
+
+abstract interface class MedicineInventoryAuditRepository {
+  Future<void> recordInventoryEvent({
+    required String medicineId,
+    required String action,
+    required int delta,
+    required int before,
+    required int after,
+  });
+}
