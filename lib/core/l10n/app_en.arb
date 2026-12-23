@@ -607,6 +607,15 @@
   },
   "doseLogActualTime": "Log actual time",
   "scheduleEditorRemoveTime": "Remove reminder time",
+  "doseMissed": "Missed",
+  "missedBannerTitle": "Missed doses today",
+  "missedBannerBody": "{count} dose(s) were not taken on time",
+  "@missedBannerBody": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "historyLoadMore": "Load more",
+  "historyNoMore": "All history loaded",
+  "historyEmpty": "No dose history yet",
   "expiryWarningSoon": "Medicine expiring soon",
   "expiryWarningExpired": "Medicine expired",
   "expiryWarningWindow": "Expiry warning window",

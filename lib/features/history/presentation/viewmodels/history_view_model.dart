@@ -13,6 +13,10 @@ class HistoryState {
     this.weeklyStats,
     this.filter = HistoryFilter.sevenDays,
     this.isLoading = true,
+    this.hasError = false,
+    this.hasMore = true,
+    this.isLoadingMore = false,
+    this.pageCount = 1,
     this.now = const RealClock(),
   });
 
@@ -20,6 +24,12 @@ class HistoryState {
   final WeeklyStats? weeklyStats;
   final HistoryFilter filter;
   final bool isLoading;
+  final bool hasError;
+  final bool hasMore;
+  final bool isLoadingMore;
+
+  /// How many 30-day pages have been loaded.
+  final int pageCount;
   final Clock now;
 
   List<HistoryEntry> get visibleEntries {
@@ -44,6 +54,10 @@ class HistoryState {
     WeeklyStats? weeklyStats,
     HistoryFilter? filter,
     bool? isLoading,
+    bool? hasError,
+    bool? hasMore,
+    bool? isLoadingMore,
+    int? pageCount,
     Clock? now,
   }) =>
       HistoryState(
@@ -51,6 +65,10 @@ class HistoryState {
         weeklyStats: weeklyStats ?? this.weeklyStats,
         filter: filter ?? this.filter,
         isLoading: isLoading ?? this.isLoading,
+        hasError: hasError ?? this.hasError,
+        hasMore: hasMore ?? this.hasMore,
+        isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+        pageCount: pageCount ?? this.pageCount,
         now: now ?? this.now,
       );
 }
@@ -62,15 +80,53 @@ class HistoryViewModel extends StateNotifier<HistoryState> {
   final HistoryRepository _repository;
 
   Future<void> load() async {
-    final (List<HistoryEntry> entries, WeeklyStats stats) = (
-      await _repository.listEntries(),
-      await _repository.loadWeeklyStats(),
-    );
-    state = state.copyWith(
-      entries: entries,
-      weeklyStats: stats,
-      isLoading: false,
-    );
+    state = state.copyWith(isLoading: true, hasError: false);
+    try {
+      final (List<HistoryEntry> entries, WeeklyStats stats) = (
+        await _repository.listEntries(),
+        await _repository.loadWeeklyStats(),
+      );
+      state = state.copyWith(
+        entries: entries,
+        weeklyStats: stats,
+        isLoading: false,
+        hasError: false,
+        pageCount: 1,
+        // If fewer entries loaded than a "full" page, there's nothing more.
+        hasMore: entries.isNotEmpty,
+      );
+    } catch (_) {
+      state = state.copyWith(isLoading: false, hasError: true);
+    }
+  }
+
+  /// Loads an additional 30-day page and appends any new entries.
+  Future<void> loadMore() async {
+    if (state.isLoadingMore || !state.hasMore) return;
+    state = state.copyWith(isLoadingMore: true);
+    try {
+      final int nextPage = state.pageCount + 1;
+      final List<HistoryEntry> more = await _repository.listEntries(
+        pageCount: nextPage,
+      );
+      // Merge new entries, avoiding duplicates by scheduled time + medicine.
+      final Set<String> existing = <String>{
+        for (final HistoryEntry e in state.entries)
+          '${e.scheduledAt?.millisecondsSinceEpoch}_${e.medicine}',
+      };
+      final List<HistoryEntry> novel = more
+          .where((e) => !existing.contains(
+              '${e.scheduledAt?.millisecondsSinceEpoch}_${e.medicine}'))
+          .toList(growable: false);
+      state = state.copyWith(
+        entries: [...state.entries, ...novel],
+        pageCount: nextPage,
+        isLoadingMore: false,
+        hasMore: novel.isNotEmpty,
+      );
+    } catch (_) {
+      state = state.copyWith(isLoadingMore: false);
+    }
   }
 
   void setFilter(HistoryFilter filter) =>

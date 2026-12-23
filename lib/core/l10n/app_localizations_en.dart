@@ -1548,6 +1548,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get doseLogActualTime => 'Log actual time';
 
   @override
+  String get doseMissed => 'Missed';
+
+  @override
+  String get missedBannerTitle => 'Missed doses today';
+
+  @override
+  String missedBannerBody(int count) =>
+      '$count dose(s) were not taken on time';
+
+  @override
+  String get historyLoadMore => 'Load more';
+
+  @override
+  String get historyNoMore => 'All history loaded';
+
+  @override
+  String get historyEmpty => 'No dose history yet';
+
+  @override
   String get scheduleEditorRemoveTime => 'Remove reminder time';
 
   @override

@@ -111,11 +111,18 @@ class TodayDoseList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<Dose> missedDoses = state.doses
+        .where((d) => d.status == DoseStatus.missed)
+        .toList(growable: false);
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
       children: [
         SectionLabel(l10n.todayLabel),
         const SizedBox(height: 12),
+        if (missedDoses.isNotEmpty) ...[
+          _MissedBanner(count: missedDoses.length, l10n: l10n),
+          const SizedBox(height: 12),
+        ],
         for (final Dose dose in state.doses) ...[
           _TodayDoseRow(dose: dose, viewModel: viewModel),
           const SizedBox(height: 12),
@@ -147,6 +154,7 @@ class _TodayDoseRow extends ConsumerWidget {
       DoseStatus.taken => DoseTileStatus.taken,
       DoseStatus.due => DoseTileStatus.due,
       DoseStatus.upcoming => DoseTileStatus.upcoming,
+      DoseStatus.missed => DoseTileStatus.missed,
     };
     return DoseTile(
       time: dose.timeLabel,
@@ -279,6 +287,55 @@ class _ActualDoseDateTimeDialogState extends State<_ActualDoseDateTimeDialog> {
       ],
     );
   }
+}
+
+/// Banner shown above the dose list when any dose today is missed.
+class _MissedBanner extends StatelessWidget {
+  const _MissedBanner({required this.count, required this.l10n});
+
+  final int count;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+        color: AppColors.statusExpiringBackground,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.warning_amber_outlined,
+                color: AppColors.statusExpiring,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.missedBannerTitle,
+                      style: TextStyle(
+                        color: AppColors.statusExpiring,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
+                    Text(
+                      l10n.missedBannerBody(count),
+                      style: const TextStyle(
+                        color: AppColors.statusExpiring,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
 }
 
 class _TodayQuickActions extends StatelessWidget {

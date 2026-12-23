@@ -2954,6 +2954,41 @@ abstract class AppLocalizations {
   /// **'Log actual time'**
   String get doseLogActualTime;
 
+  /// No description provided for @doseMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get doseMissed;
+
+  /// No description provided for @missedBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed doses today'**
+  String get missedBannerTitle;
+
+  /// No description provided for @missedBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dose(s) were not taken on time'**
+  String missedBannerBody(int count);
+
+  /// No description provided for @historyLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get historyLoadMore;
+
+  /// No description provided for @historyNoMore.
+  ///
+  /// In en, this message translates to:
+  /// **'All history loaded'**
+  String get historyNoMore;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No dose history yet'**
+  String get historyEmpty;
   /// No description provided for @scheduleEditorRemoveTime.
   ///
   /// In en, this message translates to:

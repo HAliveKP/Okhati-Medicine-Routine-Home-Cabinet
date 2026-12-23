@@ -41,7 +41,7 @@ class MockHistoryRepository implements HistoryRepository {
   ];
 
   @override
-  Future<List<HistoryEntry>> listEntries() async =>
+  Future<List<HistoryEntry>> listEntries({int pageCount = 1}) async =>
       List<HistoryEntry>.unmodifiable(_entries);
 
   @override

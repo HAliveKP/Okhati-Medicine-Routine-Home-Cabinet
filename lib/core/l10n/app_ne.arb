@@ -496,6 +496,15 @@
   "@snoozeConfirmed": {
     "placeholders": {"minutes": {"type": "int"}}
   },
+  "doseMissed": "छुट्यो",
+  "missedBannerTitle": "आज छुटेका खुराक",
+  "missedBannerBody": "{count} खुराक समयमा लिइएन",
+  "@missedBannerBody": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "historyLoadMore": "थप लोड गर्नुहोस्",
+  "historyNoMore": "सम्पूर्ण इतिहास लोड भयो",
+  "historyEmpty": "अहिलेसम्म कुनै खुराक इतिहास छैन",
   "doseLogActualTime": "लिएको समय दर्ता गर्नुहोस्",
   "scheduleEditorRemoveTime": "रिमाइन्डर समय हटाउनुहोस्",
   "expiryWarningSoon": "औषधिको म्याद छिट्टै सकिँदैछ",
