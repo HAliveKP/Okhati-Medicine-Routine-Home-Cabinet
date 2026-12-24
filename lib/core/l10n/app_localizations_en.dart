@@ -515,6 +515,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLogOut => 'Log out';
 
   @override
+  String get settingsSignedIn => 'Signed in';
+
+  @override
+  String get settingsLogOutConfirmTitle => 'Log out?';
+
+  @override
+  String get settingsLogOutConfirmBody =>
+      'Reminders on this phone will stop until you sign in again.';
+
+  @override
   String get settingsDeleteAccount => 'Delete account';
 
   @override
@@ -643,13 +653,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUpTitle => 'Create account';
 
   @override
-  String get onboarding1Title => 'Know what to take today';
+  String get onboarding1Title => 'Never miss a dose';
 
   @override
-  String get onboarding2Title => 'See what is in your cabinet';
-
-  @override
-  String get onboarding3Title => 'Share with family, safely';
+  String get onboarding2Title => 'Care for your family';
 
   @override
   String get languageTitle => 'Choose your language';
@@ -686,15 +693,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboarding1Body =>
-      'One simple Today screen shows every dose, what you already took, and what is coming next.';
+      'Scan or type your medicine once. Okhati reminds you at the right time.';
 
   @override
   String get onboarding2Body =>
-      'Track how much is left, get a low-stock warning, and never use an expired medicine by mistake.';
-
-  @override
-  String get onboarding3Body =>
-      'Help a parent stay on track. See their doses and get an alert if one is missed.';
+      'See your parents’ doses and get told when one is missed.';
 
   @override
   String get onboardingGetStarted => 'Get started';
@@ -762,6 +765,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authSignIn => 'Sign in';
+
+  @override
+  String get authSignOut => 'Sign out';
 
   @override
   String get authContinueGoogle => 'Continue with Google';

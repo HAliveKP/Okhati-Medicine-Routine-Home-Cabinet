@@ -32,9 +32,13 @@ class PrivacyAndDataView extends ConsumerWidget {
               child: AppTopBar(
                 title: l10n.privacyAndDataTitle,
                 backLabel: l10n.commonBack,
-                onBack: () => context.go(
-                  firstRun ? AppRoutes.language : AppRoutes.settings,
-                ),
+                onBack: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go(firstRun ? AppRoutes.onboarding : AppRoutes.settings);
+                  }
+                },
               ),
             ),
             Expanded(
