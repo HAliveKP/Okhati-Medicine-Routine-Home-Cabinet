@@ -11,9 +11,17 @@ class AppColors {
   static const Color primary = Color(0xFF1F6F5C);
   static const Color primaryTint = Color(0xFFE6F2EE);
   static const Color accent = Color(0xFF2E9E6B);
+  static const Color gradientStart = Color(0xFF0F5C4A);
+  static const Color gradientEnd = Color(0xFF2A9D7F);
+  static const Color amber = Color(0xFFFFB23F);
+  static const Color coral = Color(0xFFFF7A59);
+  static const Color coralTint = Color(0xFFFFE4DC);
+  static const Color coralDark = Color(0xFFB93820);
+  static const Color cream = Color(0xFFFFFAF2);
+  static const Color amberTint = Color(0xFFFFF0D1);
 
   /// Surfaces
-  static const Color background = Color(0xFFF7FAF9);
+  static const Color background = cream;
   static const Color surface = Color(0xFFFFFFFF);
 
   /// Text

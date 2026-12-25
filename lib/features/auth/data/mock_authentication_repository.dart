@@ -16,4 +16,7 @@ class MockAuthenticationRepository implements AuthenticationRepository {
 
   @override
   Future<void> signInWithGoogle() async {}
+
+  @override
+  Future<void> signOut() async {}
 }

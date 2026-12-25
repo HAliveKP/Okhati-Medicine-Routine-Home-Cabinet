@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -38,6 +39,7 @@ class _TakenButtonWidgetState extends ConsumerState<TakenButtonWidget>
   late AnimationController _animController;
   late Animation<double> _scaleAnim;
   late Stream<DoseLog?> _doseLogStream;
+  bool _animationControllerReady = false;
 
   @override
   void initState() {
@@ -50,6 +52,18 @@ class _TakenButtonWidgetState extends ConsumerState<TakenButtonWidget>
     _scaleAnim = Tween<double>(begin: 1.0, end: 0.96).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final Duration duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
+    if (!_animationControllerReady || _animController.duration != duration) {
+      _animController.duration = duration;
+      _animationControllerReady = true;
+    }
   }
 
   Stream<DoseLog?> _watchDoseLog() {
@@ -77,6 +91,7 @@ class _TakenButtonWidgetState extends ConsumerState<TakenButtonWidget>
   Future<void> _markAsTaken() async {
     if (_isTaken || _isLoading) return;
 
+    await HapticFeedback.lightImpact();
     setState(() => _isLoading = true);
     unawaited(_animController.forward().then((_) => _animController.reverse()));
 

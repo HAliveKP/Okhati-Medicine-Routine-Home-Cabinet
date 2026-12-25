@@ -49,7 +49,7 @@ class SplashView extends StatelessWidget {
               AppButton(
                 text: l10n.onboardingGetStarted,
                 variant: AppButtonVariant.secondary,
-                onPressed: () => context.go(AppRoutes.language),
+                onPressed: () => context.go(AppRoutes.onboarding),
               ),
             ],
           ),
