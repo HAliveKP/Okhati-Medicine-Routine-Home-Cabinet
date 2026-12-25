@@ -1569,13 +1569,18 @@ class AppLocalizationsNe extends AppLocalizations {
   String get doseLogActualTime => 'लिएको समय दर्ता गर्नुहोस्';
 
   @override
+  String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
+
+  @override
   String get doseMissed => 'छुट्यो';
 
   @override
   String get missedBannerTitle => 'आज छुटेका खुराक';
 
   @override
-  String missedBannerBody(int count) => '$count खुराक समयमा लिइएन';
+  String missedBannerBody(int count) {
+    return '$count खुराक समयमा लिइएन';
+  }
 
   @override
   String get historyLoadMore => 'थप लोड गर्नुहोस्';
@@ -1585,9 +1590,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get historyEmpty => 'अहिलेसम्म कुनै खुराक इतिहास छैन';
-
-  @override
-  String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
 
   @override
   String get expiryWarningSoon => 'औषधिको म्याद छिट्टै सकिँदैछ';
