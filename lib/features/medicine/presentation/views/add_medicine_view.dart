@@ -36,7 +36,8 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
       final model = ref.read(medicineEntryViewModelProvider.notifier);
       final medicineId = widget.medicineId;
       if (medicineId == null) {
-        if (model.state.editingMedicineId == null && model.state.name.isEmpty) {
+        if (model.state.editingMedicineId == null &&
+            model.state.name.isEmpty && !model.state.hasScanDraft) {
           model.resetForAdd();
         }
       } else {
@@ -95,7 +96,13 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                     ? l10n.addMedicineTitle
                     : l10n.medicineDetailsEdit,
                 backLabel: l10n.commonClose,
-                onBack: () => context.pop(),
+                onBack: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go(AppRoutes.cabinet);
+                  }
+                },
               ),
             ),
             Expanded(
@@ -107,7 +114,8 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                   AppSpacing.l,
                 ),
                 children: [
-                  _ScanCallout(onTap: () => context.go(AppRoutes.scan)),
+                  if (widget.medicineId == null)
+                    _ScanCallout(onTap: () => context.push(AppRoutes.scan)),
                   if (widget.medicineId != null &&
                       state.editingMedicineId != null) ...[
                     const SizedBox(height: AppSpacing.l),
@@ -302,7 +310,7 @@ class _MedicineTypeField extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final options = <String>['Tablet', 'Capsule', 'Syrup', 'Inhaler'];
-    if (!options.contains(value)) options.add(value);
+    if (value.isNotEmpty && !options.contains(value)) options.add(value);
     String label(String form) => switch (form) {
           'Tablet' => l10n.medicineTypeTablet,
           'Capsule' => l10n.medicineTypeCapsule,
@@ -312,7 +320,7 @@ class _MedicineTypeField extends StatelessWidget {
         };
 
     return DropdownButtonFormField<String>(
-      initialValue: value,
+      initialValue: value.isEmpty ? null : value,
       decoration: InputDecoration(
         labelText: l10n.addMedicineType,
         filled: true,

@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 import '../../history/domain/models/dose_log.dart';
 import '../../history/domain/repositories/dose_history_repository.dart';
 import '../../medicine/domain/models/medicine.dart';
+import '../../medicine/domain/models/expiry_warning.dart';
+import '../../medicine/domain/repositories/expiry_notification_scheduler.dart';
 import '../../medicine/domain/repositories/medicine_repository.dart';
 import '../domain/models/dose_log_request.dart';
 import '../domain/repositories/notification_scheduler.dart';
@@ -19,18 +21,25 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
     required FirebaseAuth auth,
     required NotificationScheduler scheduler,
     required DateTime Function() now,
+    ExpiryNotificationScheduler? expiryScheduler,
+    int warningDays = 30,
   })  : _medicines = medicines,
         _doseHistory = doseHistory,
         _auth = auth,
         _scheduler = scheduler,
-        _now = now;
+        _now = now,
+        _expiryScheduler = expiryScheduler,
+        _warningDays = warningDays;
 
   final MedicineRepository _medicines;
   final DoseHistoryRepository _doseHistory;
   final FirebaseAuth _auth;
   final NotificationScheduler _scheduler;
   final DateTime Function() _now;
+  final ExpiryNotificationScheduler? _expiryScheduler;
+  final int _warningDays;
   StreamSubscription<List<Medicine>>? _subscription;
+  StreamSubscription<User?>? _authSubscription;
   Future<void> _syncQueue = Future<void>.value();
 
   Future<void> start() async {
@@ -43,10 +52,36 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
         debugPrint('Medicine reminder sync could not read the cabinet: $error');
       },
     );
+    await _authSubscription?.cancel();
+    _authSubscription = _auth.authStateChanges().listen((user) {
+      if (user == null) {
+        unawaited(_subscription?.cancel());
+        _subscription = null;
+        unawaited(_scheduler.cancelAll());
+      } else {
+        _watchMedicines();
+        unawaited(_refreshFromRepository());
+      }
+    });
   }
 
-  Future<bool> requestNotificationsPermission() =>
-      _scheduler.requestPermissions();
+  void _watchMedicines() {
+    if (_subscription != null) return;
+    _subscription = _medicines.watchMedicines().listen(
+      _onMedicinesChanged,
+      onError: (Object error, StackTrace stackTrace) {
+        debugPrint('Medicine reminder sync could not read the cabinet: $error');
+      },
+    );
+  }
+
+  Future<void> stopAndClear() async {
+    await _subscription?.cancel();
+    _subscription = null;
+    await _scheduler.cancelAll();
+  }
+
+  Future<bool> requestPermissions() => _scheduler.requestPermissions();
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -84,6 +119,14 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
       await _scheduler.cancelAll();
       return;
     }
+    // Expiry alerts are independent of dose history and dose scheduling.
+    try {
+      await _expiryScheduler?.replaceExpiryWarnings(
+        planExpiryWarnings(savedMedicines, now: now, warningDays: _warningDays),
+      );
+    } on Object catch (error) {
+      debugPrint('Expiry warnings could not be scheduled: $error');
+    }
 
     final Map<String, Medicine> activeMedicines = <String, Medicine>{};
     for (Medicine medicine in savedMedicines) {
@@ -116,17 +159,15 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
         .whereType<String>()
         .toSet();
 
-    final List<DoseLog> activeSnoozes = logs
-        .where((DoseLog log) {
-          final DateTime? snoozedUntil = log.snoozedUntil;
-          final Medicine? medicine = activeMedicines[log.medicineId];
-          return log.status == DoseStatus.snoozed &&
-              snoozedUntil != null &&
-              snoozedUntil.isAfter(now) &&
-              medicine != null &&
-              medicine.isScheduleActiveAt(log.scheduledAt);
-        })
-        .toList(growable: false);
+    final List<DoseLog> activeSnoozes = logs.where((DoseLog log) {
+      final DateTime? snoozedUntil = log.snoozedUntil;
+      final Medicine? medicine = activeMedicines[log.medicineId];
+      return log.status == DoseStatus.snoozed &&
+          snoozedUntil != null &&
+          snoozedUntil.isAfter(now) &&
+          medicine != null &&
+          medicine.isScheduleActiveAt(log.scheduledAt);
+    }).toList(growable: false);
     final Set<String> activeSnoozeDoseIds = activeSnoozes
         .map((DoseLog log) =>
             log.doseId ?? doseScheduleId(log.medicineId, log.scheduledAt))
@@ -134,13 +175,11 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
 
     final List<MedicineSchedule> schedules = <MedicineSchedule>[];
     for (final Medicine medicine in activeMedicines.values) {
-      final List<DateTime> dates = _futureDates(medicine, now)
-          .where((DateTime at) {
-            final String id = _doseId(medicine.id, at);
-            return !finalDoseIds.contains(id) &&
-                !activeSnoozeDoseIds.contains(id);
-          })
-          .toList(growable: false);
+      final List<DateTime> dates =
+          _futureDates(medicine, now).where((DateTime at) {
+        final String id = _doseId(medicine.id, at);
+        return !finalDoseIds.contains(id) && !activeSnoozeDoseIds.contains(id);
+      }).toList(growable: false);
       schedules.add(
         MedicineSchedule(
           id: medicine.id,
@@ -181,6 +220,8 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     await _subscription?.cancel();
     _subscription = null;
+    await _authSubscription?.cancel();
+    _authSubscription = null;
   }
 }
 
@@ -191,7 +232,9 @@ List<DateTime> _futureDates(Medicine medicine, DateTime now) {
     return const <DateTime>[];
   }
   final List<DateTime> dates = <DateTime>[];
-  for (var offset = 0; offset < 365; offset++) {
+  // Android limits each application to 500 concurrent alarms. Keep a modest
+  // rolling window; this controller refreshes it whenever the app resumes.
+  for (var offset = 0; offset < 30; offset++) {
     final DateTime day = DateTime(now.year, now.month, now.day + offset);
     if (!medicine.isScheduleActiveAt(day) ||
         !medicine.reminderDays.contains(day.weekday - 1)) {

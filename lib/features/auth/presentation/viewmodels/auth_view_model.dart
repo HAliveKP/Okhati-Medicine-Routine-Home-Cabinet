@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -128,8 +129,8 @@ class AuthViewModel extends StateNotifier<AuthState> {
         _ => _AuthError.generic.name,
       };
     }
-    if (error is GoogleSignInException) {
-      return error.code == GoogleSignInExceptionCode.canceled
+    if (error is PlatformException) {
+      return error.code == GoogleSignIn.kSignInCanceledError
           ? _AuthError.cancelled.name
           : _AuthError.google.name;
     }

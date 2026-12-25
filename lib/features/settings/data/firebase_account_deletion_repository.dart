@@ -14,13 +14,12 @@ class FirebaseAccountDeletionRepository implements AccountDeletionRepository {
   })  : _auth = auth ?? FirebaseAuth.instance,
         _firestore = firestore ?? FirebaseFirestore.instance,
         _storage = storage ?? FirebaseStorage.instance,
-        _google = google ?? GoogleSignIn.instance;
+        _google = google ?? GoogleSignIn();
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
   final FirebaseStorage _storage;
   final GoogleSignIn _google;
-  bool _googleInitialized = false;
 
   @override
   bool get requiresPasswordReauthentication =>
@@ -112,14 +111,18 @@ class FirebaseAccountDeletionRepository implements AccountDeletionRepository {
 
       if (user.providerData
           .any((provider) => provider.providerId == 'google.com')) {
-        if (!_googleInitialized) {
-          await _google.initialize();
-          _googleInitialized = true;
+        final GoogleSignInAccount? account = await _google.signIn();
+        if (account == null) {
+          throw const AccountDeletionException(
+            AccountDeletionFailure.reauthenticationRequired,
+          );
         }
-        final GoogleSignInAccount account = await _google.authenticate();
+        final GoogleSignInAuthentication tokens =
+            await account.authentication;
         await user.reauthenticateWithCredential(
           GoogleAuthProvider.credential(
-            idToken: account.authentication.idToken,
+            idToken: tokens.idToken,
+            accessToken: tokens.accessToken,
           ),
         );
         return;

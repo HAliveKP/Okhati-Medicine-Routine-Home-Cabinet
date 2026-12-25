@@ -39,7 +39,7 @@ class WeeklyInsightView extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.l),
                   _SuggestionCard(
                     l10n: l10n,
-                    onMove: () => context.go(AppRoutes.scheduleEditor),
+                    onMove: () => context.push(AppRoutes.scheduleEditor),
                   ),
                 ],
               ),

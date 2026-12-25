@@ -11,11 +11,11 @@ class OnboardingState {
 class OnboardingViewModel extends StateNotifier<OnboardingState> {
   OnboardingViewModel() : super(const OnboardingState());
 
-  void next() => state = state.copyWith(step: (state.step + 1).clamp(0, 2));
+  void next() => state = state.copyWith(step: (state.step + 1).clamp(0, 1));
   void reset() => state = const OnboardingState();
 }
 
 final onboardingViewModelProvider =
     StateNotifierProvider<OnboardingViewModel, OnboardingState>(
-      (ref) => OnboardingViewModel(),
-    );
+  (ref) => OnboardingViewModel(),
+);

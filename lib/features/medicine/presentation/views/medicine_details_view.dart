@@ -12,6 +12,7 @@ import '../../../../core/widgets/async_state_view.dart';
 import '../widgets/medicine_details_widgets.dart';
 import '../../domain/models/medicine.dart';
 import '../viewmodels/medicine_details_view_model.dart';
+import '../widgets/medicine_history_section.dart';
 
 /// One medicine, its label dose and adherence shortcuts.
 class MedicineDetailsView extends ConsumerWidget {
@@ -219,6 +220,8 @@ class MedicineDetailsView extends ConsumerWidget {
                               ),
                               onTap: () => context.push(AppRoutes.history),
                             ),
+                            const SizedBox(height: 12),
+                            MedicineHistorySection(medicineId: medicine.id),
                             const SizedBox(height: 12),
                             AppButton(
                               text: medicine.quantity <= 0

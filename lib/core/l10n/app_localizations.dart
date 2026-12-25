@@ -491,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanConfirmAiNotice.
   ///
   /// In en, this message translates to:
-  /// **'This is a draft read by AI. Check every field. Nothing is saved until you confirm.'**
+  /// **'Text was read on this device. Check every field. Nothing is saved until you confirm.'**
   String get scanConfirmAiNotice;
 
   /// No description provided for @scanConfirmAiMistakes.
@@ -517,12 +517,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add time'**
   String get scheduleEditorAddTime;
-
-  /// No description provided for @scheduleEditorRemoveTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove reminder time'**
-  String get scheduleEditorRemoveTime;
 
   /// No description provided for @scheduleEditorDays.
   ///
@@ -1046,6 +1040,24 @@ abstract class AppLocalizations {
   /// **'Log out'**
   String get settingsLogOut;
 
+  /// No description provided for @settingsSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get settingsSignedIn;
+
+  /// No description provided for @settingsLogOutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get settingsLogOutConfirmTitle;
+
+  /// No description provided for @settingsLogOutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders on this phone will stop until you sign in again.'**
+  String get settingsLogOutConfirmBody;
+
   /// No description provided for @settingsDeleteAccount.
   ///
   /// In en, this message translates to:
@@ -1277,20 +1289,14 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding1Title.
   ///
   /// In en, this message translates to:
-  /// **'Know what to take today'**
+  /// **'Never miss a dose'**
   String get onboarding1Title;
 
   /// No description provided for @onboarding2Title.
   ///
   /// In en, this message translates to:
-  /// **'See what is in your cabinet'**
+  /// **'Care for your family'**
   String get onboarding2Title;
-
-  /// No description provided for @onboarding3Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Share with family, safely'**
-  String get onboarding3Title;
 
   /// No description provided for @languageTitle.
   ///
@@ -1355,20 +1361,14 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding1Body.
   ///
   /// In en, this message translates to:
-  /// **'One simple Today screen shows every dose, what you already took, and what is coming next.'**
+  /// **'Scan or type your medicine once. Okhati reminds you at the right time.'**
   String get onboarding1Body;
 
   /// No description provided for @onboarding2Body.
   ///
   /// In en, this message translates to:
-  /// **'Track how much is left, get a low-stock warning, and never use an expired medicine by mistake.'**
+  /// **'See your parents’ doses and get told when one is missed.'**
   String get onboarding2Body;
-
-  /// No description provided for @onboarding3Body.
-  ///
-  /// In en, this message translates to:
-  /// **'Help a parent stay on track. See their doses and get an alert if one is missed.'**
-  String get onboarding3Body;
 
   /// No description provided for @onboardingGetStarted.
   ///
@@ -1495,6 +1495,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get authSignIn;
+
+  /// No description provided for @authSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get authSignOut;
 
   /// No description provided for @authContinueGoogle.
   ///
@@ -2828,16 +2834,40 @@ abstract class AppLocalizations {
   /// **'Privacy and data'**
   String get settingsPrivacyNotice;
 
+  /// No description provided for @scanPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission was denied. Allow camera access and retry, or enter details manually.'**
+  String get scanPermissionDenied;
+
+  /// No description provided for @scanCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Package scanning requires an Android camera. You can enter details manually.'**
+  String get scanCameraUnavailable;
+
+  /// No description provided for @scanNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No usable package text was found. Try again or enter details manually.'**
+  String get scanNoText;
+
+  /// No description provided for @scanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The package could not be read. Try again or enter details manually.'**
+  String get scanFailed;
+
   /// No description provided for @settingsPermissionHelp.
   ///
   /// In en, this message translates to:
-  /// **'Reminder help'**
+  /// **'Permission help'**
   String get settingsPermissionHelp;
 
   /// No description provided for @permissionHelpTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reminder help'**
+  /// **'Permission help'**
   String get permissionHelpTitle;
 
   /// No description provided for @permissionHelpIntro.
@@ -2959,6 +2989,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log actual time'**
   String get doseLogActualTime;
+
+  /// No description provided for @scheduleEditorRemoveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reminder time'**
+  String get scheduleEditorRemoveTime;
+
+  /// No description provided for @doseMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get doseMissed;
+
+  /// No description provided for @missedBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed doses today'**
+  String get missedBannerTitle;
+
+  /// No description provided for @missedBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dose(s) were not taken on time'**
+  String missedBannerBody(int count);
+
+  /// No description provided for @historyLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get historyLoadMore;
+
+  /// No description provided for @historyNoMore.
+  ///
+  /// In en, this message translates to:
+  /// **'All history loaded'**
+  String get historyNoMore;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No dose history yet'**
+  String get historyEmpty;
+
+  /// No description provided for @expiryWarningSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine expiring soon'**
+  String get expiryWarningSoon;
+
+  /// No description provided for @expiryWarningExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine expired'**
+  String get expiryWarningExpired;
+
+  /// No description provided for @expiryWarningWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry warning window'**
+  String get expiryWarningWindow;
+
+  /// No description provided for @expiryWarningDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{1 day} other{{days} days}}'**
+  String expiryWarningDays(int days);
+
+  /// No description provided for @medicineHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine dose history'**
+  String get medicineHistoryTitle;
+
+  /// No description provided for @medicineHistoryAdherence.
+  ///
+  /// In en, this message translates to:
+  /// **'Adherence: {percent}%'**
+  String medicineHistoryAdherence(String percent);
+
+  /// No description provided for @medicineHistoryPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get medicineHistoryPreviousMonth;
+
+  /// No description provided for @medicineHistoryNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get medicineHistoryNextMonth;
+
+  /// No description provided for @medicineHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No recorded doses yet'**
+  String get medicineHistoryEmpty;
 }
 
 class _AppLocalizationsDelegate

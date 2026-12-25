@@ -1,7 +1,7 @@
 import '../../../../core/utils/date_format.dart';
 
 /// Where a dose sits in today's routine.
-enum DoseStatus { taken, due, upcoming }
+enum DoseStatus { taken, due, upcoming, missed }
 
 /// A single scheduled dose. Immutable; changes only through copyWith.
 class Dose {

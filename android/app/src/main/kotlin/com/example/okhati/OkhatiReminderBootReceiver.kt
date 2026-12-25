@@ -19,7 +19,47 @@ import java.time.format.DateTimeParseException
 class OkhatiReminderBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         discardExpiredOrMissedReminders(context)
-        ScheduledNotificationBootReceiver().onReceive(context, intent)
+        // If a legacy install still contains more alarms than Android permits,
+        // discard only Okhati's excess requests and retain other notifications.
+        try {
+            ScheduledNotificationBootReceiver().onReceive(context, intent)
+        } catch (_: RuntimeException) {
+            trimExcessReminders(context)
+            try {
+                ScheduledNotificationBootReceiver().onReceive(context, intent)
+            } catch (_: RuntimeException) {
+                // Keep the process alive; foreground sync rebuilds reminders.
+            }
+        }
+    }
+
+    private fun trimExcessReminders(context: Context) {
+        val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        val scheduled = try {
+            JSONArray(preferences.getString(PREFERENCES, "[]"))
+        } catch (_: Exception) {
+            return
+        }
+        val now = LocalDateTime.now()
+        val retained = JSONArray()
+        val okhati = mutableListOf<org.json.JSONObject>()
+        for (index in 0 until scheduled.length()) {
+            val request = scheduled.optJSONObject(index) ?: continue
+            if (request.optString("payload", "").startsWith(PAYLOAD_PREFIX)) {
+                okhati.add(request)
+            } else {
+                retained.put(request)
+            }
+        }
+        val safeLimit = (MAX_ALARMS - retained.length()).coerceAtLeast(0)
+        okhati.sortedBy { request ->
+            try {
+                LocalDateTime.parse(request.getString("scheduledDateTime"))
+            } catch (_: Exception) {
+                now
+            }
+        }.take(safeLimit).forEach(retained::put)
+        preferences.edit().putString(PREFERENCES, retained.toString()).apply()
     }
 
     private fun discardExpiredOrMissedReminders(context: Context) {
@@ -127,5 +167,6 @@ class OkhatiReminderBootReceiver : BroadcastReceiver() {
     private companion object {
         const val PREFERENCES = "scheduled_notifications"
         const val PAYLOAD_PREFIX = "okhati-reminder-v1|"
+        const val MAX_ALARMS = 450
     }
 }

@@ -6,4 +6,5 @@ abstract interface class AuthenticationRepository {
     required String password,
   });
   Future<void> signInWithGoogle();
+  Future<void> signOut();
 }

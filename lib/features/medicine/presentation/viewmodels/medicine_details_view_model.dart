@@ -76,9 +76,8 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
       state = state.copyWith(isLoading: false, medicine: medicine);
       if (repository is InventoryRepository) {
         state = state.copyWith(
-          inventoryEvents:
-              await (repository as InventoryRepository)
-                  .inventoryEvents(medicineId),
+          inventoryEvents: await (repository as InventoryRepository)
+              .inventoryEvents(medicineId),
         );
       }
     } catch (_) {
@@ -109,7 +108,11 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
     if (medicine == null || value < 0) return false;
     return updateMedicine(medicine.copyWith(
       alertAt: value,
-      status: statusFor(quantity: medicine.quantity, expiryDate: medicine.expiryDate, now: clock.now(), alertAt: value),
+      status: statusFor(
+          quantity: medicine.quantity,
+          expiryDate: medicine.expiryDate,
+          now: clock.now(),
+          alertAt: value),
     ));
   }
 
@@ -227,23 +230,23 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
     if (parts.length != 2) return false;
     final hour = int.tryParse(parts[0]);
     final minute = int.tryParse(parts[1]);
-    return hour != null && minute != null && hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
+    return hour != null &&
+        minute != null &&
+        hour >= 0 &&
+        hour <= 23 &&
+        minute >= 0 &&
+        minute <= 59;
   }
 }
 
-final medicineDetailsViewModelProvider =
-    StateNotifierProvider.family<
-      MedicineDetailsViewModel,
-      MedicineDetailsState,
-      String
-    >((ref, id) {
-      final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
-        repository: ref.watch(medicineRepositoryProvider),
-        medicineId: id,
-        scheduler: ref.watch(reminderSchedulerProvider),
-        clock: ref.watch(clockProvider),
-      );
-      viewModel.load();
-      return viewModel;
-    });
-
+final medicineDetailsViewModelProvider = StateNotifierProvider.family<
+    MedicineDetailsViewModel, MedicineDetailsState, String>((ref, id) {
+  final MedicineDetailsViewModel viewModel = MedicineDetailsViewModel(
+    repository: ref.watch(medicineRepositoryProvider),
+    medicineId: id,
+    scheduler: ref.watch(reminderSchedulerProvider),
+    clock: ref.watch(clockProvider),
+  );
+  viewModel.load();
+  return viewModel;
+});

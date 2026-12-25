@@ -25,11 +25,12 @@ class Medicine {
     this.alarmEnabled = true,
     this.courseStartDate,
     this.courseEndDate,
-    this.remindersResumeAt,
+    DateTime? remindersResumeAt,
+    DateTime? resumeAt,
     this.pausedAt,
     this.takenLast7Days = 0,
     this.missedLast7Days = 0,
-  });
+  }) : remindersResumeAt = remindersResumeAt ?? resumeAt;
 
   final String id;
   final String name;
@@ -146,7 +147,9 @@ class Medicine {
     DateTime? courseStartDate,
     DateTime? courseEndDate,
     bool clearCourseEndDate = false,
+    DateTime? resumeAt,
     DateTime? remindersResumeAt,
+    bool clearResumeAt = false,
     bool clearRemindersResumeAt = false,
     DateTime? pausedAt,
     bool clearPausedAt = false,
@@ -178,9 +181,9 @@ class Medicine {
       courseStartDate: courseStartDate ?? this.courseStartDate,
       courseEndDate:
           clearCourseEndDate ? null : courseEndDate ?? this.courseEndDate,
-      remindersResumeAt: clearRemindersResumeAt
+      remindersResumeAt: (clearRemindersResumeAt || clearResumeAt)
           ? null
-          : remindersResumeAt ?? this.remindersResumeAt,
+          : remindersResumeAt ?? resumeAt ?? this.remindersResumeAt,
       pausedAt: clearPausedAt ? null : pausedAt ?? this.pausedAt,
       takenLast7Days: takenLast7Days ?? this.takenLast7Days,
       missedLast7Days: missedLast7Days ?? this.missedLast7Days,

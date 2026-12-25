@@ -219,7 +219,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get scanConfirmAiNotice =>
-      'यो एआईद्वारा पढिएको खस्रो प्रतिलिपि हो। हरेक क्षेत्र जाँच गर्नुहोस्। पुष्टि गर्दासम्म केही जतन हुन्न।';
+      'पाठ यही उपकरणमा पढिएको हो। हरेक विवरण जाँच गर्नुहोस्। पुष्टि नगरेसम्म केही सुरक्षित हुँदैन।';
 
   @override
   String get scanConfirmAiMistakes => 'एआईले गल्ती गर्न सक्छ।';
@@ -232,9 +232,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get scheduleEditorAddTime => 'समय थप्नुहोस्';
-
-  @override
-  String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
 
   @override
   String get scheduleEditorDays => 'दिन';
@@ -515,6 +512,16 @@ class AppLocalizationsNe extends AppLocalizations {
   String get settingsLogOut => 'लग आउट';
 
   @override
+  String get settingsSignedIn => 'लगइन गर्नुभयो';
+
+  @override
+  String get settingsLogOutConfirmTitle => 'लग आउट गर्ने?';
+
+  @override
+  String get settingsLogOutConfirmBody =>
+      'फेरि साइन इन नगरेसम्म यो फोनमा औषधि सम्झना रोकिनेछ।';
+
+  @override
   String get settingsDeleteAccount => 'खाता हटाउनुहोस्';
 
   @override
@@ -643,13 +650,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get signUpTitle => 'खाता बनाउनुहोस्';
 
   @override
-  String get onboarding1Title => 'आज के खान्े थाहा पाउनुहोस्';
+  String get onboarding1Title => 'औषधि लिन नबिर्सनुहोस्';
 
   @override
-  String get onboarding2Title => 'तपाईंको दराजमा के छ हेरौँ';
-
-  @override
-  String get onboarding3Title => 'सुरक्षित रूपमा परिवारसँग साझा गर्नुहोस्';
+  String get onboarding2Title => 'परिवारको हेरचाह गर्नुहोस्';
 
   @override
   String get languageTitle => 'भाषा छान्नुहोस्';
@@ -686,15 +690,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get onboarding1Body =>
-      'एउटै Today पर्दामा हरेक मात्रा, तपाईंले लिइसकेको औषधि र अब आउने औषधि देखिन्छ।';
+      'औषधि एकपटक स्क्यान वा टाइप गर्नुहोस्। ओखतीले सही समयमा सम्झाउँछ।';
 
   @override
   String get onboarding2Body =>
-      'बाँकी मात्रा हेर्नुहोस्, कम स्टकको चेतावनी पाउनुहोस् र म्याद सकिएको औषधि प्रयोग हुन नदिनुहोस्।';
-
-  @override
-  String get onboarding3Body =>
-      'अभिभावकलाई औषधि समयमै लिन सहयोग गर्नुहोस्। मात्रा हेर्नुहोस् र छुटेमा सूचना पाउनुहोस्।';
+      'आमाबुबाको औषधि हेर्नुहोस् र खुराक छुट्दा जानकारी पाउनुहोस्।';
 
   @override
   String get onboardingGetStarted => 'सुरु गर्नुहोस्';
@@ -761,6 +761,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get authSignIn => 'साइन इन';
+
+  @override
+  String get authSignOut => 'साइन आउट';
 
   @override
   String get authContinueGoogle => 'Google बाट जारी राख्नुहोस्';
@@ -1471,10 +1474,26 @@ class AppLocalizationsNe extends AppLocalizations {
   String get settingsPrivacyNotice => 'गढ़्राचे रुभाटी राज्या';
 
   @override
-  String get settingsPermissionHelp => 'रिमाइन्डर सहायता';
+  String get scanPermissionDenied =>
+      'क्यामेराको अनुमति दिइएन। अनुमति दिएर फेरि प्रयास गर्नुहोस् वा विवरण आफैँ भर्नुहोस्।';
 
   @override
-  String get permissionHelpTitle => 'रिमाइन्डर सहायता';
+  String get scanCameraUnavailable =>
+      'स्क्यान गर्न एन्ड्रोइड क्यामेरा चाहिन्छ। विवरण आफैँ भर्न सक्नुहुन्छ।';
+
+  @override
+  String get scanNoText =>
+      'प्याकेटको उपयोगी पाठ भेटिएन। फेरि प्रयास गर्नुहोस् वा विवरण आफैँ भर्नुहोस्।';
+
+  @override
+  String get scanFailed =>
+      'प्याकेट पढ्न सकिएन। फेरि प्रयास गर्नुहोस् वा विवरण आफैँ भर्नुहोस्।';
+
+  @override
+  String get settingsPermissionHelp => 'अनुमतिमा सहायता';
+
+  @override
+  String get permissionHelpTitle => 'अनुमतिमा सहायता';
 
   @override
   String get permissionHelpIntro =>
@@ -1548,4 +1567,58 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get doseLogActualTime => 'लिएको समय दर्ता गर्नुहोस्';
+
+  @override
+  String get scheduleEditorRemoveTime => 'रिमाइन्डर समय हटाउनुहोस्';
+
+  @override
+  String get doseMissed => 'छुट्यो';
+
+  @override
+  String get missedBannerTitle => 'आज छुटेका खुराक';
+
+  @override
+  String missedBannerBody(int count) {
+    return '$count खुराक समयमा लिइएन';
+  }
+
+  @override
+  String get historyLoadMore => 'थप लोड गर्नुहोस्';
+
+  @override
+  String get historyNoMore => 'सम्पूर्ण इतिहास लोड भयो';
+
+  @override
+  String get historyEmpty => 'अहिलेसम्म कुनै खुराक इतिहास छैन';
+
+  @override
+  String get expiryWarningSoon => 'औषधिको म्याद छिट्टै सकिँदैछ';
+
+  @override
+  String get expiryWarningExpired => 'औषधिको म्याद सकियो';
+
+  @override
+  String get expiryWarningWindow => 'म्याद चेतावनी अवधि';
+
+  @override
+  String expiryWarningDays(int days) {
+    return '$days दिन';
+  }
+
+  @override
+  String get medicineHistoryTitle => 'औषधिको खुराक इतिहास';
+
+  @override
+  String medicineHistoryAdherence(String percent) {
+    return 'पालना: $percent%';
+  }
+
+  @override
+  String get medicineHistoryPreviousMonth => 'अघिल्लो महिना';
+
+  @override
+  String get medicineHistoryNextMonth => 'अर्को महिना';
+
+  @override
+  String get medicineHistoryEmpty => 'अहिलेसम्म खुराक दर्ता भएको छैन';
 }

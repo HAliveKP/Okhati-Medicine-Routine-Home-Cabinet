@@ -221,7 +221,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanConfirmAiNotice =>
-      'This is a draft read by AI. Check every field. Nothing is saved until you confirm.';
+      'Text was read on this device. Check every field. Nothing is saved until you confirm.';
 
   @override
   String get scanConfirmAiMistakes => 'AI can make mistakes.';
@@ -234,9 +234,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleEditorAddTime => 'Add time';
-
-  @override
-  String get scheduleEditorRemoveTime => 'Remove reminder time';
 
   @override
   String get scheduleEditorDays => 'DAYS';
@@ -518,6 +515,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLogOut => 'Log out';
 
   @override
+  String get settingsSignedIn => 'Signed in';
+
+  @override
+  String get settingsLogOutConfirmTitle => 'Log out?';
+
+  @override
+  String get settingsLogOutConfirmBody =>
+      'Reminders on this phone will stop until you sign in again.';
+
+  @override
   String get settingsDeleteAccount => 'Delete account';
 
   @override
@@ -646,13 +653,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUpTitle => 'Create account';
 
   @override
-  String get onboarding1Title => 'Know what to take today';
+  String get onboarding1Title => 'Never miss a dose';
 
   @override
-  String get onboarding2Title => 'See what is in your cabinet';
-
-  @override
-  String get onboarding3Title => 'Share with family, safely';
+  String get onboarding2Title => 'Care for your family';
 
   @override
   String get languageTitle => 'Choose your language';
@@ -689,15 +693,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboarding1Body =>
-      'One simple Today screen shows every dose, what you already took, and what is coming next.';
+      'Scan or type your medicine once. Okhati reminds you at the right time.';
 
   @override
   String get onboarding2Body =>
-      'Track how much is left, get a low-stock warning, and never use an expired medicine by mistake.';
-
-  @override
-  String get onboarding3Body =>
-      'Help a parent stay on track. See their doses and get an alert if one is missed.';
+      'See your parents’ doses and get told when one is missed.';
 
   @override
   String get onboardingGetStarted => 'Get started';
@@ -765,6 +765,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authSignIn => 'Sign in';
+
+  @override
+  String get authSignOut => 'Sign out';
 
   @override
   String get authContinueGoogle => 'Continue with Google';
@@ -1474,10 +1477,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacyNotice => 'Privacy and data';
 
   @override
-  String get settingsPermissionHelp => 'Reminder help';
+  String get scanPermissionDenied =>
+      'Camera permission was denied. Allow camera access and retry, or enter details manually.';
 
   @override
-  String get permissionHelpTitle => 'Reminder help';
+  String get scanCameraUnavailable =>
+      'Package scanning requires an Android camera. You can enter details manually.';
+
+  @override
+  String get scanNoText =>
+      'No usable package text was found. Try again or enter details manually.';
+
+  @override
+  String get scanFailed =>
+      'The package could not be read. Try again or enter details manually.';
+
+  @override
+  String get settingsPermissionHelp => 'Permission help';
+
+  @override
+  String get permissionHelpTitle => 'Permission help';
 
   @override
   String get permissionHelpIntro =>
@@ -1549,4 +1568,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doseLogActualTime => 'Log actual time';
+
+  @override
+  String get scheduleEditorRemoveTime => 'Remove reminder time';
+
+  @override
+  String get doseMissed => 'Missed';
+
+  @override
+  String get missedBannerTitle => 'Missed doses today';
+
+  @override
+  String missedBannerBody(int count) {
+    return '$count dose(s) were not taken on time';
+  }
+
+  @override
+  String get historyLoadMore => 'Load more';
+
+  @override
+  String get historyNoMore => 'All history loaded';
+
+  @override
+  String get historyEmpty => 'No dose history yet';
+
+  @override
+  String get expiryWarningSoon => 'Medicine expiring soon';
+
+  @override
+  String get expiryWarningExpired => 'Medicine expired';
+
+  @override
+  String get expiryWarningWindow => 'Expiry warning window';
+
+  @override
+  String expiryWarningDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medicineHistoryTitle => 'Medicine dose history';
+
+  @override
+  String medicineHistoryAdherence(String percent) {
+    return 'Adherence: $percent%';
+  }
+
+  @override
+  String get medicineHistoryPreviousMonth => 'Previous month';
+
+  @override
+  String get medicineHistoryNextMonth => 'Next month';
+
+  @override
+  String get medicineHistoryEmpty => 'No recorded doses yet';
 }
