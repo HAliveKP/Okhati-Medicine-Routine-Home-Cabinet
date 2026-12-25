@@ -278,11 +278,9 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.medicineUpdateSuccess)),
         );
-      }
-      if (context.canPop()) {
         context.pop(true);
       } else {
-        context.go(AppRoutes.cabinet);
+        context.pop(true);
       }
     }
   }
