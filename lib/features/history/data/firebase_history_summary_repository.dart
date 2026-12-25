@@ -26,14 +26,17 @@ class FirebaseHistorySummaryRepository implements HistoryRepository {
   final FirebaseAuth auth;
 
   @override
-  Future<List<HistoryEntry>> listEntries() async {
+  Future<List<HistoryEntry>> listEntries({int pageCount = 1}) async {
     final String? profileId = auth.currentUser?.uid;
     if (profileId == null) return const <HistoryEntry>[];
     final DateTime now = clock.now();
     final DateTime today = DateTime(now.year, now.month, now.day);
+    // Each page covers 30 days; pageCount=1 gives 30 days, pageCount=2 gives 60…
+    final DateTime startDate =
+        today.subtract(Duration(days: 30 * pageCount));
     final List<DoseLog> logs = await doseHistoryRepository.getDoseLogs(
       profileId,
-      DateTime(2000),
+      startDate,
       now,
     );
     return logs.where((log) => log.status != DoseStatus.snoozed).map((log) {

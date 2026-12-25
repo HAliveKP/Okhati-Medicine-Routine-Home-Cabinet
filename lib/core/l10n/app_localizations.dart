@@ -491,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanConfirmAiNotice.
   ///
   /// In en, this message translates to:
-  /// **'This is a draft read by AI. Check every field. Nothing is saved until you confirm.'**
+  /// **'Text was read on this device. Check every field. Nothing is saved until you confirm.'**
   String get scanConfirmAiNotice;
 
   /// No description provided for @scanConfirmAiMistakes.
@@ -2834,16 +2834,40 @@ abstract class AppLocalizations {
   /// **'Privacy and data'**
   String get settingsPrivacyNotice;
 
+  /// No description provided for @scanPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission was denied. Allow camera access and retry, or enter details manually.'**
+  String get scanPermissionDenied;
+
+  /// No description provided for @scanCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Package scanning requires an Android camera. You can enter details manually.'**
+  String get scanCameraUnavailable;
+
+  /// No description provided for @scanNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No usable package text was found. Try again or enter details manually.'**
+  String get scanNoText;
+
+  /// No description provided for @scanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The package could not be read. Try again or enter details manually.'**
+  String get scanFailed;
+
   /// No description provided for @settingsPermissionHelp.
   ///
   /// In en, this message translates to:
-  /// **'Reminder help'**
+  /// **'Permission help'**
   String get settingsPermissionHelp;
 
   /// No description provided for @permissionHelpTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reminder help'**
+  /// **'Permission help'**
   String get permissionHelpTitle;
 
   /// No description provided for @permissionHelpIntro.
@@ -2971,6 +2995,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove reminder time'**
   String get scheduleEditorRemoveTime;
+
+  /// No description provided for @doseMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get doseMissed;
+
+  /// No description provided for @missedBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed doses today'**
+  String get missedBannerTitle;
+
+  /// No description provided for @missedBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dose(s) were not taken on time'**
+  String missedBannerBody(int count);
+
+  /// No description provided for @historyLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get historyLoadMore;
+
+  /// No description provided for @historyNoMore.
+  ///
+  /// In en, this message translates to:
+  /// **'All history loaded'**
+  String get historyNoMore;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No dose history yet'**
+  String get historyEmpty;
 
   /// No description provided for @expiryWarningSoon.
   ///

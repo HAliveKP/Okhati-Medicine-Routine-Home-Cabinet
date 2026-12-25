@@ -20,6 +20,7 @@ class MedicineEntryState {
     this.isSaving = false,
     this.error = false,
     this.isLoading = false,
+    this.hasScanDraft = false,
     this.editingMedicineId,
   });
 
@@ -44,6 +45,7 @@ class MedicineEntryState {
   final bool isSaving;
   final bool error;
   final bool isLoading;
+  final bool hasScanDraft;
 
   MedicineEntryState copyWith({
     String? name,
@@ -71,6 +73,7 @@ class MedicineEntryState {
     bool? isSaving,
     bool? error,
     bool? isLoading,
+    bool? hasScanDraft,
   }) =>
       MedicineEntryState(
         name: name ?? this.name,
@@ -88,9 +91,8 @@ class MedicineEntryState {
         courseEndDate:
             clearCourseEndDate ? null : courseEndDate ?? this.courseEndDate,
         conditionTags: conditionTags ?? this.conditionTags,
-        conditionTag: clearConditionTag
-            ? null
-            : conditionTag ?? this.conditionTag,
+        conditionTag:
+            clearConditionTag ? null : conditionTag ?? this.conditionTag,
         photoUrl: clearPhotoUrl ? null : photoUrl ?? this.photoUrl,
         reminderTimes: reminderTimes ?? this.reminderTimes,
         days: days ?? this.days,
@@ -99,5 +101,6 @@ class MedicineEntryState {
         isSaving: isSaving ?? this.isSaving,
         error: error ?? this.error,
         isLoading: isLoading ?? this.isLoading,
+        hasScanDraft: hasScanDraft ?? this.hasScanDraft,
       );
 }

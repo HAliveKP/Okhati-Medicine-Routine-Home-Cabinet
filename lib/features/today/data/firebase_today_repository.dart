@@ -63,12 +63,17 @@ class FirebaseTodayRepository
                     log.snoozedUntil!.isAfter(now)
                 ? log.snoozedUntil
                 : null;
-        final DoseStatus status = log?.status == history.DoseStatus.taken ||
-                log?.status == history.DoseStatus.skipped
-            ? DoseStatus.taken
-            : (snoozedUntil ?? scheduledAt).isAfter(now)
-                ? DoseStatus.upcoming
-                : DoseStatus.due;
+        final DoseStatus status;
+        if (log?.status == history.DoseStatus.taken ||
+            log?.status == history.DoseStatus.skipped) {
+          status = DoseStatus.taken;
+        } else if (log?.status == history.DoseStatus.missed) {
+          status = DoseStatus.missed;
+        } else if ((snoozedUntil ?? scheduledAt).isAfter(now)) {
+          status = DoseStatus.upcoming;
+        } else {
+          status = DoseStatus.due;
+        }
         doses.add(
           Dose(
             id: doseId,

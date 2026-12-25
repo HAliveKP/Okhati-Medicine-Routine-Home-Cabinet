@@ -221,7 +221,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanConfirmAiNotice =>
-      'This is a draft read by AI. Check every field. Nothing is saved until you confirm.';
+      'Text was read on this device. Check every field. Nothing is saved until you confirm.';
 
   @override
   String get scanConfirmAiMistakes => 'AI can make mistakes.';
@@ -1477,10 +1477,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacyNotice => 'Privacy and data';
 
   @override
-  String get settingsPermissionHelp => 'Reminder help';
+  String get scanPermissionDenied =>
+      'Camera permission was denied. Allow camera access and retry, or enter details manually.';
 
   @override
-  String get permissionHelpTitle => 'Reminder help';
+  String get scanCameraUnavailable =>
+      'Package scanning requires an Android camera. You can enter details manually.';
+
+  @override
+  String get scanNoText =>
+      'No usable package text was found. Try again or enter details manually.';
+
+  @override
+  String get scanFailed =>
+      'The package could not be read. Try again or enter details manually.';
+
+  @override
+  String get settingsPermissionHelp => 'Permission help';
+
+  @override
+  String get permissionHelpTitle => 'Permission help';
 
   @override
   String get permissionHelpIntro =>
@@ -1555,6 +1571,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleEditorRemoveTime => 'Remove reminder time';
+
+  @override
+  String get doseMissed => 'Missed';
+
+  @override
+  String get missedBannerTitle => 'Missed doses today';
+
+  @override
+  String missedBannerBody(int count) {
+    return '$count dose(s) were not taken on time';
+  }
+
+  @override
+  String get historyLoadMore => 'Load more';
+
+  @override
+  String get historyNoMore => 'All history loaded';
+
+  @override
+  String get historyEmpty => 'No dose history yet';
 
   @override
   String get expiryWarningSoon => 'Medicine expiring soon';

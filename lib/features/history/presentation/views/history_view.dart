@@ -26,16 +26,7 @@ class HistoryView extends ConsumerWidget {
     final HistoryViewModel model = ref.read(historyViewModelProvider.notifier);
     final DateTime now = ref.watch(clockProvider).now();
     final DateTime today = DateTime(now.year, now.month, now.day);
-    final Map<DateTime, List<HistoryEntry>> groupedEntries =
-        <DateTime, List<HistoryEntry>>{};
-    for (final HistoryEntry entry in state.visibleEntries) {
-      final DateTime date = entry.scheduledAt ??
-          (entry.isYesterday ? today.subtract(const Duration(days: 1)) : today);
-      final DateTime day = DateTime(date.year, date.month, date.day);
-      groupedEntries.putIfAbsent(day, () => <HistoryEntry>[]).add(entry);
-    }
-    final List<DateTime> historyDays = groupedEntries.keys.toList()
-      ..sort((a, b) => b.compareTo(a));
+
     return ColoredBox(
       color: AppColors.background,
       child: SafeArea(
@@ -62,34 +53,111 @@ class HistoryView extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: state.isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : ListView(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.pageInset,
-                        AppSpacing.m,
-                        AppSpacing.pageInset,
-                        AppSpacing.l,
-                      ),
-                      children: [
-                        _WeeklySummary(l10n: l10n, stats: state.weeklyStats!),
-                        const SizedBox(height: AppSpacing.l),
-                        _HistoryFilters(state: state, model: model, l10n: l10n),
-                        const SizedBox(height: AppSpacing.l),
-                        for (final DateTime day in historyDays) ...[
-                          _HistoryGroup(
-                            title: _dayLabel(day, today, l10n),
-                            entries: groupedEntries[day]!,
-                            l10n: l10n,
-                          ),
-                          const SizedBox(height: AppSpacing.l),
-                        ],
-                      ],
-                    ),
+              child: _buildBody(context, state, model, l10n, today),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    HistoryState state,
+    HistoryViewModel model,
+    AppLocalizations l10n,
+    DateTime today,
+  ) {
+    if (state.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (state.hasError) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.commonErrorTitle, style: AppTypography.title),
+            const SizedBox(height: AppSpacing.s),
+            Text(l10n.commonErrorBody, style: AppTypography.body),
+            const SizedBox(height: AppSpacing.m),
+            FilledButton(
+              onPressed: model.load,
+              child: Text(l10n.commonRetry),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final Map<DateTime, List<HistoryEntry>> groupedEntries =
+        <DateTime, List<HistoryEntry>>{};
+    for (final HistoryEntry entry in state.visibleEntries) {
+      final DateTime date = entry.scheduledAt ??
+          (entry.isYesterday ? today.subtract(const Duration(days: 1)) : today);
+      final DateTime day = DateTime(date.year, date.month, date.day);
+      groupedEntries.putIfAbsent(day, () => <HistoryEntry>[]).add(entry);
+    }
+    final List<DateTime> historyDays = groupedEntries.keys.toList()
+      ..sort((a, b) => b.compareTo(a));
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.pageInset,
+        AppSpacing.m,
+        AppSpacing.pageInset,
+        AppSpacing.l,
+      ),
+      children: [
+        if (state.weeklyStats != null) ...[
+          _WeeklySummary(l10n: l10n, stats: state.weeklyStats!),
+          const SizedBox(height: AppSpacing.l),
+        ],
+        _HistoryFilters(state: state, model: model, l10n: l10n),
+        const SizedBox(height: AppSpacing.l),
+        if (state.visibleEntries.isEmpty) ...[
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+              child: Text(l10n.historyEmpty, style: AppTypography.body),
+            ),
+          ),
+        ] else ...[
+          for (final DateTime day in historyDays) ...[
+            _HistoryGroup(
+              title: _dayLabel(day, today, l10n),
+              entries: groupedEntries[day]!,
+              l10n: l10n,
+            ),
+            const SizedBox(height: AppSpacing.l),
+          ],
+        ],
+        // Load more / end indicator
+        if (state.isLoadingMore)
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.m),
+              child: CircularProgressIndicator(),
+            ),
+          )
+        else if (state.hasMore && state.entries.isNotEmpty)
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+              child: OutlinedButton(
+                onPressed: model.loadMore,
+                child: Text(l10n.historyLoadMore),
+              ),
+            ),
+          )
+        else if (!state.hasMore && state.entries.isNotEmpty)
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+              child: Text(l10n.historyNoMore, style: AppTypography.body),
+            ),
+          ),
+      ],
     );
   }
 
