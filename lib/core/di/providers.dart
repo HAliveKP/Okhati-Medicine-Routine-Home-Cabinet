@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/history/presentation/history_provider.dart';
+import '../../features/family/presentation/active_profile_provider.dart';
+import '../../features/history/data/datasources/history_remote_datasource.dart';
+import '../../features/history/data/repositories/history_repository_impl.dart';
 import '../../features/medicine/data/firebase_medicine_repository.dart';
 import '../utils/clock.dart';
 import '../../features/medicine/domain/repositories/medicine_repository.dart';
@@ -166,6 +169,7 @@ final medicineRepositoryProvider = Provider<MedicineRepository>(
     return FirebaseMedicineRepository(
       clock: ref.watch(clockProvider),
       warningDays: ref.watch(expiryWarningDaysProvider),
+      profile: ref.watch(activeProfileProvider),
     );
   },
 );
@@ -176,14 +180,25 @@ final todayRepositoryProvider = Provider<TodayRepository>((ref) {
     clock: ref.watch(clockProvider),
     medicineRepository: ref.watch(medicineRepositoryProvider),
     doseHistoryRepository: ref.watch(historyRepositoryProvider),
+    profile: ref.watch(activeProfileProvider),
+    doseActions: FirebaseDoseActionRepository(
+      clock: ref.watch(clockProvider), profile: ref.watch(activeProfileProvider)),
   );
 });
+
+/// Background work always uses the signed-in user's own data.
+final ownMedicineRepositoryProvider = Provider<FirebaseMedicineRepository>((ref) =>
+    FirebaseMedicineRepository(clock: ref.watch(clockProvider),
+      warningDays: ref.watch(expiryWarningDaysProvider)));
+
+final ownHistoryRepositoryProvider = Provider<HistoryRepositoryImpl>((ref) =>
+    HistoryRepositoryImpl(datasource: HistoryRemoteDatasource()));
 
 /// Service that checks for and writes missed dose records.
 /// Returns null when Firebase is not yet initialized (e.g., in isolated tests).
 final missedDoseServiceProvider = Provider<MissedDoseService?>(
   (ref) => MissedDoseService(
-    medicineRepository: ref.watch(medicineRepositoryProvider),
-    doseHistoryRepository: ref.watch(historyRepositoryProvider),
+    medicineRepository: ref.watch(ownMedicineRepositoryProvider),
+    doseHistoryRepository: ref.watch(ownHistoryRepositoryProvider),
   ),
 );

@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../core/utils/clock.dart';
+import '../../family/data/routine_paths.dart';
+import '../../family/domain/models/managed_profile.dart';
 import '../../medicine/domain/models/medicine_status.dart';
 import '../domain/models/dose_log_request.dart';
 import '../domain/repositories/dose_action_repository.dart';
@@ -15,12 +17,14 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
     this.clock = const RealClock(),
+    this.profile,
   })  : firestore = firestore ?? FirebaseFirestore.instance,
         auth = auth ?? FirebaseAuth.instance;
 
   final FirebaseFirestore firestore;
   final FirebaseAuth auth;
   final Clock clock;
+  final ManagedProfile? profile;
 
   Future<void> _appendInventoryEvent({
     required Transaction transaction,
@@ -75,10 +79,10 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
   @override
   Future<bool> undoTaken(DoseLogRequest request) async {
     final uid = auth.currentUser?.uid;
-    if (uid == null || uid != request.profileId) {
+    if (uid == null || (profile?.id ?? uid) != request.profileId) {
       throw StateError('Sign in to undo a dose action.');
     }
-    final user = firestore.collection('users').doc(uid);
+    final user = RoutinePaths(firestore, profile).root(uid);
     final medicineRef = user.collection('medicines').doc(request.medicineId);
     final logRef = user
         .collection('doseLogs')
@@ -179,11 +183,11 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
     }
 
     final uid = await _resolveUserId();
-    if (uid == null || uid != request.profileId) {
+    if (uid == null || (profile?.id ?? uid) != request.profileId) {
       throw StateError('Sign in to record a dose action.');
     }
 
-    final user = firestore.collection('users').doc(uid);
+    final user = RoutinePaths(firestore, profile).root(uid);
     final medicineRef = user.collection('medicines').doc(request.medicineId);
     final logRef = user
         .collection('doseLogs')
@@ -227,7 +231,7 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
         final now = FieldValue.serverTimestamp();
         transaction.set(
           logRef,
-          _logData(request, status, now, medicine, snoozedUntil),
+          _logData(request, status, now, medicine, snoozedUntil, uid),
         );
         return true;
       });
@@ -294,6 +298,7 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
         FieldValue.serverTimestamp(),
         medicine,
         snoozedUntil,
+        auth.currentUser!.uid,
       ),
       SetOptions(merge: true),
     );
@@ -307,6 +312,7 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
     Object loggedAt,
     Map<String, dynamic> medicine,
     DateTime? snoozedUntil,
+    String loggedBy,
   ) =>
       <String, Object?>{
         'profileId': request.profileId,
@@ -322,7 +328,7 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
               : loggedAt,
         'status': status,
         'loggedAt': loggedAt,
-        'loggedBy': request.loggedBy,
+        'loggedBy': loggedBy,
         if (status == 'taken')
           'takenAt': request.takenAt != null
               ? Timestamp.fromDate(request.takenAt!)

@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../family/domain/models/managed_profile.dart';
 
 import '../../../core/utils/clock.dart';
 import '../../history/domain/models/dose_log.dart' as history;
@@ -20,9 +21,11 @@ class FirebaseTodayRepository
     required this.doseHistoryRepository,
     DoseActionRepository? doseActions,
     FirebaseAuth? auth,
+    this.profile,
   })  : auth = auth ?? FirebaseAuth.instance,
         doseActions = doseActions ?? FirebaseDoseActionRepository(auth: auth);
 
+  final ManagedProfile? profile;
   final Clock clock;
   final MedicineRepository medicineRepository;
   final DoseHistoryRepository doseHistoryRepository;
@@ -31,7 +34,7 @@ class FirebaseTodayRepository
 
   @override
   Future<List<Dose>> listDoses() async {
-    final String? profileId = auth.currentUser?.uid;
+    final String? profileId = auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
     if (profileId == null) return const <Dose>[];
 
     final DateTime now = clock.now();
@@ -109,7 +112,7 @@ class FirebaseTodayRepository
         break;
       }
     }
-    final String? profileId = auth.currentUser?.uid;
+    final String? profileId = auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
     if (dose == null || profileId == null || dose.status == DoseStatus.taken) {
       return false;
     }
@@ -125,7 +128,7 @@ class FirebaseTodayRepository
         profileId: profileId,
         scheduledAt: dose.scheduledAt,
         doseAmount: medicine.doseAmount,
-        loggedBy: profileId,
+        loggedBy: auth.currentUser!.uid,
         takenAt: takenAt,
       ),
     );
@@ -133,7 +136,7 @@ class FirebaseTodayRepository
 
   @override
   Future<bool> undoTaken(String doseId) async {
-    final String? profileId = auth.currentUser?.uid;
+    final String? profileId = auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
     if (profileId == null) return false;
     final List<Dose> doses = await listDoses();
     Dose? dose;
@@ -153,14 +156,14 @@ class FirebaseTodayRepository
         profileId: profileId,
         scheduledAt: dose.scheduledAt,
         doseAmount: medicine?.doseAmount ?? 1,
-        loggedBy: profileId,
+        loggedBy: auth.currentUser!.uid,
       ),
     );
   }
 
   @override
   Future<void> snooze(String doseId, Duration by) async {
-    final String? profileId = auth.currentUser?.uid;
+    final String? profileId = auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
     if (profileId == null) throw StateError('Sign in to snooze a dose.');
     final List<Dose> doses = await listDoses();
     Dose? dose;

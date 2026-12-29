@@ -1,4 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import '../../../family/presentation/active_profile_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -56,6 +56,7 @@ class TodayViewModel extends StateNotifier<TodayState> {
     this.clock = const RealClock(),
     this.profileId,
     this.missedDoseService,
+    this.isManaged = false,
   }) : super(const TodayState());
 
   final TodayRepository todayRepository;
@@ -64,6 +65,7 @@ class TodayViewModel extends StateNotifier<TodayState> {
   final Clock clock;
   final String? Function()? profileId;
   final MissedDoseService? missedDoseService;
+  final bool isManaged;
   final Set<String> _markingDoses = <String>{};
   final Set<String> _undoingDoses = <String>{};
 
@@ -85,7 +87,7 @@ class TodayViewModel extends StateNotifier<TodayState> {
   /// Checks for missed doses and, if any are recorded, reloads the Today list.
   Future<void> checkMissedDoses() async {
     final MissedDoseService? service = missedDoseService;
-    if (service == null) return;
+    if (service == null || isManaged) return;
     final String? uid = profileId?.call();
     if (uid == null) return;
     try {
@@ -179,7 +181,7 @@ class TodayViewModel extends StateNotifier<TodayState> {
     final Dose? dose = _doseById(doseId);
     await todayRepository.snooze(doseId, by);
     final String? uid = profileId?.call();
-    if (dose != null && notificationScheduler != null && uid != null) {
+    if (!isManaged && dose != null && notificationScheduler != null && uid != null) {
       final Medicine? medicine =
           await medicineRepository.getMedicine(dose.medicineId);
       try {
@@ -204,6 +206,7 @@ class TodayViewModel extends StateNotifier<TodayState> {
   }
 
   Future<void> _cancelNotificationSafely(Dose dose) async {
+    if (isManaged) return;
     final NotificationScheduler? scheduler = notificationScheduler;
     if (scheduler == null) return;
     try {
@@ -242,13 +245,8 @@ final todayViewModelProvider =
     notificationScheduler: ref.watch(notificationSchedulerProvider),
     clock: ref.watch(clockProvider),
     missedDoseService: ref.watch(missedDoseServiceProvider),
-    profileId: () {
-      try {
-        return FirebaseAuth.instance.currentUser?.uid;
-      } catch (_) {
-        return null;
-      }
-    },
+    profileId: () => ref.read(activeProfileIdProvider),
+    isManaged: ref.watch(activeProfileProvider) != null,
   );
   viewModel.load();
   return viewModel;
