@@ -10,6 +10,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/di/providers.dart';
+import '../../../family/presentation/active_profile_provider.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../domain/models/medicine.dart';
@@ -116,7 +117,7 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                 children: [
                   if (widget.medicineId == null)
                     _ScanCallout(onTap: () => context.push(AppRoutes.scan)),
-                  if (widget.medicineId != null &&
+                  if (ref.watch(activeProfileProvider) == null && widget.medicineId != null &&
                       state.editingMedicineId != null) ...[
                     const SizedBox(height: AppSpacing.l),
                     MedicinePhotoPickerWidget(

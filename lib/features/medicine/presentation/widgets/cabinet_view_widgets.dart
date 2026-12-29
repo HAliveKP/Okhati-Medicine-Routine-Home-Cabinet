@@ -279,12 +279,14 @@ class CabinetSearchEmptyActions extends StatelessWidget {
 class CabinetHeader extends StatelessWidget {
   const CabinetHeader({
     super.key,
+    this.profileSwitcher = const SizedBox.shrink(),
     required this.isSearching,
     required this.onToggleSearch,
     required this.query,
     required this.onQueryChanged,
   });
 
+  final Widget profileSwitcher;
   final bool isSearching;
   final VoidCallback onToggleSearch;
   final String query;
@@ -301,7 +303,10 @@ class CabinetHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.cabinetTitle, style: AppTypography.heading),
+                Row(children: [
+                  Expanded(child: Text(l10n.cabinetTitle, style: AppTypography.heading)),
+                  profileSwitcher,
+                ]),
                 const SizedBox(height: 8),
                 CabinetSearchField(
                   hint: l10n.cabinetSearch,

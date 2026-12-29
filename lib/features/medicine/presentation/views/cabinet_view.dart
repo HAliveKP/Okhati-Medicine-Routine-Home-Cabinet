@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/di/providers.dart';
+import '../../../family/presentation/views/profile_switcher.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -52,6 +53,7 @@ class CabinetView extends ConsumerWidget {
             Column(
               children: [
                 CabinetHeader(
+                  profileSwitcher: const ProfileSwitcher(),
                   isSearching: state.isSearching,
                   onToggleSearch: viewModel.toggleSearch,
                   query: state.query,

@@ -6,7 +6,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_pill.dart';
+import '../../../family/presentation/views/profile_switcher.dart';
 import '../../../../core/widgets/language_button.dart';
 
 class TodayHeader extends StatelessWidget {
@@ -29,11 +29,7 @@ class TodayHeader extends StatelessWidget {
           Expanded(
             child: _Greeting(profileName: profileName, l10n: l10n),
           ),
-          AppPill(
-            label: l10n.profileMe,
-            trailingIcon: Icons.keyboard_arrow_down,
-            onTap: () => context.go(AppRoutes.member('mother')),
-          ),
+          const ProfileSwitcher(),
           const SizedBox(width: 8),
           LanguageButton(
             onTap: settings.toggleLocale,

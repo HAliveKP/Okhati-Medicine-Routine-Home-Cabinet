@@ -28,7 +28,11 @@ class FamilyView extends ConsumerWidget {
               ),
             for (final profile in items)
               ListTile(
-                leading: CircleAvatar(child: Text(profile.initials)),
+                leading: CircleAvatar(child: switch (profile.avatar) {
+                  'person' => const Icon(Icons.person),
+                  'favorite' => const Icon(Icons.favorite),
+                  _ => Text(profile.initials),
+                }),
                 title: Text(profile.name),
                 subtitle: Text(profile.relationship),
               ),

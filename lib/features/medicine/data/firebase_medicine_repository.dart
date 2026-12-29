@@ -258,8 +258,8 @@ class FirebaseMedicineRepository
       conditionTags: (data['conditionTags'] as List<dynamic>? ?? const [])
           .whereType<String>()
           .toList(growable: false),
-      imageAsset: data['imageAsset'] as String?,
-      imageUrl: data['imageUrl'] as String?,
+      imageAsset: profile == null ? data['imageAsset'] as String? : null,
+      imageUrl: profile == null ? data['imageUrl'] as String? : null,
       notes: data['notes'] as String?,
       form: data['form'] as String?,
       doseInstruction: data['doseInstruction'] as String?,

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/providers.dart';
+import '../../../family/presentation/active_profile_provider.dart';
 import '../viewmodels/today_view_model.dart';
 import '../widgets/today_dashboard.dart';
 
@@ -46,7 +47,7 @@ class _TodayViewState extends ConsumerState<TodayView>
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(todayViewModelProvider).copyWith(
-          profileName: ref.watch(profileNameProvider),
+          profileName: ref.watch(activeProfileProvider)?.name ?? ref.watch(profileNameProvider),
         );
     return TodayDashboard(
       state: state,
