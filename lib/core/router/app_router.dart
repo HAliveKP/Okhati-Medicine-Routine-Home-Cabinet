@@ -17,6 +17,7 @@ import '../../features/onboarding/presentation/views/onboarding_view.dart';
 import '../../features/onboarding/presentation/views/permissions_view.dart';
 import '../../features/onboarding/presentation/views/splash_view.dart';
 import '../../features/today/presentation/views/today_view.dart';
+import '../../features/family/presentation/views/family_view.dart';
 import '../../features/history/presentation/views/history_view.dart';
 import '../../features/history/presentation/views/weekly_insight_view.dart';
 import '../../features/reminders/presentation/views/alarm_reminder_view.dart';
@@ -130,7 +131,7 @@ class AppRouter {
               GoRoute(
                 path: AppRoutes.family,
                 builder: (context, state) =>
-                    const PlaceholderView(title: 'Family'),
+                    const FamilyView(),
               ),
               GoRoute(
                 path: AppRoutes.more,
@@ -314,3 +315,4 @@ class _Shell extends ConsumerWidget {
     );
   }
 }
+
