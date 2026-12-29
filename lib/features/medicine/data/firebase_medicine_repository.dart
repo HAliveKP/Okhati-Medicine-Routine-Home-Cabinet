@@ -121,6 +121,7 @@ class FirebaseMedicineRepository
         'delta': -1,
         'before': medicine.quantity,
         'after': quantity,
+        'loggedBy': _requireUid(),
         'recordedAt': FieldValue.serverTimestamp()
       });
     });
@@ -153,6 +154,7 @@ class FirebaseMedicineRepository
         'before': medicine.quantity,
         'after': quantity,
         'note': note?.trim(),
+        'loggedBy': _requireUid(),
         'recordedAt': FieldValue.serverTimestamp()
       });
       return updated;
@@ -198,6 +200,7 @@ class FirebaseMedicineRepository
       'delta': delta,
       'before': before,
       'after': after,
+      'loggedBy': _requireUid(),
       'recordedAt': FieldValue.serverTimestamp(),
     });
   }

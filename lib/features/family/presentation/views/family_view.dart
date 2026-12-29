@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/models/managed_profile.dart';
 import '../profile_providers.dart';
 
 class FamilyView extends ConsumerWidget {

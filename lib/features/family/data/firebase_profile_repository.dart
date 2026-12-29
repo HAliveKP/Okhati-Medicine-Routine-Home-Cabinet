@@ -1,5 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../domain/models/managed_profile.dart';
 import '../domain/repositories/profile_repository.dart';
 import 'family_paths.dart';

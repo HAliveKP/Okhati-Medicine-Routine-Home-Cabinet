@@ -36,6 +36,7 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
   }) async {
     final auditRef = medicineRef.collection('inventoryEvents').doc();
     transaction.set(auditRef, <String, Object?>{
+      'loggedBy': auth.currentUser?.uid,
       'action': action,
       'delta': delta,
       'before': before,
@@ -153,6 +154,7 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
     });
     final auditRef = medicineRef.collection('inventoryEvents').doc();
     batch.set(auditRef, <String, Object?>{
+      'loggedBy': auth.currentUser?.uid,
       'action': 'dose_undo',
       'delta': restoredAmount,
       'before': quantity,
@@ -283,6 +285,7 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
       });
       final auditRef = medicineRef.collection('inventoryEvents').doc();
       batch.set(auditRef, <String, Object?>{
+        'loggedBy': auth.currentUser?.uid,
         'action': 'dose_taken',
         'delta': -request.doseAmount,
         'before': quantity,

@@ -40,9 +40,15 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
     'SharedPreferences must be provided by the app composition root.',
   ),
 );
-final authUserProvider = StreamProvider<User?>(
-  (ref) => FirebaseAuth.instance.authStateChanges(),
-);
+final authUserProvider = StreamProvider<User?>((ref) {
+  try {
+    return FirebaseAuth.instance.authStateChanges();
+  } on FirebaseException {
+    return Stream.value(null);
+  } on StateError {
+    return Stream.value(null);
+  }
+});
 final localNotificationSchedulerProvider = Provider<LocalNotificationScheduler>(
   (ref) => LocalNotificationScheduler(
     FlutterLocalNotificationsPlugin(),
@@ -196,9 +202,11 @@ final ownHistoryRepositoryProvider = Provider<HistoryRepositoryImpl>((ref) =>
 
 /// Service that checks for and writes missed dose records.
 /// Returns null when Firebase is not yet initialized (e.g., in isolated tests).
-final missedDoseServiceProvider = Provider<MissedDoseService?>(
-  (ref) => MissedDoseService(
-    medicineRepository: ref.watch(ownMedicineRepositoryProvider),
-    doseHistoryRepository: ref.watch(ownHistoryRepositoryProvider),
-  ),
-);
+final missedDoseServiceProvider = Provider<MissedDoseService?>((ref) {
+  // Managed profiles never run local missed-dose sync.
+  if (ref.watch(activeProfileProvider) != null) return null;
+  return MissedDoseService(
+    medicineRepository: ref.watch(medicineRepositoryProvider),
+    doseHistoryRepository: ref.watch(historyRepositoryProvider),
+  );
+});

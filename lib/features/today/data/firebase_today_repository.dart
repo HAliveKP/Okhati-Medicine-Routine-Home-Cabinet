@@ -23,7 +23,7 @@ class FirebaseTodayRepository
     FirebaseAuth? auth,
     this.profile,
   })  : auth = auth ?? FirebaseAuth.instance,
-        doseActions = doseActions ?? FirebaseDoseActionRepository(auth: auth);
+        doseActions = doseActions ?? FirebaseDoseActionRepository(auth: auth, profile: profile);
 
   final ManagedProfile? profile;
   final Clock clock;
