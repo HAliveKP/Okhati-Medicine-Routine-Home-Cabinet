@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:printing/printing.dart';
 
 import '../../../../core/constants/spacing.dart';
 import '../../../../core/l10n/app_localizations.dart';
@@ -13,7 +14,11 @@ import '../../../../core/widgets/app_filter_chip.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../../../core/di/providers.dart';
 import '../../../family/presentation/views/profile_switcher.dart';
+import '../../../family/presentation/active_profile_provider.dart' show activeProfileProvider;
 import '../../domain/models/history_entry.dart';
+import '../../domain/models/dose_log.dart';
+import '../history_provider.dart';
+import '../widgets/pdf_generator.dart';
 import '../viewmodels/history_view_model.dart';
 import '../widgets/history_entry_tile.dart';
 
@@ -45,9 +50,7 @@ class HistoryView extends ConsumerWidget {
                 actions: [
                   const ProfileSwitcher(),
                   IconButton(
-                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.historyExportDemo)),
-                    ),
+                    onPressed: () => _exportHistory(context, ref, l10n, now),
                     tooltip: l10n.historyDownload,
                     icon: const Icon(Icons.download_outlined),
                   ),
@@ -61,6 +64,59 @@ class HistoryView extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _exportHistory(BuildContext context, WidgetRef ref,
+      AppLocalizations l10n, DateTime now) async {
+    final today = DateTime(now.year, now.month, now.day);
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: today,
+      initialDateRange: DateTimeRange(
+        start: today.subtract(const Duration(days: 30)),
+        end: today,
+      ),
+    );
+    if (range == null || !context.mounted) return;
+    try {
+      final profileId = ref.read(activeProfileIdProvider);
+      final end = DateTime(range.end.year, range.end.month, range.end.day + 1)
+          .subtract(const Duration(milliseconds: 1));
+      final logs = await ref.read(historyRepositoryProvider)
+          .getDoseLogs(profileId, range.start, end);
+      final bytes = await generateDoseHistoryPdf(
+        profileName: ref.read(activeProfileProvider)?.name ?? l10n.profileMe,
+        startDate: range.start,
+        endDate: range.end,
+        logs: logs,
+        adherencePercentage: calculateAdherence(logs),
+        titleText: l10n.historyTitle,
+        profileLabel: l10n.familyProfiles,
+        dateRangeLabel: l10n.weeklyDateRange,
+        adherenceLabel: l10n.historyAdherence,
+        tableDateHeader: l10n.lockDate,
+        tableTimeHeader: l10n.lockTime,
+        tableMedicineHeader: l10n.alarmMedicine,
+        tableStatusHeader: 'Status',
+        footerText: 'Okhati',
+        statusLabels: {
+          DoseStatus.taken: l10n.historyStatusTaken,
+          DoseStatus.missed: l10n.historyStatusMissed,
+          DoseStatus.skipped: l10n.historyStatusSkipped,
+          DoseStatus.snoozed: l10n.historyStatusDue,
+        },
+      );
+      if (!context.mounted) return;
+      await Printing.layoutPdf(onLayout: (_) async => bytes,
+          name: 'okhati_history_${DateFormat('yyyyMMdd').format(range.start)}.pdf');
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.commonErrorBody)),
+        );
+      }
+    }
   }
 
   Widget _buildBody(

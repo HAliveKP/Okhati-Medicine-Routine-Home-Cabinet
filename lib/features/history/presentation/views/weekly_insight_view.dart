@@ -11,6 +11,9 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../viewmodels/history_view_model.dart';
+import '../history_provider.dart';
+import '../../domain/reminder_suggestion.dart';
+import '../../../../core/di/providers.dart';
 import '../../domain/models/history_entry.dart';
 
 class WeeklyInsightView extends ConsumerWidget {
@@ -21,6 +24,7 @@ class WeeklyInsightView extends ConsumerWidget {
     final HistoryState state = ref.watch(historyViewModelProvider);
     final AppLocalizations l10n = AppLocalizations.of(context);
     final WeeklyStats? stats = state.weeklyStats;
+    final suggestion = ref.watch(_reminderSuggestionProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -35,18 +39,29 @@ class WeeklyInsightView extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.l),
                   _DoseChart(stats: stats, l10n: l10n),
                   const SizedBox(height: AppSpacing.l),
-                  _InsightCard(l10n: l10n),
+                  _InsightCard(l10n: l10n, stats: stats),
                   const SizedBox(height: AppSpacing.l),
-                  _SuggestionCard(
-                    l10n: l10n,
-                    onMove: () => context.push(AppRoutes.scheduleEditor),
-                  ),
+                  if (suggestion.valueOrNull case final review?)
+                    _SuggestionCard(
+                      l10n: l10n,
+                      suggestion: review,
+                      onMove: () => context.push(
+                          AppRoutes.scheduleEditorForMedicine(review.medicineId)),
+                    ),
                 ],
               ),
       ),
     );
   }
 }
+
+final _reminderSuggestionProvider = FutureProvider.autoDispose<ReminderSuggestion?>((ref) async {
+  final now = ref.watch(clockProvider).now();
+  final id = ref.watch(activeProfileIdProvider);
+  final logs = await ref.watch(historyRepositoryProvider)
+      .getDoseLogs(id, now.subtract(const Duration(days: 30)), now);
+  return suggestReminderReview(logs);
+});
 
 class _WeeklyHeading extends StatelessWidget {
   const _WeeklyHeading({required this.l10n});
@@ -132,7 +147,7 @@ class _DoseChart extends StatelessWidget {
       l10n.weeklySat,
       l10n.weeklySun,
     ];
-    final int maximum = stats.dailyTaken.reduce((a, b) => a > b ? a : b);
+    final int maximum = stats.dailyTaken.fold<int>(1, (a, b) => a > b ? a : b);
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.l),
       child: Column(
@@ -176,8 +191,9 @@ class _DoseChart extends StatelessWidget {
 }
 
 class _InsightCard extends StatelessWidget {
-  const _InsightCard({required this.l10n});
+  const _InsightCard({required this.l10n, required this.stats});
   final AppLocalizations l10n;
+  final WeeklyStats stats;
 
   @override
   Widget build(BuildContext context) => AppCard(
@@ -199,7 +215,9 @@ class _InsightCard extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.s),
         Text(
-          l10n.weeklyInsightBody,
+          l10n.localeName == 'ne'
+              ? 'यस हप्ता लिइएका: ${stats.takenPercent}% · छुटेका: ${stats.missedCount} · कम स्टक: ${stats.lowStockCount}'
+              : 'Taken this week: ${stats.takenPercent}% · Missed: ${stats.missedCount} · Low stock: ${stats.lowStockCount}',
           style: AppTypography.body.copyWith(color: AppColors.textPrimary),
         ),
         const SizedBox(height: AppSpacing.s),
@@ -210,9 +228,10 @@ class _InsightCard extends StatelessWidget {
 }
 
 class _SuggestionCard extends StatelessWidget {
-  const _SuggestionCard({required this.l10n, required this.onMove});
+  const _SuggestionCard({required this.l10n, required this.onMove, required this.suggestion});
   final AppLocalizations l10n;
   final VoidCallback onMove;
+  final ReminderSuggestion suggestion;
 
   @override
   Widget build(BuildContext context) => AppCard(
@@ -227,7 +246,9 @@ class _SuggestionCard extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.s),
         Text(
-          l10n.weeklySuggestionBody,
+          l10n.localeName == 'ne'
+              ? '${suggestion.medicineName} को मात्रा प्रायः ${suggestion.minutesLater} मिनेट ढिलो टिपिएको छ। रिमाइन्डर समय समीक्षा गर्नुहोस्।'
+              : '${suggestion.medicineName} has often been logged about ${suggestion.minutesLater} minutes late. Review its reminder time.',
           style: AppTypography.body.copyWith(color: AppColors.textPrimary),
         ),
         const SizedBox(height: AppSpacing.l),
