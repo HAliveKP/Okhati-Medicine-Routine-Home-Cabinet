@@ -192,6 +192,7 @@ final medicineRepositoryProvider = Provider<MedicineRepository>(
     return FirebaseMedicineRepository(
       clock: ref.watch(clockProvider),
       warningDays: ref.watch(expiryWarningDaysProvider),
+      profile: ref.watch(activeProfileProvider),
     );
   },
 );
@@ -202,6 +203,7 @@ final todayRepositoryProvider = Provider<TodayRepository>((ref) {
     clock: ref.watch(clockProvider),
     medicineRepository: ref.watch(medicineRepositoryProvider),
     doseHistoryRepository: ref.watch(historyRepositoryProvider),
+    profile: ref.watch(activeProfileProvider),
   );
 });
 
