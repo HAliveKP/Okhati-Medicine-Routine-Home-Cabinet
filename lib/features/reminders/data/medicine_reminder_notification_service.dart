@@ -5,6 +5,8 @@ import 'package:timezone/timezone.dart' as timezone;
 
 import '../../medicine/domain/models/medicine.dart';
 import '../domain/medicine_reminder_planner.dart';
+import '../../../core/settings/domain/app_preferences.dart';
+import 'notification_appearance.dart';
 
 /// Schedules and reconciles local alerts using the app's existing plugin.
 class MedicineReminderNotificationService {
@@ -18,27 +20,6 @@ class MedicineReminderNotificationService {
   static const String _payloadPrefix = 'okhati-reminder-v1|';
   static const MethodChannel _timezoneChannel =
       MethodChannel('okhati/device_time_zone');
-  static const AndroidNotificationChannel _soundChannel =
-      AndroidNotificationChannel(
-    'okhati_medicine_alarm_sound',
-    'Medicine reminders',
-    description: 'Loud scheduled medicine alarms.',
-    importance: Importance.max,
-    playSound: true,
-    enableVibration: true,
-    audioAttributesUsage: AudioAttributesUsage.alarm,
-  );
-  static const AndroidNotificationChannel _silentChannel =
-      AndroidNotificationChannel(
-    'okhati_medicine_alarm_silent',
-    'Medicine reminders (silent)',
-    description: 'Silent scheduled medicine alarms.',
-    importance: Importance.max,
-    playSound: false,
-    enableVibration: true,
-    audioAttributesUsage: AudioAttributesUsage.alarm,
-  );
-
   final FlutterLocalNotificationsPlugin _plugin;
   final MedicineReminderPlanner _planner;
   final bool pluginAlreadyInitialized;
@@ -75,10 +56,6 @@ class MedicineReminderNotificationService {
         );
       }
     }
-    final android = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    await android?.createNotificationChannel(_soundChannel);
-    await android?.createNotificationChannel(_silentChannel);
     _initialized = true;
   }
 
@@ -100,6 +77,7 @@ class MedicineReminderNotificationService {
     required DateTime now,
     required String notificationTitle,
     required bool alarmSoundEnabled,
+    AppPreferences? preferences,
   }) async {
     await initialize();
     final List<MedicineReminderPlan> plans = userId == null
@@ -130,21 +108,10 @@ class MedicineReminderNotificationService {
         _notificationBody(plan.medicine),
         _scheduledTime(plan.scheduledAt),
         NotificationDetails(
-          android: AndroidNotificationDetails(
-            alarmSoundEnabled
-                ? 'okhati_medicine_alarm_sound'
-                : 'okhati_medicine_alarm_silent',
-            'Medicine reminders',
-            channelDescription: alarmSoundEnabled
-                ? 'Loud scheduled medicine alarms.'
-                : 'Silent scheduled medicine alarms.',
-            importance: Importance.max,
-            priority: Priority.max,
-            playSound: alarmSoundEnabled,
-            enableVibration: true,
-            audioAttributesUsage: AudioAttributesUsage.alarm,
-            category: AndroidNotificationCategory.alarm,
-          ),
+          android: NotificationAppearance.forTime(plan.scheduledAt,
+            preferences ?? AppPreferences(notificationStyle: alarmSoundEnabled
+              ? NotificationStyle.sound : NotificationStyle.vibrate),
+            channelPrefix: 'okhati_medicine_alarm_v2'),
         ),
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,

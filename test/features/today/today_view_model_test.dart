@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:okhati/core/utils/clock.dart';
 import 'package:okhati/features/medicine/data/mock_medicine_repository.dart';
@@ -24,6 +26,18 @@ void main() {
       todayRepository: todayRepository,
       medicineRepository: medicineRepository,
     );
+  });
+
+  test('loading after disposal does not update state', () async {
+    final pending = Completer<List<Dose>>();
+    final model = TodayViewModel(
+      todayRepository: _DelayedTodayRepository(clock, pending),
+      medicineRepository: medicineRepository,
+    );
+    final loading = model.load();
+    model.dispose();
+    pending.complete(<Dose>[]);
+    await expectLater(loading, completes);
   });
 
   test('load exposes doses and cabinet stats', () async {
@@ -127,3 +141,13 @@ class _ThrowingTodayRepository implements TodayRepository {
   @override
   Future<void> snooze(String doseId, Duration by) async {}
 }
+
+class _DelayedTodayRepository extends MockTodayRepository {
+  _DelayedTodayRepository(super.clock, this.pending);
+
+  final Completer<List<Dose>> pending;
+
+  @override
+  Future<List<Dose>> listDoses() => pending.future;
+}
+

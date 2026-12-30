@@ -72,12 +72,14 @@ class TodayViewModel extends StateNotifier<TodayState> {
     try {
       final List<Dose> doses = await todayRepository.listDoses();
       final List<Medicine> medicines = await medicineRepository.listMedicines();
+      if (!mounted) return;
       state = state.copyWith(
         isLoading: false,
         doses: doses,
         stats: MedicineStats.fromMedicines(medicines),
       );
     } catch (_) {
+      if (!mounted) return;
       state = state.copyWith(isLoading: false, hasError: true);
     }
   }
@@ -226,6 +228,7 @@ class TodayViewModel extends StateNotifier<TodayState> {
   Future<void> _reload() async {
     final List<Dose> doses = await todayRepository.listDoses();
     final List<Medicine> medicines = await medicineRepository.listMedicines();
+    if (!mounted) return;
     state = state.copyWith(
       isLoading: false,
       doses: doses,

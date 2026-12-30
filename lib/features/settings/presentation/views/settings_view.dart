@@ -70,6 +70,12 @@ class SettingsView extends ConsumerWidget {
                             onChanged: settings.setLargeText,
                           ),
                           ListTile(
+                            leading: const Icon(Icons.notifications_outlined),
+                            title: Text(l10n.notificationSettingsTitle),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => context.go(AppRoutes.notificationSettings),
+                          ),
+                          ListTile(
                             leading: const Icon(
                               Icons.notifications_active_outlined,
                             ),

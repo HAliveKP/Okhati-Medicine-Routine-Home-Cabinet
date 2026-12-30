@@ -4,17 +4,20 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../domain/models/expiry_warning.dart';
 import '../domain/repositories/expiry_notification_scheduler.dart';
+import '../../../core/settings/domain/app_preferences.dart';
+import '../../reminders/data/notification_appearance.dart';
 
 typedef ExpiryNotificationText = Future<(String, String)> Function(
   ExpiryWarning warning,
 );
 
 class LocalExpiryNotificationScheduler implements ExpiryNotificationScheduler {
-  LocalExpiryNotificationScheduler(this.plugin, this.text, this.preferences);
+  LocalExpiryNotificationScheduler(this.plugin, this.text, this.preferences, {this.loadPreferences});
 
   final FlutterLocalNotificationsPlugin plugin;
   final ExpiryNotificationText text;
   final SharedPreferences preferences;
+  final Future<AppPreferences> Function()? loadPreferences;
 
   @override
   Future<void> replaceExpiryWarnings(List<ExpiryWarning> warnings) async {
@@ -39,6 +42,7 @@ class LocalExpiryNotificationScheduler implements ExpiryNotificationScheduler {
         continue;
       }
       final labels = await text(warning);
+      final settings = await loadPreferences?.call() ?? const AppPreferences();
       final payload =
           '${ExpiryWarning.payloadPrefix}${warning.medicineId}|${warning.kind.name}|${Uri.encodeComponent(warning.key)}';
       // Negative IDs keep these alerts separate from dose notification IDs.
@@ -52,12 +56,7 @@ class LocalExpiryNotificationScheduler implements ExpiryNotificationScheduler {
         labels.$2,
         tz.TZDateTime.from(warning.at, tz.local),
         NotificationDetails(
-          android: AndroidNotificationDetails(
-            'medicine_expiry',
-            labels.$1,
-            importance: Importance.high,
-            priority: Priority.high,
-          ),
+          android: NotificationAppearance.forTime(warning.at, settings, channelPrefix: 'medicine_expiry'),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:

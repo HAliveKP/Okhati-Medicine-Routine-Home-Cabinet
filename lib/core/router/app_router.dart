@@ -13,6 +13,8 @@ import '../../features/medicine/presentation/views/scan_confirm_view.dart';
 import '../../features/medicine/presentation/views/scan_view.dart';
 import '../../features/medicine/presentation/views/schedule_editor_view.dart';
 import '../../features/auth/presentation/views/auth_view.dart';
+import '../../features/family/presentation/views/family_view.dart';
+import '../../features/settings/presentation/views/notification_settings_view.dart';
 import '../../features/onboarding/presentation/views/onboarding_view.dart';
 import '../../features/onboarding/presentation/views/permissions_view.dart';
 import '../../features/onboarding/presentation/views/splash_view.dart';
@@ -26,7 +28,6 @@ import '../../features/settings/presentation/views/more_view.dart';
 import '../../features/settings/presentation/views/settings_view.dart';
 import '../../features/settings/presentation/views/permission_help_view.dart';
 import '../../features/settings/presentation/views/reminder_help_view.dart';
-import '../../features/settings/presentation/views/permission_help_view.dart';
 import '../../features/settings/presentation/views/delete_account_view.dart';
 import '../../features/settings/presentation/views/privacy_and_data_view.dart';
 import '../widgets/app_bottom_nav.dart';
@@ -129,8 +130,7 @@ class AppRouter {
               ),
               GoRoute(
                 path: AppRoutes.family,
-                builder: (context, state) =>
-                    const PlaceholderView(title: 'Family'),
+                builder: (context, state) => const FamilyView(),
               ),
               GoRoute(
                 path: AppRoutes.more,
@@ -229,8 +229,7 @@ class AppRouter {
           ),
           GoRoute(
             path: AppRoutes.notificationSettings,
-            builder: (context, state) =>
-                const PlaceholderView(title: 'Notification settings'),
+            builder: (context, state) => const NotificationSettingsView(),
           ),
           GoRoute(
             path: AppRoutes.privacyAndData,

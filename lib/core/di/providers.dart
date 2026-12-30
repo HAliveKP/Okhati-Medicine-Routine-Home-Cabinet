@@ -62,6 +62,9 @@ final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
 final textScaleProvider = StateProvider<double>((ref) => 1.0);
 final highContrastProvider = StateProvider<bool>((ref) => false);
 final expiryWarningDaysProvider = StateProvider<int>((ref) => 30);
+final notificationPreferencesProvider = StateProvider<AppPreferences>(
+  (ref) => const AppPreferences(),
+);
 
 /// Refresh date-based status when the local calendar day changes.
 final expiryDayProvider = StreamProvider.autoDispose<DateTime>((ref) {
@@ -105,7 +108,7 @@ class AppSettingsController {
     try {
       final repository = _ref.read(appPreferencesRepositoryProvider);
       final previous = await repository.load();
-      await repository.save(AppPreferences(
+      await repository.save(previous.copyWith(
         languageCode: _ref.read(localeProvider).languageCode,
         textScale: _ref.read(textScaleProvider),
         highContrast: _ref.read(highContrastProvider),
@@ -148,6 +151,21 @@ class AppSettingsController {
     if (!AppPreferences.expiryWarningOptions.contains(days)) return;
     _ref.read(expiryWarningDaysProvider.notifier).state = days;
     unawaited(_persist());
+  }
+
+  Future<void> setNotificationPreferences(AppPreferences value) async {
+    final repository = _ref.read(appPreferencesRepositoryProvider);
+    final previous = await repository.load();
+    final updated = previous.copyWith(
+      quietHoursEnabled: value.quietHoursEnabled,
+      quietStartMinutes: value.quietStartMinutes,
+      quietEndMinutes: value.quietEndMinutes,
+      notificationStyle: value.notificationStyle,
+      disabledMedicineIds: value.disabledMedicineIds,
+    );
+    await repository.save(updated);
+    _ref.read(notificationPreferencesProvider.notifier).state = updated;
+    await _ref.read(medicineReminderSyncControllerProvider)?.refresh();
   }
 }
 
