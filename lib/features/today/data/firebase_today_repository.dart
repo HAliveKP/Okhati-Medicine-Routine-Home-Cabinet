@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../family/data/routine_paths.dart';
 import '../../family/domain/models/managed_profile.dart';
 
 import '../../../core/utils/clock.dart';
@@ -14,7 +18,7 @@ import '../domain/repositories/today_repository.dart';
 
 /// Builds today's routine from the signed-in user's medicines and dose logs.
 class FirebaseTodayRepository
-    implements TodayRepository, InventoryUpdatingTodayRepository {
+    implements TodayRepository, InventoryUpdatingTodayRepository, LiveTodayRepository {
   FirebaseTodayRepository({
     required this.clock,
     required this.medicineRepository,
@@ -31,6 +35,40 @@ class FirebaseTodayRepository
   final DoseHistoryRepository doseHistoryRepository;
   final FirebaseAuth auth;
   final DoseActionRepository doseActions;
+
+  @override
+  Stream<List<Dose>> watchDoses() {
+    final uid = auth.currentUser?.uid;
+    if (uid == null) return Stream.value(const <Dose>[]);
+    final now = clock.now();
+    final dayStart = DateTime(now.year, now.month, now.day);
+    final root = RoutinePaths(FirebaseFirestore.instance, profile).root(uid);
+    final changes = Stream<void>.multi((controller) {
+      final logs = root.collection('doseLogs')
+          .where('scheduledAt', isGreaterThanOrEqualTo: Timestamp.fromDate(dayStart))
+          .snapshots()
+          .listen((_) => controller.add(null), onError: controller.addError);
+      final medicines = root.collection('medicines').snapshots()
+          .listen((_) => controller.add(null), onError: controller.addError);
+      Timer? midnight;
+      void scheduleMidnight() {
+        final current = clock.now();
+        midnight = Timer(
+          DateTime(current.year, current.month, current.day + 1).difference(current),
+          () {
+            controller.add(null);
+            scheduleMidnight();
+          },
+        );
+      }
+      scheduleMidnight();
+      controller.onCancel = () async {
+        midnight?.cancel();
+        await Future.wait([logs.cancel(), medicines.cancel()]);
+      };
+    });
+    return changes.asyncMap((_) => listDoses());
+  }
 
   @override
   Future<List<Dose>> listDoses() async {

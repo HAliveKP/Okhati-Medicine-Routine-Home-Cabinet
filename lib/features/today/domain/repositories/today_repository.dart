@@ -14,3 +14,8 @@ abstract class TodayRepository {
 
 /// Marks repositories that atomically update the dose log and stock ledger.
 abstract interface class InventoryUpdatingTodayRepository {}
+
+/// Optional live updates for repositories backed by a remote routine.
+abstract interface class LiveTodayRepository {
+  Stream<List<Dose>> watchDoses();
+}

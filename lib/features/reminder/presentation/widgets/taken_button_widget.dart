@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -93,8 +94,8 @@ class _TakenButtonWidgetState extends ConsumerState<TakenButtonWidget>
   Future<void> _markAsTaken() async {
     if (_isTaken || _isLoading) return;
 
-    await HapticFeedback.lightImpact();
     setState(() => _isLoading = true);
+    unawaited(HapticFeedback.lightImpact().catchError((Object _) {}));
     unawaited(_animController.forward().then((_) => _animController.reverse()));
 
     try {
@@ -154,14 +155,15 @@ class _TakenButtonWidgetState extends ConsumerState<TakenButtonWidget>
                 backgroundColor: widget.onDarkSurface
                     ? Colors.white
                     : isTaken
-                    ? Colors.green
-                    : Theme.of(context).colorScheme.primary,
+                        ? Colors.green
+                        : Theme.of(context).colorScheme.primary,
                 foregroundColor: widget.onDarkSurface
                     ? Theme.of(context).colorScheme.primary
                     : null,
                 minimumSize: Size.fromHeight(widget.onDarkSurface ? 48 : 72),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(widget.onDarkSurface ? 32 : 16),
+                  borderRadius:
+                      BorderRadius.circular(widget.onDarkSurface ? 32 : 16),
                 ),
               ),
               icon: _isLoading
@@ -192,3 +194,5 @@ class _TakenButtonWidgetState extends ConsumerState<TakenButtonWidget>
     );
   }
 }
+import 'dart:async';
+

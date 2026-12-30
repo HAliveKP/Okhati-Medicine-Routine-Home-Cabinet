@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../family/presentation/active_profile_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,6 +70,27 @@ class TodayViewModel extends StateNotifier<TodayState> {
   final bool isManaged;
   final Set<String> _markingDoses = <String>{};
   final Set<String> _undoingDoses = <String>{};
+  StreamSubscription<List<Dose>>? _doseSubscription;
+
+  void startWatching() {
+    final repository = todayRepository;
+    if (!mounted || _doseSubscription != null || repository is! LiveTodayRepository) {
+      return;
+    }
+    _doseSubscription = (repository as LiveTodayRepository).watchDoses().listen(
+      (doses) {
+        if (mounted) state = state.copyWith(isLoading: false, hasError: false, doses: doses);
+      },
+      // Keep the last known routine visible while Firestore reconnects.
+      onError: (Object error, StackTrace stackTrace) {},
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_doseSubscription?.cancel());
+    super.dispose();
+  }
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, hasError: false);
@@ -251,6 +274,6 @@ final todayViewModelProvider =
     profileId: () => ref.read(activeProfileIdProvider),
     isManaged: ref.watch(activeProfileProvider) != null,
   );
-  viewModel.load();
+  unawaited(viewModel.load().then((_) => viewModel.startWatching()));
   return viewModel;
 });
