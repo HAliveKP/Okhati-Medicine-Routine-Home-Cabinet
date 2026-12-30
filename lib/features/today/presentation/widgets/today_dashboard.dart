@@ -18,6 +18,7 @@ import 'dose_tile.dart';
 import 'insight_card.dart';
 import 'quick_action_tile.dart';
 import 'today_header.dart';
+import 'read_aloud_button.dart';
 
 /// Layout composition for the Today feature.
 class TodayDashboard extends StatelessWidget {
@@ -202,7 +203,13 @@ class TodayDoseList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
       children: [
-        SectionLabel(l10n.todayLabel),
+        Row(
+          children: [
+            Expanded(child: SectionLabel(l10n.todayLabel)),
+            ReadAloudButton(doses: state.doses
+                .where((dose) => dose.status == DoseStatus.due).toList()),
+          ],
+        ),
         const SizedBox(height: 12),
         if (missedDoses.isNotEmpty) ...[
           _MissedBanner(count: missedDoses.length, l10n: l10n),

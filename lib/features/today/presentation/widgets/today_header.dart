@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/providers.dart';
@@ -8,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../family/presentation/views/profile_switcher.dart';
 import '../../../../core/widgets/language_button.dart';
+import '../../../../core/settings/presentation/display_preferences.dart';
 
 class TodayHeader extends StatelessWidget {
   const TodayHeader({
@@ -37,7 +39,7 @@ class TodayHeader extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           IconButton(
-            onPressed: () => context.go(AppRoutes.lockScreenNotification),
+            onPressed: () => context.push(AppRoutes.notifications),
             icon: const Icon(Icons.notifications_none, size: 24),
             color: AppColors.textPrimary,
             tooltip: l10n.todayNotifications,
@@ -72,6 +74,13 @@ class _Greeting extends StatelessWidget {
           fontWeight: FontWeight.bold,
         ),
       ),
+      Consumer(builder: (context, ref, _) {
+        if (!ref.watch(bikramSambatProvider)) return const SizedBox.shrink();
+        final date = bikramSambatDate(ref.watch(clockProvider).now(),
+            nepali: l10n.localeName == 'ne');
+        return date == null ? const SizedBox.shrink() : Text(date,
+            style: AppTypography.body.copyWith(color: AppColors.textSecondary));
+      }),
     ],
   );
 }

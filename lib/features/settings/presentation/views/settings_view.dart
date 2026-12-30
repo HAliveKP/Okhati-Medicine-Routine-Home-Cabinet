@@ -9,6 +9,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_top_bar.dart';
+import '../../../../core/settings/presentation/display_preferences.dart';
 
 class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
@@ -19,6 +20,8 @@ class SettingsView extends ConsumerWidget {
     final Locale current = ref.watch(localeProvider);
     final bool largeText = ref.watch(textScaleProvider) > 1.0;
     final bool highContrast = ref.watch(highContrastProvider);
+    final bikram = ref.watch(bikramSambatProvider);
+    final readAloud = ref.watch(readAloudProvider);
     final AppSettingsController settings = ref.read(
       appSettingsControllerProvider,
     );
@@ -68,6 +71,26 @@ class SettingsView extends ConsumerWidget {
                             title: Text(l10n.settingsTextSizeLabel),
                             value: largeText,
                             onChanged: settings.setLargeText,
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(current.languageCode == 'ne'
+                                ? 'विक्रम संवत् मिति' : 'Bikram Sambat dates'),
+                            value: bikram,
+                            onChanged: (value) {
+                              ref.read(bikramSambatProvider.notifier).state = value;
+                              saveDisplayPreference(ref, 'app.bikramSambat', value);
+                            },
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(l10n.settingsReadAloud),
+                            subtitle: Text(l10n.settingsReadAloudDesc),
+                            value: readAloud,
+                            onChanged: (value) {
+                              ref.read(readAloudProvider.notifier).state = value;
+                              saveDisplayPreference(ref, 'app.readAloud', value);
+                            },
                           ),
                           ListTile(
                             leading: const Icon(Icons.notifications_outlined),
