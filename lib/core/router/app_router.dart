@@ -26,9 +26,12 @@ import '../../features/settings/presentation/views/more_view.dart';
 import '../../features/settings/presentation/views/settings_view.dart';
 import '../../features/settings/presentation/views/permission_help_view.dart';
 import '../../features/settings/presentation/views/reminder_help_view.dart';
-import '../../features/settings/presentation/views/permission_help_view.dart';
 import '../../features/settings/presentation/views/delete_account_view.dart';
 import '../../features/settings/presentation/views/privacy_and_data_view.dart';
+import '../../features/family/presentation/views/family_view.dart';
+import '../../features/family/presentation/views/invite_view.dart';
+import '../../features/family/presentation/views/join_family_view.dart';
+import '../../features/family/presentation/views/member_view.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/component_gallery.dart';
 import './app_routes.dart';
@@ -129,8 +132,7 @@ class AppRouter {
               ),
               GoRoute(
                 path: AppRoutes.family,
-                builder: (context, state) =>
-                    const PlaceholderView(title: 'Family'),
+                builder: (context, state) => const FamilyView(),
               ),
               GoRoute(
                 path: AppRoutes.more,
@@ -188,17 +190,17 @@ class AppRouter {
           ),
           GoRoute(
             path: AppRoutes.invite,
-            builder: (context, state) => const PlaceholderView(title: 'Invite'),
+            builder: (context, state) => const InviteView(),
           ),
           GoRoute(
             path: AppRoutes.joinFamily,
-            builder: (context, state) =>
-                const PlaceholderView(title: 'Join family'),
+            builder: (context, state) => const JoinFamilyView(),
           ),
           GoRoute(
             path: AppRoutes.memberView,
-            builder: (context, state) =>
-                const PlaceholderView(title: 'Member view'),
+            builder: (context, state) => MemberView(
+              profileId: state.pathParameters['id'] ?? '',
+            ),
           ),
           GoRoute(
             path: AppRoutes.manageMembers,

@@ -1213,7 +1213,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteCopied => 'Invite code copied';
 
   @override
-  String get inviteQrSemantics => 'Mock invite QR code';
+  String get inviteQrSemantics => 'Family invite QR code';
 
   @override
   String get joinScanQr => 'Scan QR code';
@@ -1628,4 +1628,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get medicineHistoryEmpty => 'No recorded doses yet';
+
+  @override
+  String get familyEmptyTitle => 'Your family cabinet is empty';
+
+  @override
+  String get familyEmptyBody =>
+      'Join a family with an invite code to see shared medicine routines.';
+
+  @override
+  String get familyRoleOwner => 'Owner';
+
+  @override
+  String get inviteExpiresAt => 'Invite expires';
+
+  @override
+  String get inviteOwnerOnly => 'Only the family owner can create invites.';
+
+  @override
+  String get inviteCreationFailed =>
+      'Could not create an invite. Please try again.';
+
+  @override
+  String get joinCodeNotFound =>
+      'That invite code was not found. Check the code and try again.';
+
+  @override
+  String get joinCodeExpired => 'That invite code has expired.';
+
+  @override
+  String get joinCodeUsed => 'That invite code has already been used.';
+
+  @override
+  String get joinAlreadyMember =>
+      'You already belong to a family or this invite is unavailable.';
+
+  @override
+  String get joinRateLimited =>
+      'Too many incorrect codes. Try again in 15 minutes.';
+
+  @override
+  String get authSignInRequired => 'Sign in to continue.';
+
+  @override
+  String get memberOfflineOutOfDate => 'Offline, may be out of date';
+
+  @override
+  String get memberPending => 'Pending';
 }

@@ -20,6 +20,11 @@ import '../../features/reminders/data/firebase_dose_action_repository.dart';
 import '../../features/reminders/presentation/reminder_action_handler.dart';
 import '../../features/reminders/presentation/medicine_reminder_sync_controller.dart';
 import '../../features/reminders/data/missed_dose_service.dart';
+import '../../features/family/data/firebase_family_live_repository.dart';
+import '../../features/family/data/firebase_invite_repository.dart';
+import '../../features/family/domain/repositories/family_live_repository.dart';
+import '../../features/family/domain/repositories/invite_repository.dart';
+import '../../features/family/domain/models/family_live_models.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Provides the app clock. Tests override with [FakeClock] via
@@ -186,4 +191,23 @@ final missedDoseServiceProvider = Provider<MissedDoseService?>(
     medicineRepository: ref.watch(medicineRepositoryProvider),
     doseHistoryRepository: ref.watch(historyRepositoryProvider),
   ),
+);
+
+final inviteRepositoryProvider = Provider<InviteRepository>(
+  (ref) => FirebaseInviteRepository(),
+);
+
+final familyLiveRepositoryProvider = Provider<FamilyLiveRepository>(
+  (ref) {
+    final clock = ref.watch(clockProvider);
+    return FirebaseFamilyLiveRepository(now: clock.now);
+  },
+);
+
+final familyMembersProvider = StreamProvider<List<FamilyProfile>>(
+    (ref) => ref.watch(familyLiveRepositoryProvider).watchMembers());
+
+final memberTodayProvider = StreamProvider.family<MemberTodaySnapshot, String>(
+  (ref, String profileId) =>
+      ref.watch(familyLiveRepositoryProvider).watchMemberToday(profileId),
 );
