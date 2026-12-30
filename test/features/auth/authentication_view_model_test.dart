@@ -49,6 +49,34 @@ void main() {
       expect(model.state.isSubmitting, isFalse);
     });
 
+    test('unknown email is reported as invalid credentials', () async {
+      final model = AuthViewModel(
+        _FailingAuthenticationRepository(
+          FirebaseAuthException(code: 'user-not-found'),
+        ),
+      );
+      model
+        ..setEmail('user@example.com')
+        ..setPassword('secret123');
+      expect(await model.submit(createAccount: false), isFalse);
+      expect(model.state.errorMessage, 'invalidCredentials');
+    });
+
+    test('Firebase weak-password failure is shown on registration', () async {
+      final model = AuthViewModel(
+        _FailingAuthenticationRepository(
+          FirebaseAuthException(code: 'weak-password'),
+        ),
+      );
+      model
+        ..setName('Okhati User')
+        ..setEmail('user@example.com')
+        ..setPassword('secret123');
+      expect(await model.submit(createAccount: true), isFalse);
+      expect(model.state.errorMessage, 'weakPassword');
+      expect(model.state.isSubmitting, isFalse);
+    });
+
     test('duplicate registration is reported without a false success',
         () async {
       final model = AuthViewModel(
