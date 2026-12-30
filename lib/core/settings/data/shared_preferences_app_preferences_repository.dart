@@ -10,6 +10,11 @@ class SharedPreferencesAppPreferencesRepository
   static const _contrast = 'app.highContrast';
   static const _alarmSoundEnabled = 'app.alarmSoundEnabled';
   static const _expiryWarningDays = 'app.expiryWarningDays';
+  static const _quietEnabled = 'app.quietEnabled';
+  static const _quietStart = 'app.quietStart';
+  static const _quietEnd = 'app.quietEnd';
+  static const _style = 'app.notificationStyle';
+  static const _disabled = 'app.disabledMedicineIds';
 
   @override
   Future<AppPreferences> load() async => AppPreferences(
@@ -17,6 +22,17 @@ class SharedPreferencesAppPreferencesRepository
         textScale: preferences.getDouble(_scale) ?? 1,
         highContrast: preferences.getBool(_contrast) ?? false,
         alarmSoundEnabled: preferences.getBool(_alarmSoundEnabled) ?? true,
+        quietHoursEnabled: preferences.getBool(_quietEnabled) ?? false,
+        quietStartMinutes: preferences.getInt(_quietStart) ?? 1320,
+        quietEndMinutes: preferences.getInt(_quietEnd) ?? 420,
+        notificationStyle: NotificationStyle.values
+                .where(
+                  (style) => style.name == preferences.getString(_style),
+                )
+                .firstOrNull ??
+            NotificationStyle.sound,
+        disabledMedicineIds:
+            (preferences.getStringList(_disabled) ?? const <String>[]).toSet(),
         expiryWarningDays: AppPreferences.expiryWarningOptions.contains(
           preferences.getInt(_expiryWarningDays),
         )
@@ -31,5 +47,11 @@ class SharedPreferencesAppPreferencesRepository
     await preferences.setBool(_contrast, value.highContrast);
     await preferences.setBool(_alarmSoundEnabled, value.alarmSoundEnabled);
     await preferences.setInt(_expiryWarningDays, value.expiryWarningDays);
+    await preferences.setBool(_quietEnabled, value.quietHoursEnabled);
+    await preferences.setInt(_quietStart, value.quietStartMinutes);
+    await preferences.setInt(_quietEnd, value.quietEndMinutes);
+    await preferences.setString(_style, value.notificationStyle.name);
+    await preferences.setStringList(
+        _disabled, value.disabledMedicineIds.toList());
   }
 }

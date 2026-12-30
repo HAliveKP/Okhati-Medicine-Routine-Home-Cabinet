@@ -83,6 +83,8 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
 
   Future<bool> requestPermissions() => _scheduler.requestPermissions();
 
+  Future<bool> requestNotificationsPermission() => requestPermissions();
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -109,6 +111,8 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
       debugPrintStack(stackTrace: stackTrace);
     }
   }
+
+  Future<void> refresh() => _refreshFromRepository();
 
   Future<void> _synchronize(
     String? userId,
