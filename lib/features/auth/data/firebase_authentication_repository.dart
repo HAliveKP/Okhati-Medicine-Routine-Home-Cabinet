@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -26,7 +27,7 @@ class FirebaseAuthenticationRepository implements AuthenticationRepository {
     );
     final User? user = credential.user;
     if (user == null) throw StateError('Authentication returned no user.');
-    await _ensureUserDocument(user);
+    await _syncUserDocument(user);
   }
 
   @override
@@ -41,8 +42,14 @@ class FirebaseAuthenticationRepository implements AuthenticationRepository {
     );
     final User? user = credential.user;
     if (user == null) throw StateError('Authentication returned no user.');
-    await user.updateDisplayName(name.trim());
-    await _ensureUserDocument(user, displayName: name.trim());
+    try {
+      await user.updateDisplayName(name.trim());
+    } on FirebaseAuthException catch (error) {
+      // Account creation already succeeded. Do not strand the new account on
+      // the form if updating the optional Auth display name is unavailable.
+      debugPrint('Auth display name update failed (${error.code}).');
+    }
+    await _syncUserDocument(user, displayName: name.trim());
   }
 
   @override
@@ -63,7 +70,17 @@ class FirebaseAuthenticationRepository implements AuthenticationRepository {
         await _auth.signInWithCredential(credential);
     final User? user = userCredential.user;
     if (user == null) throw StateError('Authentication returned no user.');
-    await _ensureUserDocument(user);
+    await _syncUserDocument(user);
+  }
+
+  Future<void> _syncUserDocument(User user, {String? displayName}) async {
+    try {
+      await _ensureUserDocument(user, displayName: displayName);
+    } on FirebaseException catch (error) {
+      // Auth is authoritative for login and registration. Profile creation is
+      // retried on the next successful sign-in and must not block navigation.
+      debugPrint('Firestore profile sync failed (${error.code}).');
+    }
   }
 
   /// Creates the basic profile once, without replacing data for existing users.
