@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import '../../family/presentation/active_profile_provider.dart';
+export '../../family/presentation/active_profile_provider.dart' show activeProfileIdProvider;
 
 import '../data/datasources/history_remote_datasource.dart';
 import '../data/repositories/history_repository_impl.dart';
@@ -9,7 +10,7 @@ import '../../../core/di/providers.dart';
 
 final historyRemoteDatasourceProvider =
     Provider<HistoryRemoteDatasource>((ref) {
-  return HistoryRemoteDatasource();
+  return HistoryRemoteDatasource(profile: ref.watch(activeProfileProvider));
 });
 
 final historyRepositoryProvider = Provider<DoseHistoryRepository>((ref) {
@@ -18,9 +19,6 @@ final historyRepositoryProvider = Provider<DoseHistoryRepository>((ref) {
   );
 });
 
-final activeProfileIdProvider = StateProvider<String>(
-  (ref) => FirebaseAuth.instance.currentUser?.uid ?? 'default_profile',
-);
 
 class DateRangeState {
   final DateTime startDate;

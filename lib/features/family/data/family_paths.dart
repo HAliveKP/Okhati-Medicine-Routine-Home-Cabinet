@@ -1,11 +1,19 @@
-/// Shared Firestore collection and document paths for family groups.
-abstract final class FamilyPaths {
-  static const families = 'families';
-  static const users = 'users';
-  static const members = 'members';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-  static String family(String id) => '$families/$id';
-  static String member(String familyId, String userId) =>
-      '${family(familyId)}/$members/$userId';
-  static String user(String id) => '$users/$id';
+/// Locations shared by managed profiles and their routine data.
+class FamilyPaths {
+  const FamilyPaths(this.firestore);
+  final FirebaseFirestore firestore;
+
+  DocumentReference<Map<String, dynamic>> user(String uid) =>
+      firestore.collection('users').doc(uid);
+
+  DocumentReference<Map<String, dynamic>> family(String id) =>
+      firestore.collection('families').doc(id);
+
+  CollectionReference<Map<String, dynamic>> profiles(String familyId) =>
+      family(familyId).collection('profiles');
+
+  DocumentReference<Map<String, dynamic>> profile(String familyId, String id) =>
+      profiles(familyId).doc(id);
 }

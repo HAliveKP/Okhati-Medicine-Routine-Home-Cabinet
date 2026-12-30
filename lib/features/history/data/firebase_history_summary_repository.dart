@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../family/domain/models/managed_profile.dart';
 
 import '../../../core/utils/clock.dart';
 import '../../../core/utils/date_format.dart';
@@ -17,17 +18,19 @@ class FirebaseHistorySummaryRepository implements HistoryRepository {
     required this.medicineRepository,
     Clock? clock,
     FirebaseAuth? auth,
+    this.profile,
   })  : clock = clock ?? const RealClock(),
         auth = auth ?? FirebaseAuth.instance;
 
   final DoseHistoryRepository doseHistoryRepository;
   final MedicineRepository medicineRepository;
+  final ManagedProfile? profile;
   final Clock clock;
   final FirebaseAuth auth;
 
   @override
   Future<List<HistoryEntry>> listEntries({int pageCount = 1}) async {
-    final String? profileId = auth.currentUser?.uid;
+    final String? profileId = auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
     if (profileId == null) return const <HistoryEntry>[];
     final DateTime now = clock.now();
     final DateTime today = DateTime(now.year, now.month, now.day);
@@ -59,7 +62,7 @@ class FirebaseHistorySummaryRepository implements HistoryRepository {
 
   @override
   Future<WeeklyStats> loadWeeklyStats() async {
-    final String? profileId = auth.currentUser?.uid;
+    final String? profileId = auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
     if (profileId == null) {
       return const WeeklyStats(
         takenPercent: 0,

@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../../family/data/routine_paths.dart';
+import '../../../family/domain/models/managed_profile.dart';
 
 import '../../domain/models/dose_log.dart';
 import '../../../medicine/domain/models/medicine_status.dart';
@@ -9,14 +11,16 @@ class HistoryRemoteDatasource {
   final FirebaseFirestore firestore;
   final FirebaseAuth auth;
 
-  HistoryRemoteDatasource({FirebaseFirestore? firestore, FirebaseAuth? auth})
+  final ManagedProfile? profile;
+
+  HistoryRemoteDatasource({FirebaseFirestore? firestore, FirebaseAuth? auth, this.profile})
       : firestore = firestore ?? FirebaseFirestore.instance,
         auth = auth ?? FirebaseAuth.instance;
 
   String? get _uid => auth.currentUser?.uid;
 
   CollectionReference<Map<String, dynamic>> _logs(String uid) =>
-      firestore.collection('users').doc(uid).collection('doseLogs');
+      RoutinePaths(firestore, profile).root(uid).collection('doseLogs');
 
   Future<List<DoseLog>> getDoseLogs(
       String profileId, DateTime startDate, DateTime endDate) async {
@@ -56,13 +60,11 @@ class HistoryRemoteDatasource {
     DateTime? takenAt,
   }) async {
     final uid = _uid;
-    if (uid == null || profileId != uid) {
+    if (uid == null || profileId != (profile?.id ?? uid)) {
       throw StateError('Sign in to record a dose.');
     }
     final logRef = _logs(uid).doc(_documentId(doseId));
-    final medicineRef = firestore
-        .collection('users')
-        .doc(uid)
+    final medicineRef = RoutinePaths(firestore, profile).root(uid)
         .collection('medicines')
         .doc(medicineId);
     return firestore.runTransaction<bool>((transaction) async {
@@ -100,6 +102,7 @@ class HistoryRemoteDatasource {
         logRef,
         {
           'profileId': profileId,
+          'loggedBy': uid,
           'medicineId': medicineId,
           'medicineName': medicineName,
           'medicineStrength': medicineStrength,
@@ -122,10 +125,10 @@ class HistoryRemoteDatasource {
     required String doseId,
   }) async {
     final uid = _uid;
-    if (uid == null || profileId != uid) {
+    if (uid == null || profileId != (profile?.id ?? uid)) {
       throw StateError('Sign in to undo a dose.');
     }
-    final user = firestore.collection('users').doc(uid);
+    final user = RoutinePaths(firestore, profile).root(uid);
     final logRef = _logs(uid).doc(_documentId(doseId));
     return firestore.runTransaction<bool>((transaction) async {
       final logSnapshot = await transaction.get(logRef);
@@ -177,7 +180,7 @@ class HistoryRemoteDatasource {
     required DateTime snoozedUntil,
   }) async {
     final uid = _uid;
-    if (uid == null || profileId != uid) {
+    if (uid == null || profileId != (profile?.id ?? uid)) {
       throw StateError('Sign in to update a dose reminder.');
     }
     final logRef = _logs(uid).doc(_documentId(doseId));
@@ -188,6 +191,7 @@ class HistoryRemoteDatasource {
         logRef,
         {
           'profileId': profileId,
+          'loggedBy': uid,
           'medicineId': medicineId,
           'medicineName': medicineName,
           'medicineStrength': medicineStrength,

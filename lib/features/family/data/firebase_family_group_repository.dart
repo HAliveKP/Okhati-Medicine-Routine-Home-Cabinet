@@ -6,7 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../domain/models/family_group.dart';
 import '../domain/models/family_member.dart';
 import '../domain/repositories/family_group_repository.dart';
-import 'family_paths.dart';
+import 'family_group_paths.dart';
 
 class FirebaseFamilyGroupRepository implements FamilyGroupRepository {
   FirebaseFamilyGroupRepository(
@@ -39,7 +39,7 @@ class FirebaseFamilyGroupRepository implements FamilyGroupRepository {
     }
 
     controller = StreamController<FamilyGroup?>(onListen: () {
-      userSub = _db.doc(FamilyPaths.user(uid)).snapshots().listen((user) {
+      userSub = _db.doc(FamilyGroupPaths.user(uid)).snapshots().listen((user) {
         final id = user.data()?['familyId'] as String?;
         if (id == currentId && id != null) return;
         unawaited(groupSub?.cancel());
@@ -53,7 +53,7 @@ class FirebaseFamilyGroupRepository implements FamilyGroupRepository {
         }
         final groupId = currentId!;
         groupSub =
-            _db.doc(FamilyPaths.family(groupId)).snapshots().listen((snapshot) {
+            _db.doc(FamilyGroupPaths.family(groupId)).snapshots().listen((snapshot) {
           if (currentId != groupId) return;
           group = snapshot.data();
           if (group == null) {
@@ -63,7 +63,7 @@ class FirebaseFamilyGroupRepository implements FamilyGroupRepository {
           }
         }, onError: controller.addError);
         membersSub = _db
-            .collection('${FamilyPaths.family(groupId)}/${FamilyPaths.members}')
+            .collection('${FamilyGroupPaths.family(groupId)}/${FamilyGroupPaths.members}')
             .snapshots()
             .listen((snapshot) {
           if (currentId != groupId) return;
@@ -95,8 +95,8 @@ class FirebaseFamilyGroupRepository implements FamilyGroupRepository {
     if (user == null) throw StateError('Sign in required');
     final trimmed = name.trim();
     if (trimmed.isEmpty) throw ArgumentError.value(name);
-    final group = _db.collection(FamilyPaths.families).doc();
-    final userRef = _db.doc(FamilyPaths.user(user.uid));
+    final group = _db.collection(FamilyGroupPaths.families).doc();
+    final userRef = _db.doc(FamilyGroupPaths.user(user.uid));
     await _db.runTransaction<void>((transaction) async {
       final existing = await transaction.get(userRef);
       if ((existing.data()?['familyId'] as String?)?.isNotEmpty == true ||
@@ -108,7 +108,7 @@ class FirebaseFamilyGroupRepository implements FamilyGroupRepository {
         'ownerId': user.uid,
         'createdAt': FieldValue.serverTimestamp()
       });
-      transaction.set(_db.doc(FamilyPaths.member(group.id, user.uid)), {
+      transaction.set(_db.doc(FamilyGroupPaths.member(group.id, user.uid)), {
         'name': user.displayName ?? user.email ?? user.uid,
         'role': FamilyRole.owner.name,
       });

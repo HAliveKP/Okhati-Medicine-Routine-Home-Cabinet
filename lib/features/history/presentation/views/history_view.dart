@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_filter_chip.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../../../core/di/providers.dart';
+import '../../../family/presentation/views/profile_switcher.dart';
 import '../../domain/models/history_entry.dart';
 import '../viewmodels/history_view_model.dart';
 import '../widgets/history_entry_tile.dart';
@@ -42,6 +43,7 @@ class HistoryView extends ConsumerWidget {
                 backLabel: l10n.commonBack,
                 onBack: () => context.go(AppRoutes.today),
                 actions: [
+                  const ProfileSwitcher(),
                   IconButton(
                     onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(l10n.historyExportDemo)),

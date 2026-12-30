@@ -22,6 +22,7 @@ import './core/utils/clock.dart';
 import './features/auth/data/firebase_authentication_repository.dart';
 import './features/auth/presentation/viewmodels/auth_view_model.dart';
 import './features/history/data/firebase_history_summary_repository.dart';
+import './features/family/presentation/active_profile_provider.dart';
 import './features/history/presentation/history_provider.dart' as dose_history;
 import './features/history/presentation/viewmodels/history_view_model.dart';
 import './features/medicine/data/local_expiry_notification_scheduler.dart';
@@ -133,13 +134,14 @@ Future<void> main() async {
             doseHistoryRepository:
                 ref.watch(dose_history.historyRepositoryProvider),
             medicineRepository: ref.watch(medicineRepositoryProvider),
+            profile: ref.watch(activeProfileProvider),
           ),
         ),
         medicineReminderSyncControllerProvider.overrideWith((ref) {
           final MedicineReminderSyncController controller =
               MedicineReminderSyncController(
-            medicines: ref.watch(medicineRepositoryProvider),
-            doseHistory: ref.watch(dose_history.historyRepositoryProvider),
+            medicines: ref.watch(ownMedicineRepositoryProvider),
+            doseHistory: ref.watch(ownHistoryRepositoryProvider),
             auth: FirebaseAuth.instance,
             scheduler: scheduler,
             now: () => const RealClock().now(),

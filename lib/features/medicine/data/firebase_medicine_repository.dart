@@ -5,6 +5,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
 import 'medicine_photo_service.dart';
+import '../../family/data/routine_paths.dart';
+import '../../family/domain/models/managed_profile.dart';
 import '../../../core/utils/clock.dart';
 import '../domain/models/medicine.dart';
 import '../domain/models/medicine_status.dart';
@@ -23,6 +25,7 @@ class FirebaseMedicineRepository
     FirebaseAuth? auth,
     Clock clock = const RealClock(),
     this.warningDays = 30,
+    this.profile,
   })  : firestore = firestore ?? FirebaseFirestore.instance,
         auth = auth ?? FirebaseAuth.instance,
         clock = clock;
@@ -31,9 +34,10 @@ class FirebaseMedicineRepository
   final FirebaseAuth auth;
   final Clock clock;
   final int warningDays;
+  final ManagedProfile? profile;
 
   CollectionReference<Map<String, dynamic>> _collection(String uid) =>
-      firestore.collection('users').doc(uid).collection('medicines');
+      RoutinePaths(firestore, profile).root(uid).collection('medicines');
 
   String? get _uid => auth.currentUser?.uid;
 
@@ -85,7 +89,7 @@ class FirebaseMedicineRepository
     final medicine = _collection(uid).doc(id);
     final snapshot = await medicine.get();
     if (!snapshot.exists) return;
-    await MedicinePhotoService(
+    if (profile == null) await MedicinePhotoService(
       firestore: firestore,
       storage: FirebaseStorage.instance,
       auth: auth,
@@ -117,6 +121,7 @@ class FirebaseMedicineRepository
         'delta': -1,
         'before': medicine.quantity,
         'after': quantity,
+        'loggedBy': _requireUid(),
         'recordedAt': FieldValue.serverTimestamp()
       });
     });
@@ -149,6 +154,7 @@ class FirebaseMedicineRepository
         'before': medicine.quantity,
         'after': quantity,
         'note': note?.trim(),
+        'loggedBy': _requireUid(),
         'recordedAt': FieldValue.serverTimestamp()
       });
       return updated;
@@ -194,6 +200,7 @@ class FirebaseMedicineRepository
       'delta': delta,
       'before': before,
       'after': after,
+      'loggedBy': _requireUid(),
       'recordedAt': FieldValue.serverTimestamp(),
     });
   }
@@ -254,8 +261,8 @@ class FirebaseMedicineRepository
       conditionTags: (data['conditionTags'] as List<dynamic>? ?? const [])
           .whereType<String>()
           .toList(growable: false),
-      imageAsset: data['imageAsset'] as String?,
-      imageUrl: data['imageUrl'] as String?,
+      imageAsset: profile == null ? data['imageAsset'] as String? : null,
+      imageUrl: profile == null ? data['imageUrl'] as String? : null,
       notes: data['notes'] as String?,
       form: data['form'] as String?,
       doseInstruction: data['doseInstruction'] as String?,
