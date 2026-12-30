@@ -4,6 +4,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/utils/clock.dart';
+import '../../../core/settings/domain/app_preferences.dart';
+import 'notification_appearance.dart';
 import '../../medicine/domain/models/medicine.dart';
 import '../../medicine/domain/models/expiry_warning.dart';
 import '../domain/models/dose_log_request.dart';
@@ -20,11 +22,13 @@ class LocalNotificationScheduler
     this.plugin,
     this.clock, {
     this.actionLabels,
+    this.loadPreferences,
   });
 
   final FlutterLocalNotificationsPlugin plugin;
   final Clock clock;
   final NotificationActionLabels? actionLabels;
+  final Future<AppPreferences> Function()? loadPreferences;
   final Map<String, Set<int>> _ids = {};
 
   static int _baseHash(String medicine, DateTime at) {
@@ -92,6 +96,7 @@ class LocalNotificationScheduler
     String? profileId,
   }) async {
     await cancelMedicine(medicineId);
+    if ((await loadPreferences?.call())?.disabledMedicineIds.contains(medicineId) == true) return;
     final ids = <int>{};
     for (final date in dates.where((date) => date.isAfter(clock.now()))) {
       final id = stableRegularId(medicineId, date);
@@ -120,6 +125,7 @@ class LocalNotificationScheduler
     required DoseLogRequest request,
     required DateTime snoozedUntil,
   }) async {
+    if ((await loadPreferences?.call())?.disabledMedicineIds.contains(request.medicineId) == true) return;
     if (!snoozedUntil.isAfter(clock.now())) {
       throw ArgumentError.value(snoozedUntil, 'snoozedUntil', 'Must be future');
     }
@@ -153,18 +159,18 @@ class LocalNotificationScheduler
     required String? payload,
   }) async {
     final labels = await actionLabels?.call() ?? ('Taken', 'Snooze', 'Skip');
+    final preferences = await loadPreferences?.call() ?? const AppPreferences();
+    if (payload != null && preferences.disabledMedicineIds.contains(
+      Uri.decodeComponent(payload.split('|').first),
+    )) return;
     await plugin.zonedSchedule(
       id,
       title,
       body,
       tz.TZDateTime.from(at, tz.local),
       NotificationDetails(
-        android: AndroidNotificationDetails(
-          'medicine_reminders',
-          'Medicine reminders',
-          channelDescription: 'Scheduled medicine reminders',
-          importance: Importance.max,
-          priority: Priority.high,
+        android: NotificationAppearance.forTime(
+          at, preferences,
           actions: <AndroidNotificationAction>[
             AndroidNotificationAction(
               'taken',

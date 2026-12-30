@@ -85,6 +85,7 @@ Future<void> main() async {
     notifications,
     const RealClock(),
     actionLabels: _actionLabelsFor(preferencesRepository),
+    loadPreferences: preferencesRepository.load,
   );
   final actionHandler = ReminderActionHandler(
     FirebaseDoseActionRepository(),
@@ -108,6 +109,7 @@ Future<void> main() async {
           preferencesRepository,
         ),
         sharedPreferencesProvider.overrideWithValue(preferences),
+        notificationPreferencesProvider.overrideWith((ref) => appPreferences),
         localeProvider.overrideWith((ref) => appPreferences.locale),
         textScaleProvider.overrideWith((ref) => appPreferences.textScale),
         highContrastProvider.overrideWith((ref) => appPreferences.highContrast),
@@ -150,6 +152,7 @@ Future<void> main() async {
                 );
               },
               preferences,
+              loadPreferences: preferencesRepository.load,
             ),
           );
           unawaited(controller.start());
