@@ -35,6 +35,9 @@ dependencies:
   google_mlkit_text_recognition: 1.0.3
   qr_flutter: 4.1.0
   mobile_scanner: 7.5.1
+  flutter_tts: ^4.2.5
+  nepali_utils: ^4.0.0
+  firebase_messaging: ^15.2.10
 
 dev_dependencies:
   integration_test:
