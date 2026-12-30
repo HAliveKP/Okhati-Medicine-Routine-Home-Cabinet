@@ -9,6 +9,49 @@ class AppLocalizationsNe extends AppLocalizations {
   AppLocalizationsNe([String locale = 'ne']) : super(locale);
 
   @override
+  String get familyCreateGroup => 'परिवार समूह बनाउनुहोस्';
+
+  @override
+  String get familyGroupName => 'परिवार समूहको नाम';
+
+  @override
+  String get familyCreateFailed =>
+      'परिवार समूह बनाउन सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get familyAddProfile => 'प्रोफाइल थप्नुहोस्';
+
+  @override
+  String get familyRoleOwner => 'मालिक';
+
+  @override
+  String get familyRoleEditor => 'सम्पादक';
+
+  @override
+  String get familyRoleViewer => 'दर्शक';
+
+  @override
+  String get notificationQuietStart => 'शान्त समय सुरु';
+
+  @override
+  String get notificationQuietEnd => 'शान्त समय अन्त्य';
+
+  @override
+  String get notificationStyleTitle => 'सूचनाको शैली';
+
+  @override
+  String get notificationStyleSound => 'आवाज';
+
+  @override
+  String get notificationStyleVibrate => 'कम्पन मात्र';
+
+  @override
+  String get notificationStyleSilent => 'मौन';
+
+  @override
+  String get notificationMedicineToggles => 'औषधि सम्झना';
+
+  @override
   String get appTitle => 'ओखती';
 
   @override

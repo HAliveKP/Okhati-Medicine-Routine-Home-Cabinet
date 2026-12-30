@@ -98,6 +98,90 @@ abstract class AppLocalizations {
     Locale('ne')
   ];
 
+  /// No description provided for @familyCreateGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create family group'**
+  String get familyCreateGroup;
+
+  /// No description provided for @familyGroupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Family group name'**
+  String get familyGroupName;
+
+  /// No description provided for @familyCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the family group. Please retry.'**
+  String get familyCreateFailed;
+
+  /// No description provided for @familyAddProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add profile'**
+  String get familyAddProfile;
+
+  /// No description provided for @familyRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get familyRoleOwner;
+
+  /// No description provided for @familyRoleEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Editor'**
+  String get familyRoleEditor;
+
+  /// No description provided for @familyRoleViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer'**
+  String get familyRoleViewer;
+
+  /// No description provided for @notificationQuietStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours start'**
+  String get notificationQuietStart;
+
+  /// No description provided for @notificationQuietEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours end'**
+  String get notificationQuietEnd;
+
+  /// No description provided for @notificationStyleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification style'**
+  String get notificationStyleTitle;
+
+  /// No description provided for @notificationStyleSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get notificationStyleSound;
+
+  /// No description provided for @notificationStyleVibrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate only'**
+  String get notificationStyleVibrate;
+
+  /// No description provided for @notificationStyleSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get notificationStyleSilent;
+
+  /// No description provided for @notificationMedicineToggles.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine reminders'**
+  String get notificationMedicineToggles;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

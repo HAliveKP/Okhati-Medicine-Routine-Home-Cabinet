@@ -9,6 +9,49 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get familyCreateGroup => 'Create family group';
+
+  @override
+  String get familyGroupName => 'Family group name';
+
+  @override
+  String get familyCreateFailed =>
+      'Could not create the family group. Please retry.';
+
+  @override
+  String get familyAddProfile => 'Add profile';
+
+  @override
+  String get familyRoleOwner => 'Owner';
+
+  @override
+  String get familyRoleEditor => 'Editor';
+
+  @override
+  String get familyRoleViewer => 'Viewer';
+
+  @override
+  String get notificationQuietStart => 'Quiet hours start';
+
+  @override
+  String get notificationQuietEnd => 'Quiet hours end';
+
+  @override
+  String get notificationStyleTitle => 'Notification style';
+
+  @override
+  String get notificationStyleSound => 'Sound';
+
+  @override
+  String get notificationStyleVibrate => 'Vibrate only';
+
+  @override
+  String get notificationStyleSilent => 'Silent';
+
+  @override
+  String get notificationMedicineToggles => 'Medicine reminders';
+
+  @override
   String get appTitle => 'Okhati';
 
   @override
