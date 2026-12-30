@@ -30,11 +30,21 @@ class MedicineEntryField extends StatelessWidget {
   final int maxLines;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(
+        color: error ? AppColors.statusExpiring : AppColors.line,
+      ),
+    ),
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+    child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppTypography.body),
-          const SizedBox(height: AppSpacing.s),
+          Text(label, style: AppTypography.button.copyWith(
+            fontSize: 14, color: AppColors.primary,
+          )),
           SizedBox(
             height: maxLines == 1 ? AppSizes.inputHeight : null,
             child: TextFormField(
@@ -44,23 +54,14 @@ class MedicineEntryField extends StatelessWidget {
               readOnly: onTap != null,
               keyboardType: keyboardType,
               maxLines: maxLines,
-              style: AppTypography.body.copyWith(color: AppColors.textPrimary),
+              style: AppTypography.title.copyWith(
+                color: AppColors.textPrimary, fontWeight: FontWeight.w400,
+              ),
               decoration: InputDecoration(
                 prefixIcon: icon == null ? null : Icon(icon),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppSizes.controlRadius),
-                  borderSide: const BorderSide(color: AppColors.statusExpiring),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppSizes.controlRadius),
-                  borderSide: BorderSide(
-                    color: error ? AppColors.statusExpiring : AppColors.line,
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppSizes.controlRadius),
-                  borderSide: const BorderSide(color: AppColors.primary),
-                ),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
                 filled: true,
                 fillColor: AppColors.surface,
               ),
@@ -75,7 +76,8 @@ class MedicineEntryField extends StatelessWidget {
             ),
           ],
         ],
-      );
+      ),
+  );
 }
 
 class MedicineEntryTile extends StatelessWidget {

@@ -16,6 +16,7 @@ class TakenButtonWidget extends ConsumerStatefulWidget {
   final DateTime scheduledAt;
   final Future<bool> Function()? onTaken;
   final bool showFeedback;
+  final bool onDarkSurface;
 
   const TakenButtonWidget({
     super.key,
@@ -26,6 +27,7 @@ class TakenButtonWidget extends ConsumerStatefulWidget {
     required this.scheduledAt,
     this.onTaken,
     this.showFeedback = true,
+    this.onDarkSurface = false,
   });
 
   @override
@@ -143,18 +145,23 @@ class _TakenButtonWidgetState extends ConsumerState<TakenButtonWidget>
           scale: _scaleAnim,
           child: SizedBox(
             width: double.infinity,
-            height: 72,
+            height: widget.onDarkSurface ? 48 : 72,
             child: FilledButton.icon(
               onPressed: isTaken || _isLoading || widget.onTaken == null
                   ? null
                   : _markAsTaken,
               style: FilledButton.styleFrom(
-                backgroundColor: isTaken
+                backgroundColor: widget.onDarkSurface
+                    ? Colors.white
+                    : isTaken
                     ? Colors.green
                     : Theme.of(context).colorScheme.primary,
-                minimumSize: const Size.fromHeight(72),
+                foregroundColor: widget.onDarkSurface
+                    ? Theme.of(context).colorScheme.primary
+                    : null,
+                minimumSize: Size.fromHeight(widget.onDarkSurface ? 48 : 72),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(widget.onDarkSurface ? 32 : 16),
                 ),
               ),
               icon: _isLoading
@@ -168,12 +175,12 @@ class _TakenButtonWidgetState extends ConsumerState<TakenButtonWidget>
                     )
                   : Icon(
                       isTaken ? Icons.check_circle : Icons.done_all,
-                      size: 28,
+                      size: widget.onDarkSurface ? 20 : 28,
                     ),
               label: Text(
                 t.doseTaken,
-                style: const TextStyle(
-                  fontSize: 20,
+                style: TextStyle(
+                  fontSize: widget.onDarkSurface ? 16 : 20,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.2,
                 ),

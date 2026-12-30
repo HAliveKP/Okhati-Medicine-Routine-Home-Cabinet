@@ -44,6 +44,9 @@ class DoseTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isDue = status == DoseTileStatus.due;
     final AppLocalizations l10n = AppLocalizations.of(context);
+    if (isDue) {
+      return _dueCard(context, l10n);
+    }
     final BorderRadius borderRadius = BorderRadius.circular(
       AppSizes.cardRadius,
     );
@@ -127,6 +130,100 @@ class DoseTile extends StatelessWidget {
                 ),
               ],
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _dueCard(BuildContext context, AppLocalizations l10n) {
+    final BorderRadius radius = BorderRadius.circular(28);
+    final Widget taken = TakenButtonWidget(
+      doseId: doseId,
+      medicineId: medicineId,
+      medicineName: name,
+      profileId: profileId,
+      scheduledAt: scheduledAt,
+      onTaken: onTaken,
+      showFeedback: false,
+      onDarkSurface: true,
+    );
+    final Widget snooze = OutlinedButton(
+      onPressed: onSnooze,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Colors.white,
+        side: const BorderSide(color: Colors.white, width: 1.5),
+        minimumSize: const Size.fromHeight(48),
+        shape: const StadiumBorder(),
+      ),
+      child: Text(l10n.doseSnooze),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.gradientEnd, AppColors.gradientStart],
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.all(Radius.circular(24)),
+                        ),
+                        child: Text('$time · ${l10n.statusDue}',
+                          style: AppTypography.button.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    const Icon(Icons.medication_outlined,
+                      color: Colors.white, size: 32),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(name, style: AppTypography.heading.copyWith(
+                  color: Colors.white, fontWeight: FontWeight.bold,
+                )),
+                const SizedBox(height: 4),
+                Text(detail, style: AppTypography.body.copyWith(
+                  color: Colors.white,
+                )),
+                const SizedBox(height: 16),
+                LayoutBuilder(builder: (context, constraints) {
+                  if (constraints.maxWidth < 260) {
+                    return Column(children: [
+                      taken, const SizedBox(height: 8), snooze,
+                    ]);
+                  }
+                  return Row(children: [
+                    Expanded(flex: 3, child: taken),
+                    const SizedBox(width: 8),
+                    Expanded(flex: 2, child: snooze),
+                  ]);
+                }),
+              ],
+            ),
           ),
         ),
       ),

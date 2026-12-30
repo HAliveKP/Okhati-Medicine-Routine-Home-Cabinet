@@ -8,11 +8,11 @@ class AppColors {
   const AppColors._();
 
   /// Brand
-  static const Color primary = Color(0xFF1F6F5C);
-  static const Color primaryTint = Color(0xFFE6F2EE);
-  static const Color accent = Color(0xFF2E9E6B);
-  static const Color gradientStart = Color(0xFF0F5C4A);
-  static const Color gradientEnd = Color(0xFF2A9D7F);
+  static const Color primary = Color(0xFF2058D8);
+  static const Color primaryTint = Color(0xFFE5ECFA);
+  static const Color accent = Color(0xFF3475EA);
+  static const Color gradientStart = Color(0xFF1947AF);
+  static const Color gradientEnd = Color(0xFF205BE0);
   static const Color amber = Color(0xFFFFB23F);
   static const Color coral = Color(0xFFFF7A59);
   static const Color coralTint = Color(0xFFFFE4DC);
@@ -21,17 +21,17 @@ class AppColors {
   static const Color amberTint = Color(0xFFFFF0D1);
 
   /// Surfaces
-  static const Color background = cream;
+  static const Color background = Color(0xFFE9ECF1);
   static const Color surface = Color(0xFFFFFFFF);
 
   /// Text
-  static const Color textPrimary = Color(0xFF1B1F1E);
-  static const Color textSecondary = Color(0xFF5B6663);
+  static const Color textPrimary = Color(0xFF131C2D);
+  static const Color textSecondary = Color(0xFF596477);
   static const Color textTertiary = Color(0xFF4A4F4E);
 
   /// Lines
-  static const Color line = Color(0xFFE3EAE7);
-  static const Color insightSurface = Color(0xFFF3EEDA);
+  static const Color line = Color(0xFFDDE2EA);
+  static const Color insightSurface = Color(0xFFE5ECFA);
 
   /// Status
   static const Color statusGood = Color(0xFF2E9E6B);

@@ -350,17 +350,30 @@ class _ScanCallout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return Material(
-      color: AppColors.primaryTint,
-      borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.gradientEnd, AppColors.gradientStart],
+        ),
+      ),
+      child: Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(28),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+        borderRadius: BorderRadius.circular(28),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
             children: [
-              const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+              const CircleAvatar(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.primary,
+                child: Icon(Icons.photo_camera_outlined),
+              ),
               const SizedBox(width: AppSpacing.l),
               Expanded(
                 child: Column(
@@ -368,19 +381,20 @@ class _ScanCallout extends StatelessWidget {
                   children: [
                     Text(
                       l10n.addMedicineScanPackage,
-                      style: AppTypography.title,
+                      style: AppTypography.title.copyWith(color: Colors.white),
                     ),
                     Text(
                       l10n.addMedicineScanSubtitle,
-                      style: AppTypography.body,
+                      style: AppTypography.body.copyWith(color: Colors.white),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.primary),
+              const Icon(Icons.chevron_right, color: Colors.white),
             ],
           ),
         ),
+      ),
       ),
     );
   }

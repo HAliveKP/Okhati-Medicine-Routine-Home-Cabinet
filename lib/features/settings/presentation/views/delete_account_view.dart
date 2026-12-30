@@ -216,10 +216,23 @@ class _DeleteAccountViewState extends ConsumerState<DeleteAccountView> {
               ? l10n.deleteAccountConfirmAgainTitle
               : l10n.deleteAccountConfirm,
         ),
-        content: Text(
-          finalConfirmation
-              ? l10n.deleteAccountConfirmAgainMessage
-              : l10n.deleteAccountPermanentMessage,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(finalConfirmation
+                ? l10n.deleteAccountConfirmAgainMessage
+                : l10n.deleteAccountPermanentMessage),
+            if (finalConfirmation) ...[
+              const SizedBox(height: 8),
+              Text(
+                Localizations.localeOf(dialogContext).languageCode == 'ne'
+                    ? 'पुष्टि गर्न बटन थिच्नुहोस् वा थिचिराख्नुहोस्।'
+                    : 'Tap or hold the button to confirm.',
+                style: AppTypography.meta,
+              ),
+            ],
+          ],
         ),
         actions: [
           TextButton(
@@ -231,6 +244,9 @@ class _DeleteAccountViewState extends ConsumerState<DeleteAccountView> {
               foregroundColor: AppColors.statusExpiring,
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
+            onLongPress: finalConfirmation
+                ? () => Navigator.of(dialogContext).pop(true)
+                : null,
             child: Text(
               finalConfirmation
                   ? l10n.deleteAccountFinalAction
