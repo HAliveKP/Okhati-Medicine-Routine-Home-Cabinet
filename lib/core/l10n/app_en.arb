@@ -648,7 +648,6 @@
   "medicineHistoryEmpty": "No recorded doses yet",
   "familyEmptyTitle": "Your family cabinet is empty",
   "familyEmptyBody": "Join a family with an invite code to see shared medicine routines.",
-  "familyRoleOwner": "Owner",
   "inviteExpiresAt": "Invite expires",
   "inviteOwnerOnly": "Only the family owner can create invites.",
   "inviteCreationFailed": "Could not create an invite. Please try again.",

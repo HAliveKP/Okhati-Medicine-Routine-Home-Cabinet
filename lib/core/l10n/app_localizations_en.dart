@@ -1680,9 +1680,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Join a family with an invite code to see shared medicine routines.';
 
   @override
-  String get familyRoleOwner => 'Owner';
-
-  @override
   String get inviteExpiresAt => 'Invite expires';
 
   @override

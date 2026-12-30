@@ -5,6 +5,7 @@
   "engines": { "node": "22" },
   "scripts": {
     "build": "tsc",
+    "test:unit": "node --test test/familyAlerts.test.cjs",
     "test:emulator": "node --test test/*.emulator.test.cjs",
     "serve": "npm run build && firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions"

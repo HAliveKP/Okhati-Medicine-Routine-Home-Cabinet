@@ -18,6 +18,7 @@ abstract class AppRoutes {
   static const String scanConfirm = '/scan-confirm';
   static const String scheduleEditor = '/schedule-editor';
   static const String lockScreenNotification = '/lock-screen-notification';
+  static const String notifications = '/notifications';
   static const String alarmReminder = '/alarm-reminder';
   static const String snooze = '/snooze';
   static const String history = '/history';

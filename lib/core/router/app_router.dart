@@ -14,6 +14,7 @@ import '../../features/medicine/presentation/views/scan_view.dart';
 import '../../features/medicine/presentation/views/schedule_editor_view.dart';
 import '../../features/auth/presentation/views/auth_view.dart';
 import '../../features/family/presentation/views/family_view.dart';
+import '../../features/family/presentation/views/manage_members_view.dart';
 import '../../features/settings/presentation/views/notification_settings_view.dart';
 import '../../features/onboarding/presentation/views/onboarding_view.dart';
 import '../../features/onboarding/presentation/views/permissions_view.dart';
@@ -23,6 +24,7 @@ import '../../features/history/presentation/views/history_view.dart';
 import '../../features/history/presentation/views/weekly_insight_view.dart';
 import '../../features/reminders/presentation/views/alarm_reminder_view.dart';
 import '../../features/reminders/presentation/views/lock_screen_notification_view.dart';
+import '../../features/reminders/presentation/views/notifications_view.dart';
 import '../../features/reminders/presentation/views/snooze_view.dart';
 import '../../features/settings/presentation/views/more_view.dart';
 import '../../features/settings/presentation/views/settings_view.dart';
@@ -34,6 +36,8 @@ import '../../features/family/presentation/views/family_view.dart';
 import '../../features/family/presentation/views/invite_view.dart';
 import '../../features/family/presentation/views/join_family_view.dart';
 import '../../features/family/presentation/views/member_view.dart';
+import '../../features/family/presentation/views/family_alerts_view.dart';
+import '../../features/assistant/presentation/views/medi_guide_view.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/component_gallery.dart';
 import './app_routes.dart';
@@ -169,6 +173,10 @@ class AppRouter {
             ),
           ),
           GoRoute(
+            path: AppRoutes.notifications,
+            builder: (context, state) => const NotificationsView(),
+          ),
+          GoRoute(
             path: AppRoutes.lockScreenNotification,
             builder: (context, state) => const LockScreenNotificationView(),
           ),
@@ -206,18 +214,17 @@ class AppRouter {
           ),
           GoRoute(
             path: AppRoutes.manageMembers,
-            builder: (context, state) =>
-                const PlaceholderView(title: 'Manage members'),
+            builder: (context, state) => const ManageMembersView(),
           ),
           GoRoute(
             path: AppRoutes.familyAlerts,
             builder: (context, state) =>
-                const PlaceholderView(title: 'Family alerts'),
+                  const FamilyAlertsView(),
           ),
           GoRoute(
             path: AppRoutes.mediGuide,
             builder: (context, state) =>
-                const PlaceholderView(title: 'MediGuide'),
+                const MediGuideView(),
           ),
           GoRoute(
             path: AppRoutes.settings,

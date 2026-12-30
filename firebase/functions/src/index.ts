@@ -4,3 +4,4 @@ export { missedDoseJob } from "./missedDoseJob";
 export { stockExpiryJob } from "./stockExpiryJob";
 export { redeemInvite, createInvite, createFamily } from "./inviteHandler";
 export { manageFamilyMember } from "./manageFamilyMember";
+export { personalMissedAlert, managedMissedAlert, personalStockAlert, managedStockAlert } from "./familyAlerts";

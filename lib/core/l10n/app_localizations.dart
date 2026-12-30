@@ -3182,12 +3182,6 @@ abstract class AppLocalizations {
   /// **'Join a family with an invite code to see shared medicine routines.'**
   String get familyEmptyBody;
 
-  /// No description provided for @familyRoleOwner.
-  ///
-  /// In en, this message translates to:
-  /// **'Owner'**
-  String get familyRoleOwner;
-
   /// No description provided for @inviteExpiresAt.
   ///
   /// In en, this message translates to:

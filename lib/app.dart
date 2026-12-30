@@ -8,6 +8,7 @@ import './core/di/providers.dart';
 import './core/l10n/app_localizations.dart';
 import './core/router/app_router.dart';
 import './core/theme/app_theme.dart';
+import './features/reminders/data/family_messaging.dart';
 
 /// Root of the Okhati app. Wires MaterialApp.router with the go_router
 /// configuration, theme and localisation.
@@ -17,12 +18,14 @@ class OkhatiApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(medicineReminderSyncControllerProvider);
+    ref.watch(familyMessagingProvider);
     final GoRouter router = ref.watch(appRouterProvider);
     final Locale locale = ref.watch(localeProvider);
     final double textScale = ref.watch(textScaleProvider);
     final bool highContrast = ref.watch(highContrastProvider);
 
     return MaterialApp.router(
+      scaffoldMessengerKey: familyMessengerKey,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       routerConfig: router,
       theme: highContrast ? highContrastTheme : lightTheme,

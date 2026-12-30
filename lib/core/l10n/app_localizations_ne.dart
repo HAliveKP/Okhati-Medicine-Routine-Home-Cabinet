@@ -1673,9 +1673,6 @@ class AppLocalizationsNe extends AppLocalizations {
       'साझा औषधि दिनचर्या हेर्न निमन्त्रणा कोडबाट परिवारमा जोडिनुहोस्।';
 
   @override
-  String get familyRoleOwner => 'मालिक';
-
-  @override
   String get inviteExpiresAt => 'निमन्त्रणा म्याद';
 
   @override

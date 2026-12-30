@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import 'medicine_photo_service.dart';
 import '../../family/data/routine_paths.dart';
@@ -302,6 +303,8 @@ class FirebaseMedicineRepository
         'doseInstruction': medicine.doseInstruction,
         'alertAt': medicine.alertAt,
         'reminderTimes': medicine.reminderTimes,
+        'timeZone': tz.local.name,
+        'scheduleUpdatedAt': FieldValue.serverTimestamp(),
         'reminderDays': medicine.reminderDays.toList()..sort(),
         'doseAmount': medicine.doseAmount,
         'alarmEnabled': medicine.alarmEnabled,
