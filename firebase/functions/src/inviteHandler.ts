@@ -172,7 +172,9 @@ export const redeemInvite = onCall(async (request) => {
       transaction.get(familyRef),
       transaction.get(memberRef),
     ]);
-    if (!familySnapshot.exists) return { error: "invalid" as const };
+    if (!familySnapshot.exists || familySnapshot.get("ownerUid") !== invite.createdBy) {
+      return { error: "invalid" as const };
+    }
     if (memberSnapshot.exists) return { error: "already-joined" as const };
 
     transaction.create(memberRef, {

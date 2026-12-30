@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/spacing.dart';
+import '../../../../core/di/providers.dart' show familyMembersProvider;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -67,6 +68,16 @@ class FamilyView extends ConsumerWidget {
                     onPressed: () => context.push(AppRoutes.joinFamily),
                     icon: const Icon(Icons.group_add_outlined),
                     label: Text(l10n.familyJoinFamily),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => context.push(AppRoutes.manageMembers),
+                    icon: const Icon(Icons.manage_accounts_outlined),
+                    label: Text(l10n.familyManageMembers),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => context.push(AppRoutes.familyAlerts),
+                    icon: const Icon(Icons.notifications_outlined),
+                    label: Text(l10n.familyFamilyAlerts),
                   ),
                 ],
               ),

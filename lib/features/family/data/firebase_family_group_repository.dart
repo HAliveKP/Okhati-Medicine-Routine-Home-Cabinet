@@ -52,8 +52,8 @@ class FirebaseFamilyGroupRepository implements FamilyGroupRepository {
           return;
         }
         final groupId = currentId!;
-        groupSub =
-            _db.doc(FamilyGroupPaths.family(groupId)).snapshots().listen((snapshot) {
+        groupSub = _db.doc(FamilyGroupPaths.family(groupId)).snapshots().listen(
+            (snapshot) {
           if (currentId != groupId) return;
           group = snapshot.data();
           if (group == null) {
@@ -63,7 +63,8 @@ class FirebaseFamilyGroupRepository implements FamilyGroupRepository {
           }
         }, onError: controller.addError);
         membersSub = _db
-            .collection('${FamilyGroupPaths.family(groupId)}/${FamilyGroupPaths.members}')
+            .collection(
+                '${FamilyGroupPaths.family(groupId)}/${FamilyGroupPaths.members}')
             .snapshots()
             .listen((snapshot) {
           if (currentId != groupId) return;
@@ -71,7 +72,9 @@ class FirebaseFamilyGroupRepository implements FamilyGroupRepository {
             final data = member.data();
             return FamilyGroupMember(
               id: member.id,
-              name: data['name'] as String? ?? member.id,
+              name: (data['displayName'] as String?)?.trim().isNotEmpty == true
+                  ? (data['displayName'] as String).trim()
+                  : member.id,
               role: FamilyRole.values
                       .where((role) => role.name == data['role'])
                       .firstOrNull ??

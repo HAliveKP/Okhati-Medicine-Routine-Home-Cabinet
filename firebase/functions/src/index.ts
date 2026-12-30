@@ -3,3 +3,4 @@ export { aiProxy } from "./aiProxy";
 export { missedDoseJob } from "./missedDoseJob";
 export { stockExpiryJob } from "./stockExpiryJob";
 export { redeemInvite, createInvite, createFamily } from "./inviteHandler";
+export { manageFamilyMember } from "./manageFamilyMember";
