@@ -1,54 +1,52 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:okhati/core/di/providers.dart';
 import 'package:okhati/core/l10n/app_localizations.dart';
-import 'package:okhati/features/family/domain/models/family_group.dart';
-import 'package:okhati/features/family/domain/models/family_member.dart';
-import 'package:okhati/features/family/domain/repositories/family_group_repository.dart';
-import 'package:okhati/features/family/presentation/family_group_provider.dart';
+import 'package:okhati/core/router/app_routes.dart';
+import 'package:okhati/features/family/presentation/profile_providers.dart';
 import 'package:okhati/features/family/presentation/views/family_view.dart';
 
-class FakeFamilyGroups implements FamilyGroupRepository {
-  final groups = StreamController<FamilyGroup?>.broadcast();
-  @override
-  Stream<FamilyGroup?> watchMyGroup() => groups.stream;
-  @override
-  Future<void> createGroup(String name) async {
-    groups.add(FamilyGroup(
-        id: 'group',
-        name: name.trim(),
-        myRole: FamilyRole.owner,
-        members: const [
-          FamilyGroupMember(id: 'me', name: 'Me', role: FamilyRole.owner)
-        ]));
-  }
-}
-
 void main() {
-  testWidgets('US37 creates and displays the family using a fake repository',
+  testWidgets('US37 empty family offers join and invite navigation',
       (tester) async {
-    final repository = FakeFamilyGroups();
+    final router = GoRouter(
+      initialLocation: '/family',
+      routes: [
+        GoRoute(path: '/family', builder: (_, __) => const FamilyView()),
+        GoRoute(
+          path: AppRoutes.joinFamily,
+          builder: (_, __) => const Scaffold(body: Text('Join destination')),
+        ),
+        GoRoute(
+          path: AppRoutes.invite,
+          builder: (_, __) => const Scaffold(body: Text('Invite destination')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
     await tester.pumpWidget(ProviderScope(
-        overrides: [
-          familyGroupRepositoryProvider.overrideWithValue(repository),
-        ],
-        child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: FamilyView(),
-        )));
-    repository.groups.add(null);
+      overrides: [
+        familyMembersProvider.overrideWith((ref) => Stream.value([])),
+        managedProfilesProvider.overrideWith((ref) => Stream.value([])),
+      ],
+      child: MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    ));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Create family group'));
+    expect(find.text('Join family'), findsOneWidget);
+    expect(find.text('Invite member'), findsOneWidget);
+    await tester.tap(find.text('Join family'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'My family');
-    await tester.tap(find.text('Save'));
+    expect(find.text('Join destination'), findsOneWidget);
+    router.go('/family');
     await tester.pumpAndSettle();
-    expect(find.text('My family'), findsOneWidget);
-    expect(find.text('Owner'), findsOneWidget);
-    expect(find.text('Add profile'), findsOneWidget);
-    await repository.groups.close();
+    await tester.tap(find.text('Invite member'));
+    await tester.pumpAndSettle();
+    expect(find.text('Invite destination'), findsOneWidget);
   });
 }

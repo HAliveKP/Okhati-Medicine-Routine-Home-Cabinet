@@ -94,10 +94,10 @@ void main() {
 
     expect(find.text('Snooze'), findsOneWidget);
     await tester.tap(find.byType(TakenButtonWidget));
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
     expect(find.text('Log actual time'), findsOneWidget);
     await tester.tap(find.text('Save'));
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
 
     expect(find.text('Snooze'), findsNothing);
     expect(find.text('Taken'), findsWidgets);
@@ -117,9 +117,9 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(TakenButtonWidget));
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
     expect((await medicines.getMedicine('m2'))?.quantity, 5);
   });
 

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:okhati/core/l10n/app_localizations.dart';
+import 'package:okhati/core/router/app_routes.dart';
 import 'package:okhati/features/settings/domain/repositories/account_deletion_repository.dart';
 import 'package:okhati/features/settings/presentation/account_deletion_provider.dart';
 import 'package:okhati/features/settings/presentation/views/delete_account_view.dart';
@@ -31,22 +32,22 @@ class _FakeAccountDeletionRepository implements AccountDeletionRepository {
 
 Widget _harness(
   _FakeAccountDeletionRepository repository, {
-  String initialLocation = '/delete-account',
+  String initialLocation = AppRoutes.deleteAccount,
 }) {
   final GoRouter router = GoRouter(
     initialLocation: initialLocation,
     overridePlatformDefaultLocation: true,
     routes: <RouteBase>[
       GoRoute(
-        path: '/delete-account',
+        path: AppRoutes.deleteAccount,
         builder: (context, state) => const DeleteAccountView(),
       ),
       GoRoute(
-        path: '/sign-in',
+        path: AppRoutes.signIn,
         builder: (context, state) => const Scaffold(body: Text('Sign in')),
       ),
       GoRoute(
-        path: '/settings',
+        path: AppRoutes.settings,
         builder: (context, state) => const Scaffold(body: SettingsView()),
       ),
     ],
@@ -84,7 +85,7 @@ void main() {
     final _FakeAccountDeletionRepository repository =
         _FakeAccountDeletionRepository();
     await tester.pumpWidget(
-      _harness(repository, initialLocation: '/settings'),
+      _harness(repository, initialLocation: AppRoutes.settings),
     );
     await tester.pumpAndSettle();
 

@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:okhati/core/di/providers.dart' show authUserProvider;
+import 'package:okhati/features/family/domain/models/managed_profile.dart';
+import 'package:okhati/features/family/presentation/active_profile_provider.dart';
 import 'package:okhati/features/history/domain/models/dose_log.dart';
 import 'package:okhati/features/history/domain/repositories/dose_history_repository.dart';
 import 'package:okhati/features/history/presentation/history_provider.dart';
@@ -29,15 +32,19 @@ void main() {
   test('US40 dose logs provider reloads for the selected profile', () async {
     final history = _ProfileHistory();
     final container = ProviderContainer(overrides: [
-      activeProfileIdProvider.overrideWith((ref) => 'first'),
+      authUserProvider.overrideWith((ref) => Stream.value(null)),
       historyRepositoryProvider.overrideWithValue(history),
     ]);
     addTearDown(container.dispose);
+    await container.read(authUserProvider.future);
+    const first = ManagedProfile(id: 'first', familyId: 'family', name: 'First', relationship: 'Parent');
+    const second = ManagedProfile(id: 'second', familyId: 'family', name: 'Second', relationship: 'Parent');
+    container.read(activeProfileProvider.notifier).state = first;
     final subscription = container.listen(doseLogsProvider, (_, __) {});
     addTearDown(subscription.close);
     expect((await container.read(doseLogsProvider.future)).single.profileId,
         'first');
-    container.read(activeProfileIdProvider.notifier).state = 'second';
+    container.read(activeProfileProvider.notifier).state = second;
     expect((await container.read(doseLogsProvider.future)).single.profileId,
         'second');
     expect(history.requested, ['first', 'second']);
@@ -55,3 +62,5 @@ void main() {
       skip:
           'The Today header links to a placeholder and dose writes use the signed-in account.');
 }
+
+

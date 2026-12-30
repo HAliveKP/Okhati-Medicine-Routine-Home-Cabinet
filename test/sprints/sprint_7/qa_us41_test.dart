@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -35,8 +36,9 @@ class _HistoryStub implements DoseHistoryRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _RoutineSource implements TodayRepository {
+class _RoutineSource implements TodayRepository, LiveTodayRepository {
   final doses = <Dose>[];
+  final updates = StreamController<List<Dose>>.broadcast();
   bool offline = false;
   bool cached = false;
   bool error = false;
@@ -50,7 +52,11 @@ class _RoutineSource implements TodayRepository {
 
   void remoteStatus(DoseStatus status) {
     doses[0] = doses[0].copyWith(status: status);
+    updates.add(List.of(doses));
   }
+
+  @override
+  Stream<List<Dose>> watchDoses() => updates.stream;
 
   @override
   Future<bool> markTaken(String doseId, {DateTime? takenAt}) async => false;

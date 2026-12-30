@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:okhati/core/l10n/app_localizations.dart';
+import 'package:okhati/core/router/app_routes.dart';
 import 'package:okhati/features/settings/data/permission_help_service.dart';
 import 'package:okhati/features/settings/presentation/permission_help_provider.dart';
 import 'package:okhati/features/settings/presentation/views/permission_help_view.dart';
@@ -42,7 +43,7 @@ Widget _harness({
         builder: (context, state) => const SettingsView(),
       ),
       GoRoute(
-        path: '/permission-help',
+        path: AppRoutes.permissionHelp,
         builder: (context, state) => const PermissionHelpView(),
       ),
     ],
@@ -80,8 +81,8 @@ void main() {
         .pumpWidget(_harness(locale: const Locale('en'), service: service));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Reminder help'));
-    await tester.tap(find.text('Reminder help'));
+    await tester.ensureVisible(find.text('Permission help').first);
+    await tester.tap(find.text('Permission help').first);
     await tester.pumpAndSettle();
 
     expect(find.byType(PermissionHelpView), findsOneWidget);
@@ -107,8 +108,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('रिमाइन्डर सहायता'));
-    await tester.tap(find.text('रिमाइन्डर सहायता'));
+    await tester.ensureVisible(find.text('अनुमतिमा सहायता').first);
+    await tester.tap(find.text('अनुमतिमा सहायता').first);
     await tester.pumpAndSettle();
 
     expect(find.text('१. सूचना खुला गर्नुहोस्'), findsOneWidget);
@@ -124,8 +125,8 @@ void main() {
     await tester
         .pumpWidget(_harness(locale: const Locale('en'), service: service));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Reminder help'));
-    await tester.tap(find.text('Reminder help'));
+    await tester.ensureVisible(find.text('Permission help').first);
+    await tester.tap(find.text('Permission help').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open settings').first);
     await tester.pumpAndSettle();
@@ -144,8 +145,8 @@ void main() {
     await tester
         .pumpWidget(_harness(locale: const Locale('en'), service: service));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Reminder help'));
-    await tester.tap(find.text('Reminder help'));
+    await tester.ensureVisible(find.text('Permission help').first);
+    await tester.tap(find.text('Permission help').first);
     await tester.pumpAndSettle();
     final int checksBeforeResume = service.statusChecks;
 
