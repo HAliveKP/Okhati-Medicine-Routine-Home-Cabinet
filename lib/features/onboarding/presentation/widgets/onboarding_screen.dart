@@ -42,8 +42,10 @@ class OnboardingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Size size = MediaQuery.sizeOf(context);
-    final double heroHeight = (size.height * .56).clamp(360.0, 510.0);
-    final double artworkSize = (size.width - 72).clamp(250.0, 340.0);
+    final double heroHeight = (size.height * .53).clamp(140.0, 510.0);
+    final double artworkSize = (size.width - 72)
+        .clamp(100.0, 340.0)
+        .clamp(0.0, heroHeight - 32);
     final List<Color> heroColors = step == 0
         ? const <Color>[AppColors.gradientStart, AppColors.gradientEnd]
         : const <Color>[AppColors.amber, AppColors.coral];
@@ -101,7 +103,10 @@ class OnboardingScreen extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Padding(
+              child: LayoutBuilder(builder: (context, constraints) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
                 child: Column(
                   children: <Widget>[
@@ -133,7 +138,9 @@ class OnboardingScreen extends StatelessWidget {
                       TextButton(onPressed: onSkip, child: Text(skipLabel)),
                   ],
                 ),
-              ),
+                  )),
+                ),
+              )),
             ),
           ],
         ),

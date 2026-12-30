@@ -29,6 +29,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         familyMembersProvider.overrideWith((ref) => Stream.value([])),
+        familyContextProvider.overrideWith((ref) => Stream.value(null)),
         managedProfilesProvider.overrideWith((ref) => Stream.value([])),
       ],
       child: MaterialApp.router(
@@ -38,14 +39,14 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Join family'), findsOneWidget);
-    expect(find.text('Invite member'), findsOneWidget);
-    await tester.tap(find.text('Join family'));
+    expect(find.text('Join a family'), findsOneWidget);
+    expect(find.text('Invite family member'), findsOneWidget);
+    await tester.tap(find.text('Join a family'));
     await tester.pumpAndSettle();
     expect(find.text('Join destination'), findsOneWidget);
     router.go('/family');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Invite member'));
+    await tester.tap(find.text('Invite family member'));
     await tester.pumpAndSettle();
     expect(find.text('Invite destination'), findsOneWidget);
   });

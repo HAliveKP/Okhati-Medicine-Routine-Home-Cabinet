@@ -90,6 +90,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Delete account'), findsOneWidget);
+    await tester.ensureVisible(find.text('Delete account'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Delete account'));
     await tester.pumpAndSettle();
 

@@ -103,7 +103,7 @@ class _TakenButtonWidgetState extends ConsumerState<TakenButtonWidget>
       if (!mounted) return;
 
       setState(() {
-        _isTaken = true;
+        _isTaken = newlyLogged;
         _isLoading = false;
       });
       if (widget.showFeedback) {
