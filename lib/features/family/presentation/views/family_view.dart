@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +10,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../domain/models/family_live_models.dart';
 import '../../domain/models/family_member.dart';
-import '../../../../core/di/providers.dart';
+import '../profile_providers.dart';
+import '../active_profile_provider.dart';
 
 class FamilyView extends ConsumerWidget {
   const FamilyView({super.key});
@@ -35,6 +37,7 @@ class FamilyView extends ConsumerWidget {
             : ListView(
                 padding: const EdgeInsets.all(AppSpacing.pageInset),
                 children: [
+                  const _ManagedProfiles(),
                   Text(
                     l10n.familyProfiles,
                     style: AppTypography.title.copyWith(fontSize: 14),
@@ -71,31 +74,26 @@ class FamilyView extends ConsumerWidget {
     );
   }
 
-  Widget _emptyState(BuildContext context, AppLocalizations l10n) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.pageInset),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.people_outline,
-                  size: 56, color: AppColors.primary),
-              const SizedBox(height: AppSpacing.l),
-              Text(l10n.familyEmptyTitle, style: AppTypography.heading),
-              const SizedBox(height: AppSpacing.s),
-              Text(l10n.familyEmptyBody, textAlign: TextAlign.center),
-              const SizedBox(height: AppSpacing.l),
-              FilledButton.icon(
-                onPressed: () => context.push(AppRoutes.joinFamily),
-                icon: const Icon(Icons.group_add_outlined),
-                label: Text(l10n.familyJoinFamily),
-              ),
-              TextButton(
-                onPressed: () => context.push(AppRoutes.invite),
-                child: Text(l10n.familyInviteMember),
-              ),
-            ],
+  Widget _emptyState(BuildContext context, AppLocalizations l10n) => ListView(
+        padding: const EdgeInsets.all(AppSpacing.pageInset),
+        children: [
+          const _ManagedProfiles(),
+          const Icon(Icons.people_outline, size: 56, color: AppColors.primary),
+          const SizedBox(height: AppSpacing.l),
+          Text(l10n.familyEmptyTitle, style: AppTypography.heading),
+          const SizedBox(height: AppSpacing.s),
+          Text(l10n.familyEmptyBody, textAlign: TextAlign.center),
+          const SizedBox(height: AppSpacing.l),
+          FilledButton.icon(
+            onPressed: () => context.push(AppRoutes.joinFamily),
+            icon: const Icon(Icons.group_add_outlined),
+            label: Text(l10n.familyJoinFamily),
           ),
-        ),
+          TextButton(
+            onPressed: () => context.push(AppRoutes.invite),
+            child: Text(l10n.familyInviteMember),
+          ),
+        ],
       );
 
   String _roleLabel(AppLocalizations l10n, FamilyRole role) => switch (role) {
@@ -107,4 +105,166 @@ class FamilyView extends ConsumerWidget {
   String _initial(String name) => name.trim().isEmpty
       ? '?'
       : String.fromCharCode(name.trim().runes.first).toUpperCase();
+}
+
+class _ManagedProfiles extends ConsumerWidget {
+  const _ManagedProfiles();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final familyState = ref.watch(familyContextProvider);
+    final family = familyState.valueOrNull;
+    final profiles = ref.watch(managedProfilesProvider);
+    final selected = ref.watch(activeProfileProvider);
+    if (family == null) {
+      if (familyState.isLoading || familyState.hasError)
+        return const SizedBox.shrink();
+      return FilledButton.icon(
+        icon: const Icon(Icons.group_add_outlined),
+        label: const Text('Create family'),
+        onPressed: () async {
+          try {
+            await FirebaseFunctions.instance
+                .httpsCallable('createFamily')
+                .call();
+          } catch (_) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                    content:
+                        Text('Could not create family. Please try again.')),
+              );
+            }
+          }
+        },
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (family.canManage)
+          FilledButton.icon(
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => _ProfileDialog(family: family),
+            ),
+            icon: const Icon(Icons.person_add),
+            label: const Text('Add profile'),
+          ),
+        profiles.when(
+          loading: () => const LinearProgressIndicator(),
+          error: (_, __) => const Text('Could not load profiles.'),
+          data: (items) => Column(children: [
+            if (selected != null)
+              TextButton(
+                onPressed: () =>
+                    ref.read(activeProfileProvider.notifier).state = null,
+                child: const Text('Switch to my profile'),
+              ),
+            for (final profile in items)
+              ListTile(
+                leading: CircleAvatar(child: Text(profile.initials)),
+                title: Text(profile.name),
+                subtitle: Text(profile.relationship),
+                selected: selected?.id == profile.id,
+                trailing:
+                    selected?.id == profile.id ? const Icon(Icons.check) : null,
+                onTap: () =>
+                    ref.read(activeProfileProvider.notifier).state = profile,
+              ),
+          ]),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProfileDialog extends ConsumerStatefulWidget {
+  const _ProfileDialog({required this.family});
+  final FamilyContext family;
+  @override
+  ConsumerState<_ProfileDialog> createState() => _ProfileDialogState();
+}
+
+class _ProfileDialogState extends ConsumerState<_ProfileDialog> {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _relationship = TextEditingController();
+  String _avatar = 'initials';
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _relationship.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_form.currentState!.validate()) return;
+    final family = ref.read(familyContextProvider).valueOrNull;
+    if (family == null || !family.canManage || family.id != widget.family.id)
+      return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await ref.read(profileRepositoryProvider).create(
+            familyId: family.id,
+            name: _name.text,
+            relationship: _relationship.text,
+            avatar: _avatar,
+          );
+      if (mounted) Navigator.of(context).pop();
+    } catch (_) {
+      if (mounted)
+        setState(() {
+          _saving = false;
+          _error = 'Could not save profile.';
+        });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Add profile'),
+        content: Form(
+          key: _form,
+          child: SingleChildScrollView(
+              child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                  controller: _name,
+                  decoration: const InputDecoration(labelText: 'Name'),
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Enter a name'
+                      : null),
+              TextFormField(
+                  controller: _relationship,
+                  decoration: const InputDecoration(labelText: 'Relationship')),
+              DropdownButton<String>(
+                value: _avatar,
+                items: const [
+                  DropdownMenuItem(value: 'initials', child: Text('Initials')),
+                  DropdownMenuItem(value: 'person', child: Text('Person')),
+                  DropdownMenuItem(value: 'favorite', child: Text('Heart')),
+                ],
+                onChanged: (value) =>
+                    setState(() => _avatar = value ?? 'initials'),
+              ),
+              if (_error != null) Text(_error!),
+            ],
+          )),
+        ),
+        actions: [
+          TextButton(
+              onPressed: _saving ? null : () => Navigator.of(context).pop(),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: _saving ? null : _save, child: const Text('Save')),
+        ],
+      );
 }

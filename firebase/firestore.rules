@@ -14,6 +14,12 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/families/$(familyId)/members/$(request.auth.uid));
     }
 
+    function canEditFamily(familyId) {
+      return isFamilyMember(familyId)
+        && get(/databases/$(database)/documents/families/$(familyId)/members/$(request.auth.uid)).data.role
+          in ['owner', 'editor'];
+    }
+
     function canViewFamilyProfile(profileUid) {
       let caller = get(/databases/$(database)/documents/users/$(request.auth.uid));
       let profile = get(/databases/$(database)/documents/users/$(profileUid));
@@ -54,6 +60,27 @@ service cloud.firestore {
       match /members/{memberUid} {
         allow read: if isFamilyMember(familyId);
         allow write: if false;
+      }
+      match /profiles/{profileId} {
+        allow read: if isFamilyMember(familyId);
+        allow create, update: if canEditFamily(familyId)
+          && request.resource.data.keys().hasOnly(['name', 'relationship', 'avatar'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 100;
+        allow delete: if canEditFamily(familyId);
+        match /medicines/{medicineId} {
+          allow read: if isFamilyMember(familyId);
+          allow write: if canEditFamily(familyId);
+          match /inventoryEvents/{eventId} {
+            allow read: if isFamilyMember(familyId);
+            allow write: if canEditFamily(familyId);
+          }
+        }
+        match /doseLogs/{doseId} {
+          allow read: if isFamilyMember(familyId);
+          allow write: if canEditFamily(familyId);
+        }
       }
     }
 

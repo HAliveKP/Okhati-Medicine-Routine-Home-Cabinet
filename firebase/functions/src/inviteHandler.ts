@@ -106,6 +106,12 @@ export const createInvite = onCall(async (request) => {
   throw new HttpsError("resource-exhausted", "Could not create a unique invite code.");
 });
 
+export const createFamily = onCall(async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "Sign in required.");
+  return { familyId: await ownerFamily(uid) };
+});
+
 export const redeemInvite = onCall(async (request) => {
   const uid = request.auth?.uid;
   if (!uid) throw new HttpsError("unauthenticated", "Sign in required.");

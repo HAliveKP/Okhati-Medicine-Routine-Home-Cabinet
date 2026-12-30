@@ -7,6 +7,7 @@ import '../data/firebase_profile_repository.dart';
 import '../domain/models/family_member.dart';
 import '../domain/models/managed_profile.dart';
 import '../domain/repositories/profile_repository.dart';
+import 'family_group_provider.dart';
 
 class FamilyContext {
   const FamilyContext(this.id, this.role);
@@ -16,16 +17,10 @@ class FamilyContext {
 }
 
 final familyContextProvider = StreamProvider<FamilyContext?>((ref) {
-  final user = ref.watch(authUserProvider).valueOrNull;
-  if (user == null) return Stream.value(null);
-  final paths = FamilyPaths(FirebaseFirestore.instance);
-  return paths.user(user.uid).snapshots().map((doc) {
-    final data = doc.data() ?? <String, dynamic>{};
-    final id = data['familyId'] as String? ?? user.uid;
-    final role = FamilyRole.values.where((r) => r.name == data['familyRole']).firstOrNull
-        ?? (id == user.uid ? FamilyRole.owner : FamilyRole.viewer);
-    return FamilyContext(id, role);
-  });
+  ref.watch(authUserProvider);
+  return ref.watch(familyGroupRepositoryProvider).watchMyGroup().map(
+        (group) => group == null ? null : FamilyContext(group.id, group.myRole),
+      );
 });
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) =>
