@@ -1,25 +1,10 @@
 # Okhati
 
-Okhati is a Flutter Android-first prototype for medicine routines, a home medicine cabinet, reminders, and family sharing. This repository is currently focused on the UI/UX and mock flows, based on the exported screen references in `docs/design/screens/`.
-
-## Project status and scope
-
-- Flutter UI with English and Nepali localizations, Riverpod state, and `go_router` navigation.
-- The intended structure is MVVM: views → ViewModels → domain repository interfaces → mock data repositories.
-- Data and interactions are demo-only. There is no Firebase, account service, real push notification, camera/OCR, or AI integration.
-- Some screens and destinations are still placeholders. Follow `docs/build/PROGRESS.md`, `docs/build/OPEN_ITEMS.md`, and `docs/build/VISUAL_QA_REPORT.md` for implementation and QA status.
-- The provided app logo and Noto font files are not in the repository yet. Splash uses the existing neutral logo fallback until the logo is supplied.
-- No Android emulator is currently configured. Run on a connected Android device or configure an emulator locally for device-level visual QA.
-
-## Requirements
-
-- Flutter SDK 3.50.1 (or compatible Flutter with Dart 3.14.0; see `pubspec.yaml`).
-- Android SDK/toolchain for Android builds, or a supported Flutter target such as Chrome for a local preview.
-- Git to clone the repository.
+Okhati is an Android-first Flutter medicine routine and home cabinet app. It includes English and Nepali interfaces, reminders, medicine scanning, dose history, family sharing and MediGuide.
 
 ## Run locally
 
-From the repository root:
+Install Flutter 3.50.1 or a compatible SDK and the Android SDK, then run
 
 ```sh
 flutter pub get
@@ -28,57 +13,34 @@ flutter devices
 flutter run -d <device-id>
 ```
 
-For a local browser preview:
+Firebase configuration is provided in `lib/firebase_options.dart`. Use a development Firebase project for testing. For local Auth and Firestore emulators, run the emulators and pass `--dart-define=USE_FIREBASE_EMULATORS=true`. The Android emulator connects through `10.0.2.2`.
+
+## Backend
+
+From the repository root, install and build the functions.
 
 ```sh
-flutter run -d chrome
+npm --prefix firebase/functions ci
+npm --prefix firebase/functions run build
+npm --prefix firebase/functions run test:unit
 ```
 
-Use an Android device or emulator when checking Android layouts, system back behavior, and accessibility. The app starts at the Splash route; follow the in-app flow to Language, Onboarding, Permissions, and Sign in. Demo sign-in accepts valid email/password input (password must be at least 8 characters); Google sign-in is a mock shortcut.
+Deploy Firestore rules and Functions to the intended Firebase project using the Firebase CLI. Configure the `GEMINI_API_KEY` secret for MediGuide and enable Firebase Cloud Messaging for Android or APNs for iOS. Configure platform OAuth clients for Google sign-in. Family sharing and push delivery require the deployed backend.
 
-## Verify changes
+## Verification
 
 ```sh
 flutter analyze --no-pub
-flutter test --no-pub
+flutter test --no-pub --concurrency=2
+flutter test integration_test -d <device-id>
 ```
 
-Localization source files are `lib/core/l10n/app_en.arb` and `lib/core/l10n/app_ne.arb`. After editing them, run `flutter gen-l10n`.
+Firebase emulator tests are available under `firebase/functions/test`. See [the user flow review](docs/qa/USER_FLOW_REVIEW.md) for verification status and remaining device checks.
 
-## Repository layout
+## Design
 
-```text
-lib/
-  app.dart                 App root, theme, localization, and router host
-  core/                    Shared tokens, widgets, localization, routes, providers
-  features/                Feature domains, mock data, ViewModels, and views
-assets/
-  images/                  Brand and mock image locations
-  illustrations/           Illustration assets
-  icons/                   Custom icon assets
-  fonts/                   Bundled font location
-docs/
-  design/screens/          Copied, offline reference exports (not runtime assets)
-  build/                   Screen briefs, decisions, open items, QA, and progress
-test/                      Flutter widget and unit tests
-```
+The images in `docs/design` are reference screens. Runtime assets live under `assets`. Navigation is configured in `lib/core/router` and feature code lives under `lib/features`.
 
-## Navigation and demo flows
+## Limitations
 
-Routes are centralized in `lib/core/router/app_routes.dart` and configured in `lib/core/router/app_router.dart`. Views should navigate through the router (`context.go`/`AppRoutes`), not by pushing routes directly. Mock repositories are bound at the app composition root in `lib/main.dart` and `lib/core/di/providers.dart`.
-
-The component gallery is a debug-only route at `/debug/components`. It is intended for local component inspection, not as a production screen.
-
-## Assets and design references
-
-- Screen PNGs under `docs/design/screens/` are design references only; do not load them as app screens or edit the source exports.
-- Add the supplied logo under `assets/images/` when available. Do not substitute a cropped screenshot mark.
-- Put future mock photos in `assets/images/mock/`, illustrations in `assets/illustrations/`, custom icons in `assets/icons/`, and licensed font files in `assets/fonts/`.
-- Register new asset folders in `pubspec.yaml` and load assets through the shared asset helpers.
-
-## Known limitations
-
-- This is not a production-ready medication or health service. All sample medicines, users, reminders, and history are mock data.
-- Several family, settings, privacy, and delete-account destinations remain incomplete; check the build tracker for the current list.
-- Visual acceptance against the exported frames is pending mobile-size runtime captures. Passing widget tests and analysis do not certify pixel-level matching.
-- Use only sample information in this prototype; no user data is persisted to a backend.
+Web push is not configured. Camera scanning, speech, notifications and Google sign-in depend on platform capabilities. Shared reminder checks use the time zone saved with each medicine. Validate clinical safety, privacy and delivery on devices before production use.
