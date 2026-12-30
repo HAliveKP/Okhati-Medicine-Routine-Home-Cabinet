@@ -29,6 +29,22 @@ async function createUserAndToken(uid) {
   return body.idToken;
 }
 
+async function requestAsUser(path, token, method = 'GET', body) {
+  const firestoreHost = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
+  const response = await fetch(
+    `http://${firestoreHost}/v1/projects/${projectId}/databases/(default)/documents/${path}`,
+    {
+      method,
+      headers: {
+        authorization: `Bearer ${token}`,
+        ...(body ? { 'content-type': 'application/json' } : {}),
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    },
+  );
+  return response;
+}
+
 async function callFunction(name, data, token) {
   const response = await fetch(
     `http://${functionsHost}/${projectId}/us-central1/${name}`,
@@ -91,6 +107,24 @@ test('owner creates a unique invite and another user redeems it once', async () 
     'viewer',
   );
   assert.equal((await db.collection('familyInvites').doc(invite.code).get()).get('usedBy'), memberId);
+  await db.collection('users').doc(ownerId).collection('medicines').doc('private-medicine').set({
+    name: 'Private medicine',
+  });
+  const memberRead = await requestAsUser(
+    `users/${ownerId}/medicines/private-medicine`, memberToken,
+  );
+  assert.equal(memberRead.status, 200, await memberRead.text());
+  const outsiderRead = await requestAsUser(
+    `users/${ownerId}/medicines/private-medicine`, outsiderToken,
+  );
+  assert.equal(outsiderRead.status, 403);
+  const memberWrite = await requestAsUser(
+    `users/${ownerId}/medicines/private-medicine?updateMask.fieldPaths=name`,
+    memberToken,
+    'PATCH',
+    { fields: { name: { stringValue: 'Changed' } } },
+  );
+  assert.equal(memberWrite.status, 403);
 
   const secondRedemption = await callFunction(
     'redeemInvite', { code: invite.code }, outsiderToken,
