@@ -2411,7 +2411,7 @@ abstract class AppLocalizations {
   /// No description provided for @inviteQrSemantics.
   ///
   /// In en, this message translates to:
-  /// **'Mock invite QR code'**
+  /// **'Family invite QR code'**
   String get inviteQrSemantics;
 
   /// No description provided for @joinScanQr.
@@ -3169,6 +3169,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No recorded doses yet'**
   String get medicineHistoryEmpty;
+
+  /// No description provided for @familyEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family cabinet is empty'**
+  String get familyEmptyTitle;
+
+  /// No description provided for @familyEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a family with an invite code to see shared medicine routines.'**
+  String get familyEmptyBody;
+
+  /// No description provided for @familyRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get familyRoleOwner;
+
+  /// No description provided for @inviteExpiresAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite expires'**
+  String get inviteExpiresAt;
+
+  /// No description provided for @inviteOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the family owner can create invites.'**
+  String get inviteOwnerOnly;
+
+  /// No description provided for @inviteCreationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create an invite. Please try again.'**
+  String get inviteCreationFailed;
+
+  /// No description provided for @joinCodeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That invite code was not found. Check the code and try again.'**
+  String get joinCodeNotFound;
+
+  /// No description provided for @joinCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'That invite code has expired.'**
+  String get joinCodeExpired;
+
+  /// No description provided for @joinCodeUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'That invite code has already been used.'**
+  String get joinCodeUsed;
+
+  /// No description provided for @joinAlreadyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'You already belong to a family or this invite is unavailable.'**
+  String get joinAlreadyMember;
+
+  /// No description provided for @joinRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many incorrect codes. Try again in 15 minutes.'**
+  String get joinRateLimited;
+
+  /// No description provided for @authSignInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue.'**
+  String get authSignInRequired;
+
+  /// No description provided for @memberOfflineOutOfDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline, may be out of date'**
+  String get memberOfflineOutOfDate;
+
+  /// No description provided for @memberPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get memberPending;
 }
 
 class _AppLocalizationsDelegate

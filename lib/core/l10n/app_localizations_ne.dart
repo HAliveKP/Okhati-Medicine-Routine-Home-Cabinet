@@ -1248,7 +1248,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get inviteCopied => 'निमन्त्रणा कोड प्रतिलिपि भयो';
 
   @override
-  String get inviteQrSemantics => 'डेमो निमन्त्रणा क्यूआर कोड';
+  String get inviteQrSemantics => 'परिवार निमन्त्रणा क्यूआर कोड';
 
   @override
   String get joinScanQr => 'क्यूआर कोड स्क्यान गर्नुहोस्';
@@ -1664,4 +1664,52 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get medicineHistoryEmpty => 'अहिलेसम्म खुराक दर्ता भएको छैन';
+
+  @override
+  String get familyEmptyTitle => 'तपाईंको पारिवारिक औषधि दराज खाली छ';
+
+  @override
+  String get familyEmptyBody =>
+      'साझा औषधि दिनचर्या हेर्न निमन्त्रणा कोडबाट परिवारमा जोडिनुहोस्।';
+
+  @override
+  String get familyRoleOwner => 'मालिक';
+
+  @override
+  String get inviteExpiresAt => 'निमन्त्रणा म्याद';
+
+  @override
+  String get inviteOwnerOnly =>
+      'परिवारका मालिकले मात्र निमन्त्रणा बनाउन सक्छन्।';
+
+  @override
+  String get inviteCreationFailed =>
+      'निमन्त्रणा बनाउन सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get joinCodeNotFound =>
+      'निमन्त्रणा कोड भेटिएन। कोड जाँचेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get joinCodeExpired => 'निमन्त्रणा कोडको म्याद सकिएको छ।';
+
+  @override
+  String get joinCodeUsed => 'यो निमन्त्रणा कोड पहिले नै प्रयोग भएको छ।';
+
+  @override
+  String get joinAlreadyMember =>
+      'तपाईं पहिले नै परिवारमा हुनुहुन्छ वा यो निमन्त्रणा उपलब्ध छैन।';
+
+  @override
+  String get joinRateLimited =>
+      'धेरै गलत कोड प्रयास भए। १५ मिनेटपछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get authSignInRequired => 'जारी राख्न साइन इन गर्नुहोस्।';
+
+  @override
+  String get memberOfflineOutOfDate => 'अफलाइन, जानकारी पुरानो हुन सक्छ';
+
+  @override
+  String get memberPending => 'बाँकी';
 }

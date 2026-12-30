@@ -1,22 +1,69 @@
 rules_version = '2';
-// Private health data is stored below each authenticated user's document.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
 
-    function signedIn() { return request.auth != null; }
-    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isFamilyMember(familyId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/families/$(familyId)/members/$(request.auth.uid));
+    }
+
+    function canViewFamilyProfile(profileUid) {
+      let caller = get(/databases/$(database)/documents/users/$(request.auth.uid));
+      let profile = get(/databases/$(database)/documents/users/$(profileUid));
+      let familyId = caller.data.familyId;
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/users/$(profileUid))
+        && familyId is string
+        && familyId.size() > 0
+        && profile.data.familyId == familyId
+        && exists(/databases/$(database)/documents/families/$(familyId)/members/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/families/$(familyId)/members/$(profileUid));
+    }
 
     match /users/{uid} {
+      // Other family members never receive access to email or profile fields.
       allow read, write: if isOwner(uid);
 
-      // Medicines, schedules, profiles, reminders, and dose logs remain private
-      // to the account that owns this document tree.
+      match /medicines/{medicineId} {
+        allow read: if isOwner(uid) || canViewFamilyProfile(uid);
+        allow create, update, delete: if isOwner(uid);
+      }
+
+      match /doseLogs/{doseLogId} {
+        allow read: if isOwner(uid) || canViewFamilyProfile(uid);
+        allow create, update, delete: if isOwner(uid);
+      }
+
+      // Other personal data, including photos and private settings, stays private.
       match /{userData=**} {
         allow read, write: if isOwner(uid);
       }
     }
 
-    // Family records are intentionally not exposed by these personal-data rules.
+    match /families/{familyId} {
+      allow read: if isFamilyMember(familyId);
+      allow write: if false;
+      match /members/{memberUid} {
+        allow read: if isFamilyMember(familyId);
+        allow write: if false;
+      }
+    }
+
+    // Invites and rate-limit records are callable-function-only data.
+    match /familyInvites/{code} {
+      allow read, write: if false;
+    }
+    match /inviteRedemptionAttempts/{uid} {
+      allow read, write: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
