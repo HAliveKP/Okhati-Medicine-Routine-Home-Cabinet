@@ -58,6 +58,7 @@ class CabinetView extends ConsumerWidget {
                   onToggleSearch: viewModel.toggleSearch,
                   query: state.query,
                   onQueryChanged: viewModel.setQuery,
+                  onAdd: () => context.push(AppRoutes.addMedicine),
                 ),
                 const SizedBox(height: 4),
                 CabinetFilters(
@@ -65,11 +66,12 @@ class CabinetView extends ConsumerWidget {
                   onSelected: viewModel.setFilter,
                 ),
                 const SizedBox(height: 4),
-                CabinetConditionFilters(
-                  conditions: state.conditions,
-                  selected: state.conditionFilter,
-                  onSelected: viewModel.setConditionFilter,
-                ),
+                if (state.isSearching)
+                  CabinetConditionFilters(
+                    conditions: state.conditions,
+                    selected: state.conditionFilter,
+                    onSelected: viewModel.setConditionFilter,
+                  ),
                 const SizedBox(height: 12),
                 Expanded(
                   child: state.isLoading
@@ -127,14 +129,6 @@ class CabinetView extends ConsumerWidget {
                                 ),
                 ),
               ],
-            ),
-            Positioned(
-              right: 20,
-              bottom: 16,
-              child: CabinetAddButton(
-                tooltip: l10n.cabinetAdd,
-                onTap: () => context.push(AppRoutes.addMedicine),
-              ),
             ),
           ],
         ),

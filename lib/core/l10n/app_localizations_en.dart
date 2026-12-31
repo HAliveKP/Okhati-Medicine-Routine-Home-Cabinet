@@ -226,6 +226,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addMedicineNotes => 'Notes';
 
   @override
+  String get addMedicineAdditionalDetails => 'Additional details';
+
+  @override
   String get medicineTypeTablet => 'Tablet';
 
   @override
@@ -502,6 +505,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreHistory => 'History';
+
+  @override
+  String get moreHistoryDescription => 'Doses taken and missed';
+
+  @override
+  String get moreMediGuideDescription => 'Help using the app';
+
+  @override
+  String get moreNotificationDescription => 'Reminders and quiet hours';
+
+  @override
+  String get moreSettingsDescription => 'Language, text size, display';
+
+  @override
+  String get morePrivacyDescription => 'What is stored and sent to AI';
 
   @override
   String get moreMediGuide => 'MediGuide';

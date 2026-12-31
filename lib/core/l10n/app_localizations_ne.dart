@@ -224,6 +224,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get addMedicineNotes => 'टिप्पणी';
 
   @override
+  String get addMedicineAdditionalDetails => 'थप विवरण';
+
+  @override
   String get medicineTypeTablet => 'ट्याब्लेट';
 
   @override
@@ -499,6 +502,21 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get moreHistory => 'इतिहास';
+
+  @override
+  String get moreHistoryDescription => 'लिएका र छुटेका मात्रा';
+
+  @override
+  String get moreMediGuideDescription => 'एप चलाउन सहयोग';
+
+  @override
+  String get moreNotificationDescription => 'स्मरण र शान्त समय';
+
+  @override
+  String get moreSettingsDescription => 'भाषा, अक्षरको आकार, प्रदर्शन';
+
+  @override
+  String get morePrivacyDescription => 'भण्डारण र AI मा पठाइने जानकारी';
 
   @override
   String get moreMediGuide => 'मिडीगाइड';

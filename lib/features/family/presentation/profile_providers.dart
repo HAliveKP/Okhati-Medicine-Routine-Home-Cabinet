@@ -10,16 +10,19 @@ import '../domain/repositories/profile_repository.dart';
 import 'family_group_provider.dart';
 
 class FamilyContext {
-  const FamilyContext(this.id, this.role);
+  const FamilyContext(this.id, this.role, {this.name = ''});
   final String id;
   final FamilyRole role;
+  final String name;
   bool get canManage => role == FamilyRole.owner || role == FamilyRole.editor;
 }
 
 final familyContextProvider = StreamProvider<FamilyContext?>((ref) {
   ref.watch(authUserProvider);
   return ref.watch(familyGroupRepositoryProvider).watchMyGroup().map(
-        (group) => group == null ? null : FamilyContext(group.id, group.myRole),
+        (group) => group == null
+            ? null
+            : FamilyContext(group.id, group.myRole, name: group.name),
       );
 });
 

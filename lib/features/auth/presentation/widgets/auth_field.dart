@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/spacing.dart';
-import '../../../../core/constants/sizes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 
@@ -26,38 +25,31 @@ class AuthField extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(label, style: AppTypography.body),
-      const SizedBox(height: AppSpacing.s),
-      TextField(
-        onChanged: onChanged,
-        obscureText: obscure,
-        keyboardType: keyboardType,
-        decoration: InputDecoration(
-          hintText: hint,
-          prefixIcon: Icon(icon),
-          suffixIcon: trailing,
-          filled: true,
-          fillColor: AppColors.surface,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppSizes.entryCardRadius),
-            borderSide: const BorderSide(color: AppColors.line),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppSizes.entryCardRadius),
-            borderSide: const BorderSide(color: AppColors.line),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppSizes.entryCardRadius),
-            borderSide: const BorderSide(
-              color: AppColors.primary,
-              width: AppSizes.selectedBorderWidth,
+  Widget build(BuildContext context) => Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      decoration: BoxDecoration(
+          color: AppColors.surface, borderRadius: BorderRadius.circular(28)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label,
+              style: AppTypography.button
+                  .copyWith(fontSize: 14, color: AppColors.primary)),
+          TextField(
+            onChanged: onChanged,
+            obscureText: obscure,
+            keyboardType: keyboardType,
+            decoration: InputDecoration(
+              hintText: hint,
+              prefixIcon: Icon(icon),
+              suffixIcon: trailing,
+              filled: true,
+              fillColor: AppColors.surface,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
             ),
           ),
-        ),
-      ),
-    ],
-  );
+        ],
+      ));
 }

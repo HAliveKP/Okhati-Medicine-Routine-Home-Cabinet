@@ -500,6 +500,12 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get addMedicineNotes;
 
+  /// No description provided for @addMedicineAdditionalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional details'**
+  String get addMedicineAdditionalDetails;
+
   /// No description provided for @medicineTypeTablet.
   ///
   /// In en, this message translates to:
@@ -1015,6 +1021,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'History'**
   String get moreHistory;
+
+  /// No description provided for @moreHistoryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses taken and missed'**
+  String get moreHistoryDescription;
+
+  /// No description provided for @moreMediGuideDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Help using the app'**
+  String get moreMediGuideDescription;
+
+  /// No description provided for @moreNotificationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and quiet hours'**
+  String get moreNotificationDescription;
+
+  /// No description provided for @moreSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Language, text size, display'**
+  String get moreSettingsDescription;
+
+  /// No description provided for @morePrivacyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'What is stored and sent to AI'**
+  String get morePrivacyDescription;
 
   /// No description provided for @moreMediGuide.
   ///

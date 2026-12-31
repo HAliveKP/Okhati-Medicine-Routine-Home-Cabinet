@@ -22,9 +22,24 @@ class FamilyView extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AsyncValue<List<FamilyProfile>> members =
         ref.watch(familyMembersProvider);
+    final family = ref.watch(familyContextProvider).valueOrNull;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(l10n.familyTitle)),
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        title: Text(l10n.familyTitle, style: AppTypography.headingLarge),
+        actions: [
+          IconButton.filled(
+            style: IconButton.styleFrom(
+                backgroundColor: AppColors.surface,
+                foregroundColor: AppColors.textPrimary),
+            tooltip: l10n.familyFamilyAlerts,
+            onPressed: () => context.push(AppRoutes.familyAlerts),
+            icon: const Icon(Icons.notifications_outlined),
+          ),
+          const SizedBox(width: 12),
+        ],
+      ),
       body: members.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (Object error, StackTrace stackTrace) => Center(
@@ -38,6 +53,35 @@ class FamilyView extends ConsumerWidget {
             : ListView(
                 padding: const EdgeInsets.all(AppSpacing.pageInset),
                 children: [
+                  if (family != null) ...[
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [
+                            AppColors.gradientEnd,
+                            AppColors.gradientStart
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(32),
+                      ),
+                      child: Row(children: [
+                        const CircleAvatar(
+                            radius: 24,
+                            backgroundColor: AppColors.surface,
+                            child: Icon(Icons.people_outline,
+                                color: AppColors.primary)),
+                        const SizedBox(width: 16),
+                        Expanded(
+                            child: Text(
+                          family.name.isEmpty ? l10n.familyTitle : family.name,
+                          style: AppTypography.heading
+                              .copyWith(color: AppColors.surface),
+                        )),
+                      ]),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   const _ManagedProfiles(),
                   Text(
                     l10n.familyProfiles,
@@ -45,18 +89,24 @@ class FamilyView extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.m),
                   for (final FamilyProfile profile in profiles)
-                    Card(
-                      color: AppColors.surface,
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: AppColors.primaryTint,
-                          child: Text(_initial(profile.name)),
-                        ),
-                        title: Text(profile.name),
-                        subtitle: Text(_roleLabel(l10n, profile.role)),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(AppRoutes.member(profile.id)),
-                      ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Material(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(28),
+                          child: ListTile(
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(28)),
+                            leading: CircleAvatar(
+                              backgroundColor: AppColors.primaryTint,
+                              child: Text(_initial(profile.name)),
+                            ),
+                            title: Text(profile.name),
+                            subtitle: Text(_roleLabel(l10n, profile.role)),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () =>
+                                context.push(AppRoutes.member(profile.id)),
+                          )),
                     ),
                   const SizedBox(height: AppSpacing.l),
                   FilledButton.icon(
@@ -153,15 +203,6 @@ class _ManagedProfiles extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (family.canManage)
-          FilledButton.icon(
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (_) => _ProfileDialog(family: family),
-            ),
-            icon: const Icon(Icons.person_add),
-            label: const Text('Add profile'),
-          ),
         profiles.when(
           loading: () => const LinearProgressIndicator(),
           error: (_, __) => const Text('Could not load profiles.'),
@@ -173,18 +214,41 @@ class _ManagedProfiles extends ConsumerWidget {
                 child: const Text('Switch to my profile'),
               ),
             for (final profile in items)
-              ListTile(
-                leading: CircleAvatar(child: Text(profile.initials)),
-                title: Text(profile.name),
-                subtitle: Text(profile.relationship),
-                selected: selected?.id == profile.id,
-                trailing:
-                    selected?.id == profile.id ? const Icon(Icons.check) : null,
-                onTap: () =>
-                    ref.read(activeProfileProvider.notifier).state = profile,
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Material(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(28),
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28)),
+                    leading: CircleAvatar(
+                        backgroundColor: AppColors.primaryTint,
+                        child: Text(profile.initials,
+                            style: const TextStyle(color: AppColors.primary))),
+                    title: Text(profile.name, style: AppTypography.title),
+                    subtitle:
+                        Text(profile.relationship, style: AppTypography.body),
+                    trailing: selected?.id == profile.id
+                        ? const Icon(Icons.check, color: AppColors.statusGood)
+                        : const Icon(Icons.chevron_right),
+                    onTap: () => ref
+                        .read(activeProfileProvider.notifier)
+                        .state = profile,
+                  ),
+                ),
               ),
           ]),
         ),
+        if (family.canManage)
+          OutlinedButton.icon(
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => _ProfileDialog(family: family),
+            ),
+            icon: const Icon(Icons.person_add),
+            label: const Text('Add profile'),
+          ),
       ],
     );
   }

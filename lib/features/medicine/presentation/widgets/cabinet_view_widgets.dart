@@ -284,6 +284,7 @@ class CabinetHeader extends StatelessWidget {
     required this.onToggleSearch,
     required this.query,
     required this.onQueryChanged,
+    required this.onAdd,
   });
 
   final Widget profileSwitcher;
@@ -291,6 +292,7 @@ class CabinetHeader extends StatelessWidget {
   final VoidCallback onToggleSearch;
   final String query;
   final ValueChanged<String> onQueryChanged;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -304,15 +306,31 @@ class CabinetHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(children: [
-                  Expanded(child: Text(l10n.cabinetTitle, style: AppTypography.heading)),
-                  profileSwitcher,
+                  Expanded(
+                      child: Text(l10n.cabinetTitle,
+                          style: AppTypography.headingLarge)),
+                  IconButton.filled(
+                    style: IconButton.styleFrom(
+                        backgroundColor: AppColors.surface,
+                        foregroundColor: AppColors.textPrimary),
+                    tooltip: l10n.cabinetSearch,
+                    onPressed: onToggleSearch,
+                    icon: Icon(isSearching ? Icons.close : Icons.search),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                      tooltip: l10n.cabinetAdd,
+                      onPressed: onAdd,
+                      icon: const Icon(Icons.add)),
                 ]),
-                const SizedBox(height: 8),
-                CabinetSearchField(
-                  hint: l10n.cabinetSearch,
-                  query: query,
-                  onChanged: onQueryChanged,
-                ),
+                if (isSearching) ...[
+                  const SizedBox(height: 8),
+                  CabinetSearchField(
+                    hint: l10n.cabinetSearch,
+                    query: query,
+                    onChanged: onQueryChanged,
+                  ),
+                ],
               ],
             ),
           ),
@@ -388,15 +406,9 @@ class CabinetFilters extends StatelessWidget {
     final List<({CabinetFilter filter, String label})> filters =
         <({CabinetFilter filter, String label})>[
       (filter: CabinetFilter.all, label: l10n.cabinetFilterAll),
-      (filter: CabinetFilter.problems, label: l10n.cabinetFilterProblems),
       (filter: CabinetFilter.low, label: l10n.cabinetFilterLow),
       (filter: CabinetFilter.expiring, label: l10n.cabinetFilterExpiring),
       (filter: CabinetFilter.expired, label: l10n.cabinetFilterExpired),
-      (filter: CabinetFilter.good, label: l10n.statusGood),
-      (filter: CabinetFilter.due, label: l10n.statusDue),
-      (filter: CabinetFilter.taken, label: l10n.statusTaken),
-      (filter: CabinetFilter.missed, label: l10n.statusMissed),
-      (filter: CabinetFilter.completed, label: l10n.statusCompleted),
     ];
 
     return SingleChildScrollView(

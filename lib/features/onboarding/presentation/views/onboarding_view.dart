@@ -57,6 +57,7 @@ class OnboardingView extends ConsumerWidget {
       nextLabel: step == 1 ? l10n.onboardingGetStarted : l10n.commonNext,
       onSkip: finish,
       onNext: step == 1 ? finish : model.next,
+      onPrevious: model.reset,
     );
   }
 }

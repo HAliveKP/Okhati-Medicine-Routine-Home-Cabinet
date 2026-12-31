@@ -38,7 +38,8 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
       final medicineId = widget.medicineId;
       if (medicineId == null) {
         if (model.state.editingMedicineId == null &&
-            model.state.name.isEmpty && !model.state.hasScanDraft) {
+            model.state.name.isEmpty &&
+            !model.state.hasScanDraft) {
           model.resetForAdd();
         }
       } else {
@@ -117,7 +118,8 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                 children: [
                   if (widget.medicineId == null)
                     _ScanCallout(onTap: () => context.push(AppRoutes.scan)),
-                  if (ref.watch(activeProfileProvider) == null && widget.medicineId != null &&
+                  if (ref.watch(activeProfileProvider) == null &&
+                      widget.medicineId != null &&
                       state.editingMedicineId != null) ...[
                     const SizedBox(height: AppSpacing.l),
                     MedicinePhotoPickerWidget(
@@ -158,31 +160,6 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.l),
-                  _MedicineTypeField(
-                    value: state.form,
-                    onChanged: model.setForm,
-                  ),
-                  const SizedBox(height: AppSpacing.l),
-                  MedicineEntryField(
-                    label: l10n.addMedicineDoseInstructions,
-                    value: state.doseInstruction,
-                    onChanged: model.setDoseInstruction,
-                  ),
-                  const SizedBox(height: AppSpacing.l),
-                  MedicineEntryField(
-                    label: l10n.addMedicineAlertAt,
-                    value: state.alertAt,
-                    onChanged: model.setAlertAt,
-                    keyboardType: TextInputType.number,
-                  ),
-                  const SizedBox(height: AppSpacing.l),
-                  MedicineEntryField(
-                    label: l10n.addMedicineNotes,
-                    value: state.notes,
-                    onChanged: model.setNotes,
-                    maxLines: 3,
-                  ),
-                  const SizedBox(height: AppSpacing.l),
                   MedicineEntryField(
                     label: l10n.addMedicineExpiryDate,
                     value: expiry,
@@ -209,6 +186,40 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                         ? l10n.scheduleEditorTitle
                         : state.reminderTimes.join(' · '),
                     onTap: () => context.push(AppRoutes.scheduleEditor),
+                  ),
+                  const SizedBox(height: AppSpacing.l),
+                  Material(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(28),
+                    child: ExpansionTile(
+                      title: Text(l10n.addMedicineAdditionalDetails,
+                          style: AppTypography.title),
+                      childrenPadding: const EdgeInsets.all(AppSpacing.m),
+                      children: [
+                        _MedicineTypeField(
+                            value: state.form, onChanged: model.setForm),
+                        const SizedBox(height: AppSpacing.m),
+                        MedicineEntryField(
+                          label: l10n.addMedicineDoseInstructions,
+                          value: state.doseInstruction,
+                          onChanged: model.setDoseInstruction,
+                        ),
+                        const SizedBox(height: AppSpacing.m),
+                        MedicineEntryField(
+                          label: l10n.addMedicineAlertAt,
+                          value: state.alertAt,
+                          onChanged: model.setAlertAt,
+                          keyboardType: TextInputType.number,
+                        ),
+                        const SizedBox(height: AppSpacing.m),
+                        MedicineEntryField(
+                          label: l10n.addMedicineNotes,
+                          value: state.notes,
+                          onChanged: model.setNotes,
+                          maxLines: 3,
+                        ),
+                      ],
+                    ),
                   ),
                   if (state.error)
                     Padding(
@@ -360,41 +371,42 @@ class _ScanCallout extends StatelessWidget {
         ),
       ),
       child: Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(28),
-      child: InkWell(
-        onTap: onTap,
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(28),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.l),
-          child: Row(
-            children: [
-              const CircleAvatar(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.primary,
-                child: Icon(Icons.photo_camera_outlined),
-              ),
-              const SizedBox(width: AppSpacing.l),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.addMedicineScanPackage,
-                      style: AppTypography.title.copyWith(color: Colors.white),
-                    ),
-                    Text(
-                      l10n.addMedicineScanSubtitle,
-                      style: AppTypography.body.copyWith(color: Colors.white),
-                    ),
-                  ],
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(28),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.l),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppColors.primary,
+                  child: Icon(Icons.photo_camera_outlined),
                 ),
-              ),
-              const Icon(Icons.chevron_right, color: Colors.white),
-            ],
+                const SizedBox(width: AppSpacing.l),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.addMedicineScanPackage,
+                        style:
+                            AppTypography.title.copyWith(color: Colors.white),
+                      ),
+                      Text(
+                        l10n.addMedicineScanSubtitle,
+                        style: AppTypography.body.copyWith(color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: Colors.white),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

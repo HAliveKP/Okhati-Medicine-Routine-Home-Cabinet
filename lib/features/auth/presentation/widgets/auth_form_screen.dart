@@ -6,7 +6,6 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_logo.dart';
 import '../viewmodels/auth_view_model.dart';
 import 'auth_field.dart';
 
@@ -181,27 +180,48 @@ class AuthFormHeading extends StatelessWidget {
   final String subtitle;
 
   @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (createAccount)
-            IconButton(
-              onPressed: onBack,
-              tooltip: AppLocalizations.of(context).commonBack,
-              icon: const Icon(Icons.arrow_back),
-            )
-          else ...[
-            AppLogo(
-              semanticLabel: AppLocalizations.of(context).appTitle,
-              size: AppSizes.authLogo,
+  Widget build(BuildContext context) => !createAccount
+      ? Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(28),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.gradientEnd, AppColors.gradientStart],
             ),
-            const SizedBox(height: AppSpacing.l),
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(40)),
+          ),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const CircleAvatar(
+                radius: 32,
+                backgroundColor: AppColors.surface,
+                child: Icon(Icons.medication_outlined,
+                    color: AppColors.primary, size: 32)),
+            const SizedBox(height: 20),
+            Text(title,
+                style:
+                    AppTypography.display.copyWith(color: AppColors.surface)),
+            const SizedBox(height: 8),
+            Text(subtitle,
+                style: AppTypography.body.copyWith(color: AppColors.surface)),
+          ]),
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (createAccount)
+              IconButton(
+                onPressed: onBack,
+                tooltip: AppLocalizations.of(context).commonBack,
+                icon: const Icon(Icons.arrow_back),
+              ),
+            Text(title, style: AppTypography.display),
+            const SizedBox(height: AppSpacing.m),
+            Text(subtitle, style: AppTypography.body),
           ],
-          Text(title, style: AppTypography.display),
-          const SizedBox(height: AppSpacing.m),
-          Text(subtitle, style: AppTypography.body),
-        ],
-      );
+        );
 }
 
 class AuthFormFields extends StatelessWidget {

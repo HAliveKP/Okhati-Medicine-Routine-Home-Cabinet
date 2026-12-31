@@ -206,8 +206,10 @@ class TodayDoseList extends StatelessWidget {
         Row(
           children: [
             Expanded(child: SectionLabel(l10n.todayLabel)),
-            ReadAloudButton(doses: state.doses
-                .where((dose) => dose.status == DoseStatus.due).toList()),
+            ReadAloudButton(
+                doses: state.doses
+                    .where((dose) => dose.status == DoseStatus.due)
+                    .toList()),
           ],
         ),
         const SizedBox(height: 12),
@@ -215,7 +217,10 @@ class TodayDoseList extends StatelessWidget {
           _MissedBanner(count: missedDoses.length, l10n: l10n),
           const SizedBox(height: 12),
         ],
-        for (final Dose dose in state.doses) ...[
+        for (final Dose dose in [
+          ...state.doses.where((dose) => dose.status == DoseStatus.due),
+          ...state.doses.where((dose) => dose.status != DoseStatus.due),
+        ]) ...[
           _TodayDoseRow(dose: dose, viewModel: viewModel),
           const SizedBox(height: 12),
         ],

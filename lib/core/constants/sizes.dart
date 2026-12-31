@@ -6,9 +6,9 @@ class AppSizes {
   static const double takenButton = 56;
   static const double buttonHeight = 56;
   static const double avatar = 48;
-  static const double cardRadius = 12;
-  static const double controlRadius = 12;
-  static const double buttonRadius = 16;
+  static const double cardRadius = 28;
+  static const double controlRadius = 24;
+  static const double buttonRadius = 999;
   static const double topBarHeight = 56;
   static const double filterChipInset = 16;
   static const double profileAvatarGap = 8;
@@ -36,7 +36,7 @@ class AppSizes {
   static const double onboardingIllustrationInner = 180;
   static const double onboardingIllustrationIcon = 80;
   static const double authLogo = 56;
-  static const double entryCardRadius = 16;
+  static const double entryCardRadius = 24;
   static const double onboardingDotRadius = 999;
   static const double authMaxWidth = 520;
   static const double entryChoiceIcon = 28;
