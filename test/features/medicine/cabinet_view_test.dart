@@ -79,6 +79,8 @@ void main() {
     await tester.pumpWidget(harness());
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
     await tester.drag(
         find.byType(SingleChildScrollView).last, const Offset(-900, 0));
     await tester.pumpAndSettle();
@@ -120,6 +122,8 @@ void main() {
     await tester.pumpWidget(harness());
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'cet');
     await tester.pumpAndSettle();
     expect(find.text('Cetirizine'), findsOneWidget);
