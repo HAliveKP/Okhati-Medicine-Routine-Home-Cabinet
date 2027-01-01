@@ -4,7 +4,7 @@ on:
   pull_request:
   workflow_dispatch:
   push:
-    branches: [main, development]
+    branches: [main, development, Harikrishna-Pokhrel]
 
 permissions:
   contents: read
@@ -55,4 +55,13 @@ jobs:
         with:
           name: okhati-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+
+      - name: Build release APK
+        run: flutter build apk --release --no-pub
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: okhati-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error

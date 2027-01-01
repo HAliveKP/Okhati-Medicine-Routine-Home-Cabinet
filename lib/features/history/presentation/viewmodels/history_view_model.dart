@@ -115,8 +115,11 @@ class HistoryViewModel extends StateNotifier<HistoryState> {
           '${e.scheduledAt?.millisecondsSinceEpoch}_${e.medicine}',
       };
       final List<HistoryEntry> novel = more
-          .where((e) => !existing.contains(
-              '${e.scheduledAt?.millisecondsSinceEpoch}_${e.medicine}'))
+          .where(
+            (e) => !existing.contains(
+              '${e.scheduledAt?.millisecondsSinceEpoch}_${e.medicine}',
+            ),
+          )
           .toList(growable: false);
       state = state.copyWith(
         entries: [...state.entries, ...novel],

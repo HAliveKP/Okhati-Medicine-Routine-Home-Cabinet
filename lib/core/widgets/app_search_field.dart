@@ -25,42 +25,43 @@ class AppSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: semanticLabel,
-    textField: true,
-    child: TextField(
-      controller: controller,
-      onChanged: onChanged,
-      style: AppTypography.body.copyWith(color: AppColors.textPrimary),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: AppTypography.body,
-        prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
-        suffixIcon: controller.text.isEmpty
-            ? null
-            : IconButton(
-                tooltip: clearLabel,
-                onPressed: () {
-                  controller.clear();
-                  onCleared?.call();
-                  onChanged?.call('');
-                },
-                icon: const Icon(Icons.close),
-                constraints: const BoxConstraints(
-                  minWidth: AppSizes.minTouch,
-                  minHeight: AppSizes.minTouch,
-                ),
-              ),
-        filled: true,
-        fillColor: AppColors.surface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.controlRadius),
-          borderSide: const BorderSide(color: AppColors.line),
+        label: semanticLabel,
+        textField: true,
+        child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          style: AppTypography.body.copyWith(color: AppColors.textPrimary),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: AppTypography.body,
+            prefixIcon:
+                const Icon(Icons.search, color: AppColors.textSecondary),
+            suffixIcon: controller.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: clearLabel,
+                    onPressed: () {
+                      controller.clear();
+                      onCleared?.call();
+                      onChanged?.call('');
+                    },
+                    icon: const Icon(Icons.close),
+                    constraints: const BoxConstraints(
+                      minWidth: AppSizes.minTouch,
+                      minHeight: AppSizes.minTouch,
+                    ),
+                  ),
+            filled: true,
+            fillColor: AppColors.surface,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppSizes.controlRadius),
+              borderSide: const BorderSide(color: AppColors.line),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppSizes.controlRadius),
+              borderSide: const BorderSide(color: AppColors.line),
+            ),
+          ),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.controlRadius),
-          borderSide: const BorderSide(color: AppColors.line),
-        ),
-      ),
-    ),
-  );
+      );
 }

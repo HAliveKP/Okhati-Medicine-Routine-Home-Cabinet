@@ -38,12 +38,15 @@ void main() {
 
   test('US07 Today lists scheduled doses and their status', () async {
     final model = TodayViewModel(
-        todayRepository: MockTodayRepository(clock),
-        medicineRepository: medicines);
+      todayRepository: MockTodayRepository(clock),
+      medicineRepository: medicines,
+    );
     await model.load();
     expect(model.state.doses, hasLength(3));
-    expect(model.state.doses.map((dose) => dose.status.name),
-        containsAll(['taken', 'due', 'upcoming']));
+    expect(
+      model.state.doses.map((dose) => dose.status.name),
+      containsAll(['taken', 'due', 'upcoming']),
+    );
   });
 
   test('US19 search by name and filter by status and condition', () async {
@@ -63,18 +66,21 @@ void main() {
         MedicineDetailsViewModel(repository: medicines, medicineId: 'm2');
     await model.load();
     expect(
-        await model.updateMedicine(model.state.medicine!.copyWith(quantity: 9)),
-        isTrue);
+      await model.updateMedicine(model.state.medicine!.copyWith(quantity: 9)),
+      isTrue,
+    );
     expect((await medicines.getMedicine('m2'))?.quantity, 9);
     expect(await model.deleteMedicine(), isTrue);
     expect(await medicines.getMedicine('m2'), isNull);
   });
 
-  test('US24 deleting medicine leaves the immutable dose log snapshot', () async {
+  test('US24 deleting medicine leaves the immutable dose log snapshot',
+      () async {
     final history = <Map<String, Object?>>[
       {'medicineId': 'm2', 'medicineName': 'Amoxicillin'},
     ];
-    final model = MedicineDetailsViewModel(repository: medicines, medicineId: 'm2');
+    final model =
+        MedicineDetailsViewModel(repository: medicines, medicineId: 'm2');
     await model.load();
     expect(await model.deleteMedicine(), isTrue);
     expect(history.single['medicineId'], 'm2');
@@ -91,8 +97,9 @@ void main() {
 
   test('US50 Taken action logs once and reduces stock by one', () async {
     final model = TodayViewModel(
-        todayRepository: MockTodayRepository(clock),
-        medicineRepository: medicines);
+      todayRepository: MockTodayRepository(clock),
+      medicineRepository: medicines,
+    );
     await model.load();
     expect(await model.markTaken('d2'), isTrue);
     expect(await model.markTaken('d2'), isFalse);
@@ -101,8 +108,9 @@ void main() {
 
   test('Sprint 2 smoke: Today to cabinet inventory update flow', () async {
     final today = TodayViewModel(
-        todayRepository: MockTodayRepository(clock),
-        medicineRepository: medicines);
+      todayRepository: MockTodayRepository(clock),
+      medicineRepository: medicines,
+    );
     await today.load();
     await today.markTaken('d2');
     final cabinet = CabinetViewModel(repository: medicines);
@@ -111,7 +119,8 @@ void main() {
     expect(cabinet.state.visibleMedicines.map((m) => m.id), contains('m2'));
   });
 
-  test('US24 dose log keeps the medicine name snapshot when medicine renamed', () {
+  test('US24 dose log keeps the medicine name snapshot when medicine renamed',
+      () {
     final log = DoseLog(
       id: 'log1',
       profileId: 'p1',
@@ -128,9 +137,11 @@ void main() {
     expect(log.medicineName, 'Amoxicillin');
   });
 
-  test('US24 deleting a medicine removes only the medicine, not past dose logs', () async {
+  test('US24 deleting a medicine removes only the medicine, not past dose logs',
+      () async {
     final medicines = MockMedicineRepository.withSeed(
-      clock, [seedMedicines.first],
+      clock,
+      [seedMedicines.first],
     );
     expect(await medicines.getMedicine('m1'), isNotNull);
     await expectLater(medicines.deleteMedicine('m1'), completes);

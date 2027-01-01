@@ -123,7 +123,8 @@ class CabinetView extends ConsumerWidget {
                                       now: now,
                                       warningDays: warningDays,
                                       onTap: () => context.push(
-                                          AppRoutes.medicine(medicine.id)),
+                                        AppRoutes.medicine(medicine.id),
+                                      ),
                                     );
                                   },
                                 ),

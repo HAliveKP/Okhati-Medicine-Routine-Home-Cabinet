@@ -37,9 +37,10 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
       final model = ref.read(medicineEntryViewModelProvider.notifier);
       final medicineId = widget.medicineId;
       if (medicineId == null) {
-        if (model.state.editingMedicineId == null &&
-            model.state.name.isEmpty &&
-            !model.state.hasScanDraft) {
+        final state = ref.read(medicineEntryViewModelProvider);
+        if (state.editingMedicineId == null &&
+            state.name.isEmpty &&
+            !state.hasScanDraft) {
           model.resetForAdd();
         }
       } else {
@@ -192,12 +193,16 @@ class _AddMedicineViewState extends ConsumerState<AddMedicineView> {
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(28),
                     child: ExpansionTile(
-                      title: Text(l10n.addMedicineAdditionalDetails,
-                          style: AppTypography.title),
+                      title: Text(
+                        l10n.addMedicineAdditionalDetails,
+                        style: AppTypography.title,
+                      ),
                       childrenPadding: const EdgeInsets.all(AppSpacing.m),
                       children: [
                         _MedicineTypeField(
-                            value: state.form, onChanged: model.setForm),
+                          value: state.form,
+                          onChanged: model.setForm,
+                        ),
                         const SizedBox(height: AppSpacing.m),
                         MedicineEntryField(
                           label: l10n.addMedicineDoseInstructions,

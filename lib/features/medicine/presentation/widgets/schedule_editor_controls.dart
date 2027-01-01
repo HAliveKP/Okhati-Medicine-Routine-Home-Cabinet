@@ -18,35 +18,35 @@ class ScheduleDayPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: AppSpacing.xs,
-    runSpacing: AppSpacing.xs,
-    children: List<Widget>.generate(
-      labels.length,
-      (index) => Semantics(
-        label: labels[index],
-        selected: selected.contains(index),
-        child: FilterChip(
-          label: Text(labels[index]),
-          selected: selected.contains(index),
-          onSelected: (_) => onToggle(index),
-          showCheckmark: false,
-          selectedColor: AppColors.primary,
-          backgroundColor: AppColors.surface,
-          labelStyle: AppTypography.title.copyWith(
-            color: selected.contains(index)
-                ? AppColors.surface
-                : AppColors.textPrimary,
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xs,
+        children: List<Widget>.generate(
+          labels.length,
+          (index) => Semantics(
+            label: labels[index],
+            selected: selected.contains(index),
+            child: FilterChip(
+              label: Text(labels[index]),
+              selected: selected.contains(index),
+              onSelected: (_) => onToggle(index),
+              showCheckmark: false,
+              selectedColor: AppColors.primary,
+              backgroundColor: AppColors.surface,
+              labelStyle: AppTypography.title.copyWith(
+                color: selected.contains(index)
+                    ? AppColors.surface
+                    : AppColors.textPrimary,
+              ),
+              side: BorderSide(
+                color: selected.contains(index)
+                    ? AppColors.primary
+                    : AppColors.line,
+              ),
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+            ),
           ),
-          side: BorderSide(
-            color: selected.contains(index)
-                ? AppColors.primary
-                : AppColors.line,
-          ),
-          materialTapTargetSize: MaterialTapTargetSize.padded,
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class ScheduleDoseStepper extends StatelessWidget {
@@ -62,34 +62,35 @@ class ScheduleDoseStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(AppSpacing.s),
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-      border: const Border.fromBorderSide(BorderSide(color: AppColors.line)),
-    ),
-    child: Row(
-      children: [
-        ScheduleStepButton(
-          icon: Icons.remove,
-          label: label,
-          onTap: amount > 1 ? () => onChanged(amount - 1) : null,
+        padding: const EdgeInsets.all(AppSpacing.s),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+          border:
+              const Border.fromBorderSide(BorderSide(color: AppColors.line)),
         ),
-        Expanded(
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: AppTypography.heading,
-          ),
+        child: Row(
+          children: [
+            ScheduleStepButton(
+              icon: Icons.remove,
+              label: label,
+              onTap: amount > 1 ? () => onChanged(amount - 1) : null,
+            ),
+            Expanded(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: AppTypography.heading,
+              ),
+            ),
+            ScheduleStepButton(
+              icon: Icons.add,
+              label: label,
+              onTap: amount < 20 ? () => onChanged(amount + 1) : null,
+            ),
+          ],
         ),
-        ScheduleStepButton(
-          icon: Icons.add,
-          label: label,
-          onTap: amount < 20 ? () => onChanged(amount + 1) : null,
-        ),
-      ],
-    ),
-  );
+      );
 }
 
 class ScheduleStepButton extends StatelessWidget {
@@ -105,15 +106,15 @@ class ScheduleStepButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-    tooltip: label,
-    onPressed: onTap,
-    icon: Icon(icon),
-    color: AppColors.primary,
-    style: IconButton.styleFrom(
-      backgroundColor: AppColors.primaryTint,
-      minimumSize: const Size(AppSizes.avatar, AppSizes.avatar),
-    ),
-  );
+        tooltip: label,
+        onPressed: onTap,
+        icon: Icon(icon),
+        color: AppColors.primary,
+        style: IconButton.styleFrom(
+          backgroundColor: AppColors.primaryTint,
+          minimumSize: const Size(AppSizes.avatar, AppSizes.avatar),
+        ),
+      );
 }
 
 class ScheduleAlertStylePicker extends StatelessWidget {
@@ -131,20 +132,20 @@ class ScheduleAlertStylePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SegmentedButton<bool>(
-    segments: <ButtonSegment<bool>>[
-      ButtonSegment(
-        value: false,
-        label: Text(notificationLabel),
-        icon: const Icon(Icons.notifications_none),
-      ),
-      ButtonSegment(
-        value: true,
-        label: Text(alarmLabel),
-        icon: const Icon(Icons.alarm_outlined),
-      ),
-    ],
-    selected: <bool>{alarmEnabled},
-    onSelectionChanged: (values) => onChanged(values.first),
-    showSelectedIcon: false,
-  );
+        segments: <ButtonSegment<bool>>[
+          ButtonSegment(
+            value: false,
+            label: Text(notificationLabel),
+            icon: const Icon(Icons.notifications_none),
+          ),
+          ButtonSegment(
+            value: true,
+            label: Text(alarmLabel),
+            icon: const Icon(Icons.alarm_outlined),
+          ),
+        ],
+        selected: <bool>{alarmEnabled},
+        onSelectionChanged: (values) => onChanged(values.first),
+        showSelectedIcon: false,
+      );
 }

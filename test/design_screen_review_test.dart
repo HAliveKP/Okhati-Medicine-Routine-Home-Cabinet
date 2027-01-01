@@ -28,7 +28,10 @@ class _ReviewHistory implements DoseHistoryRepository {
       Stream.value(null);
   @override
   Future<List<DoseLog>> getDoseLogs(
-          String profileId, DateTime startDate, DateTime endDate) async =>
+    String profileId,
+    DateTime startDate,
+    DateTime endDate,
+  ) async =>
       [];
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -48,32 +51,38 @@ void main() {
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final router = GoRouter(initialLocation: '/review', routes: [
-        GoRoute(
+      final router = GoRouter(
+        initialLocation: '/review',
+        routes: [
+          GoRoute(
             path: '/review',
             builder: (_, __) => Scaffold(
-                  body: entry.value,
-                  bottomNavigationBar: entry.key == 'settings'
-                      ? null
-                      : AppBottomNav(
-                          currentIndex: switch (entry.key) {
-                            'today' => 0,
-                            'cabinet' => 1,
-                            _ => 3
-                          },
-                          onTabTapped: (_) {},
-                        ),
-                )),
-      ]);
+              body: entry.value,
+              bottomNavigationBar: entry.key == 'settings'
+                  ? null
+                  : AppBottomNav(
+                      currentIndex: switch (entry.key) {
+                        'today' => 0,
+                        'cabinet' => 1,
+                        _ => 3
+                      },
+                      onTabTapped: (_) {},
+                    ),
+            ),
+          ),
+        ],
+      );
       addTearDown(router.dispose);
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           overrides: [
             clockProvider.overrideWithValue(clock),
             authUserProvider.overrideWith((ref) => Stream.value(null)),
             profileNameProvider.overrideWithValue('Sita'),
             activeProfileIdProvider.overrideWithValue('review'),
             medicineRepositoryProvider.overrideWithValue(
-                MockMedicineRepository.withSeed(clock, seedMedicines)),
+              MockMedicineRepository.withSeed(clock, seedMedicines),
+            ),
             todayRepositoryProvider
                 .overrideWithValue(MockTodayRepository(clock)),
             historyRepositoryProvider.overrideWithValue(_ReviewHistory()),
@@ -91,11 +100,15 @@ void main() {
               GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-          )));
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await expectLater(find.byType(MaterialApp),
-          matchesGoldenFile('goldens/design_${entry.key}.png'));
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/design_${entry.key}.png'),
+      );
       if (entry.key == 'settings') {
         await tester.tap(find.text('नेपाली'));
         await tester.pumpAndSettle();

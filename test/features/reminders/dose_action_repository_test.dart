@@ -21,7 +21,8 @@ void main() {
   test('duplicate scheduled dose does not append or decrease twice', () async {
     final InMemoryDoseActionRepository repository =
         InMemoryDoseActionRepository(
-            quantities: <String, int>{'medicine-1': 5});
+      quantities: <String, int>{'medicine-1': 5},
+    );
     expect(await repository.recordTaken(request), isTrue);
     expect(await repository.recordTaken(request), isFalse);
     expect(repository.quantities['medicine-1'], 3);
@@ -32,7 +33,8 @@ void main() {
       () async {
     final InMemoryDoseActionRepository repository =
         InMemoryDoseActionRepository(
-            quantities: <String, int>{'medicine-1': 5});
+      quantities: <String, int>{'medicine-1': 5},
+    );
     final DateTime actualAt = DateTime(2026, 11, 25, 9, 42);
     final DoseLogRequest customRequest = DoseLogRequest(
       medicineId: request.medicineId,
@@ -53,7 +55,8 @@ void main() {
   test('Undo restores stock exactly once and allows a later retry', () async {
     final InMemoryDoseActionRepository repository =
         InMemoryDoseActionRepository(
-            quantities: <String, int>{'medicine-1': 5});
+      quantities: <String, int>{'medicine-1': 5},
+    );
     final DoseLogRequest request = DoseLogRequest(
       medicineId: 'medicine-1',
       scheduleId: 'dose-1',

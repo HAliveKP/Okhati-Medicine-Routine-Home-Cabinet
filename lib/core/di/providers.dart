@@ -116,13 +116,15 @@ class AppSettingsController {
     try {
       final repository = _ref.read(appPreferencesRepositoryProvider);
       final previous = await repository.load();
-      await repository.save(previous.copyWith(
-        languageCode: _ref.read(localeProvider).languageCode,
-        textScale: _ref.read(textScaleProvider),
-        highContrast: _ref.read(highContrastProvider),
-        alarmSoundEnabled: previous.alarmSoundEnabled,
-        expiryWarningDays: _ref.read(expiryWarningDaysProvider),
-      ));
+      await repository.save(
+        previous.copyWith(
+          languageCode: _ref.read(localeProvider).languageCode,
+          textScale: _ref.read(textScaleProvider),
+          highContrast: _ref.read(highContrastProvider),
+          alarmSoundEnabled: previous.alarmSoundEnabled,
+          expiryWarningDays: _ref.read(expiryWarningDaysProvider),
+        ),
+      );
     } on StateError {
       // The app root supplies SharedPreferences; isolated provider tests may
       // exercise live setting state without platform storage.
@@ -209,12 +211,16 @@ final todayRepositoryProvider = Provider<TodayRepository>((ref) {
 
 /// Service that checks for and writes missed dose records.
 /// Returns null when Firebase is not yet initialized (e.g., in isolated tests).
-final ownMedicineRepositoryProvider = Provider<FirebaseMedicineRepository>((ref) =>
-    FirebaseMedicineRepository(clock: ref.watch(clockProvider),
-      warningDays: ref.watch(expiryWarningDaysProvider)));
+final ownMedicineRepositoryProvider = Provider<FirebaseMedicineRepository>(
+  (ref) => FirebaseMedicineRepository(
+    clock: ref.watch(clockProvider),
+    warningDays: ref.watch(expiryWarningDaysProvider),
+  ),
+);
 
-final ownHistoryRepositoryProvider = Provider<HistoryRepositoryImpl>((ref) =>
-    HistoryRepositoryImpl(datasource: HistoryRemoteDatasource()));
+final ownHistoryRepositoryProvider = Provider<HistoryRepositoryImpl>(
+  (ref) => HistoryRepositoryImpl(datasource: HistoryRemoteDatasource()),
+);
 
 final missedDoseServiceProvider = Provider<MissedDoseService?>((ref) {
   if (ref.watch(activeProfileProvider) != null) return null;
@@ -236,7 +242,8 @@ final familyLiveRepositoryProvider = Provider<FamilyLiveRepository>(
 );
 
 final familyMembersProvider = StreamProvider<List<FamilyProfile>>(
-    (ref) => ref.watch(familyLiveRepositoryProvider).watchMembers());
+  (ref) => ref.watch(familyLiveRepositoryProvider).watchMembers(),
+);
 
 final memberTodayProvider = StreamProvider.family<MemberTodaySnapshot, String>(
   (ref, String profileId) =>

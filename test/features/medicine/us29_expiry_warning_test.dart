@@ -30,8 +30,10 @@ void main() {
       DateTime(2026, 5, 18, 9),
     ]);
     expect(planExpiryWarnings([], now: now), isEmpty);
-    expect(planExpiryWarnings([medicine], now: DateTime(2026, 5, 18, 10)),
-        isEmpty);
+    expect(
+      planExpiryWarnings([medicine], now: DateTime(2026, 5, 18, 10)),
+      isEmpty,
+    );
   });
 
   test('US29 catches up when a changed window includes an existing medicine',

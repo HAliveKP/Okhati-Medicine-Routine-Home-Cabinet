@@ -8,10 +8,12 @@ class FirebaseProfileRepository implements ProfileRepository {
 
   @override
   Stream<List<ManagedProfile>> watch(String familyId) =>
-      paths.profiles(familyId).snapshots().map((snapshot) => [
-        for (final doc in snapshot.docs)
-          ManagedProfile.fromMap(doc.id, familyId, doc.data()),
-      ]);
+      paths.profiles(familyId).snapshots().map(
+            (snapshot) => [
+              for (final doc in snapshot.docs)
+                ManagedProfile.fromMap(doc.id, familyId, doc.data()),
+            ],
+          );
 
   @override
   Future<ManagedProfile> create({

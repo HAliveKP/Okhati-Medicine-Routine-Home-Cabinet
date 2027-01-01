@@ -24,12 +24,13 @@ class FamilyMember {
     FamilyMemberStatus? status,
     int? dosesTaken,
     int? dosesMissed,
-  }) => FamilyMember(
-    id: id,
-    initials: initials,
-    role: role ?? this.role,
-    status: status ?? this.status,
-    dosesTaken: dosesTaken ?? this.dosesTaken,
-    dosesMissed: dosesMissed ?? this.dosesMissed,
-  );
+  }) =>
+      FamilyMember(
+        id: id,
+        initials: initials,
+        role: role ?? this.role,
+        status: status ?? this.status,
+        dosesTaken: dosesTaken ?? this.dosesTaken,
+        dosesMissed: dosesMissed ?? this.dosesMissed,
+      );
 }

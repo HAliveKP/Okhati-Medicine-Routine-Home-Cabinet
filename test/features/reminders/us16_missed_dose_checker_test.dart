@@ -56,8 +56,7 @@ history.DoseLog _log({
       snoozedUntil: snoozedUntil,
     );
 
-String _doseId(DateTime scheduledAt) =>
-    doseScheduleId('m1', scheduledAt);
+String _doseId(DateTime scheduledAt) => doseScheduleId('m1', scheduledAt);
 
 // ---------------------------------------------------------------------------
 // Tests
@@ -193,7 +192,7 @@ void main() {
           doseId: doseId,
           status: history.DoseStatus.snoozed,
           snoozedUntil: snoozedUntil,
-        )
+        ),
       ],
       now,
     );
@@ -216,7 +215,7 @@ void main() {
           doseId: doseId,
           status: history.DoseStatus.snoozed,
           snoozedUntil: snoozedUntil,
-        )
+        ),
       ],
       now,
     );

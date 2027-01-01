@@ -26,50 +26,50 @@ class AppToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: semanticLabel,
-    toggled: value,
-    onTap: () => onChanged(!value),
-    child: ExcludeSemantics(
-      child: Material(
-        color: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-          side: const BorderSide(color: AppColors.line),
-        ),
-        child: InkWell(
-          onTap: () => onChanged(!value),
-          borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.m,
-                vertical: AppSpacing.s,
-              ),
-              child: Row(
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, color: AppColors.primary),
-                    const SizedBox(width: AppSpacing.m),
-                  ],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(title, style: AppTypography.title),
-                        if (subtitle != null)
-                          Text(subtitle!, style: AppTypography.body),
-                      ],
-                    ),
+        label: semanticLabel,
+        toggled: value,
+        onTap: () => onChanged(!value),
+        child: ExcludeSemantics(
+          child: Material(
+            color: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+              side: const BorderSide(color: AppColors.line),
+            ),
+            child: InkWell(
+              onTap: () => onChanged(!value),
+              borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.m,
+                    vertical: AppSpacing.s,
                   ),
-                  Switch(value: value, onChanged: onChanged),
-                ],
+                  child: Row(
+                    children: [
+                      if (icon != null) ...[
+                        Icon(icon, color: AppColors.primary),
+                        const SizedBox(width: AppSpacing.m),
+                      ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(title, style: AppTypography.title),
+                            if (subtitle != null)
+                              Text(subtitle!, style: AppTypography.body),
+                          ],
+                        ),
+                      ),
+                      Switch(value: value, onChanged: onChanged),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }

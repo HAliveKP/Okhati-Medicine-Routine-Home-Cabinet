@@ -150,4 +150,3 @@ class _DelayedTodayRepository extends MockTodayRepository {
   @override
   Future<List<Dose>> listDoses() => pending.future;
 }
-

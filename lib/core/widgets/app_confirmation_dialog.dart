@@ -14,27 +14,28 @@ abstract final class AppConfirmationDialog {
     required String confirmLabel,
     required String cancelLabel,
     bool destructive = false,
-  }) => showDialog<bool>(
-    context: context,
-    builder: (BuildContext context) => AlertDialog(
-      backgroundColor: AppColors.surface,
-      title: Text(title, style: AppTypography.heading),
-      content: SingleChildScrollView(child: Text(body)),
-      actionsPadding: const EdgeInsets.all(AppSpacing.m),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(cancelLabel),
+  }) =>
+      showDialog<bool>(
+        context: context,
+        builder: (BuildContext context) => AlertDialog(
+          backgroundColor: AppColors.surface,
+          title: Text(title, style: AppTypography.heading),
+          content: SingleChildScrollView(child: Text(body)),
+          actionsPadding: const EdgeInsets.all(AppSpacing.m),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(cancelLabel),
+            ),
+            AppButton(
+              text: confirmLabel,
+              fullWidth: false,
+              variant: destructive
+                  ? AppButtonVariant.danger
+                  : AppButtonVariant.primary,
+              onPressed: () => Navigator.of(context).pop(true),
+            ),
+          ],
         ),
-        AppButton(
-          text: confirmLabel,
-          fullWidth: false,
-          variant: destructive
-              ? AppButtonVariant.danger
-              : AppButtonVariant.primary,
-          onPressed: () => Navigator.of(context).pop(true),
-        ),
-      ],
-    ),
-  );
+      );
 }

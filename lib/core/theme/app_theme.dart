@@ -13,11 +13,10 @@ abstract class AppTheme {
   static final ThemeData highContrast = _build(highContrast: true);
 
   static ThemeData _build({required bool highContrast}) {
-    final Color primary = highContrast
-        ? AppColors.textPrimary
-        : AppColors.primary;
+    final Color primary =
+        highContrast ? AppColors.textPrimary : AppColors.primary;
     final Color outline = highContrast ? AppColors.textPrimary : AppColors.line;
-    final TextTheme textTheme = TextTheme(
+    final TextTheme textTheme = const TextTheme(
       titleLarge: AppTypography.heading,
       headlineSmall: AppTypography.headingLarge,
       displayMedium: AppTypography.display,
@@ -27,7 +26,8 @@ abstract class AppTheme {
       labelSmall: AppTypography.meta,
     ).apply(
       bodyColor: highContrast ? const Color(0xFF000000) : AppColors.textPrimary,
-      displayColor: highContrast ? const Color(0xFF000000) : AppColors.textPrimary,
+      displayColor:
+          highContrast ? const Color(0xFF000000) : AppColors.textPrimary,
     );
 
     return ThemeData(
@@ -37,11 +37,14 @@ abstract class AppTheme {
         primary: primary,
         surface: highContrast ? const Color(0xFFFFFFFF) : AppColors.surface,
         onPrimary: highContrast ? const Color(0xFFFFFFFF) : AppColors.surface,
-        onSurface: highContrast ? const Color(0xFF000000) : AppColors.textPrimary,
-        error: highContrast ? const Color(0xFFB00020) : AppColors.statusExpiring,
+        onSurface:
+            highContrast ? const Color(0xFF000000) : AppColors.textPrimary,
+        error:
+            highContrast ? const Color(0xFFB00020) : AppColors.statusExpiring,
         outline: outline,
       ),
-      scaffoldBackgroundColor: highContrast ? const Color(0xFFFFFFFF) : AppColors.background,
+      scaffoldBackgroundColor:
+          highContrast ? const Color(0xFFFFFFFF) : AppColors.background,
       textTheme: textTheme,
       cardTheme: CardThemeData(
         color: AppColors.surface,

@@ -3,8 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/router/app_routes.dart';
-import '../../../../core/di/providers.dart';
 import '../../domain/models/medicine.dart';
 import '../viewmodels/medicine_details_view_model.dart';
 import '../viewmodels/medicine_entry_provider.dart';
@@ -114,7 +112,8 @@ class _ScheduleEditorViewState extends ConsumerState<ScheduleEditorView> {
         uniqueTimes.length != scheduleState.reminderTimes.length) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(AppLocalizations.of(context).scheduleInvalidTimes)),
+          content: Text(AppLocalizations.of(context).scheduleInvalidTimes),
+        ),
       );
       return;
     }

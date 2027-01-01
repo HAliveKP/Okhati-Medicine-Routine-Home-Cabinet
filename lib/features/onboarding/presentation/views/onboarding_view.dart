@@ -21,11 +21,11 @@ class OnboardingView extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<String> titles = <String>[
       l10n.onboarding1Title,
-      l10n.onboarding2Title
+      l10n.onboarding2Title,
     ];
     final List<String> bodies = <String>[
       l10n.onboarding1Body,
-      l10n.onboarding2Body
+      l10n.onboarding2Body,
     ];
     final List<String> illustrations = <String>[
       'assets/illustrations/onboarding_dose.png',

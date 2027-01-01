@@ -82,31 +82,32 @@ class _ScanViewState extends ConsumerState<ScanView>
             padding: const EdgeInsets.all(AppSpacing.pageInset),
             child: Column(
               children: [
-                Row(children: [
-                  IconButton(
-                    color: AppColors.surface,
-                    tooltip: l10n.commonClose,
-                    onPressed: () => context.go(AppRoutes.addMedicine),
-                    icon: const Icon(Icons.close),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l10n.scanTitle,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
-                          ?.copyWith(color: AppColors.surface),
+                Row(
+                  children: [
+                    IconButton(
+                      color: AppColors.surface,
+                      tooltip: l10n.commonClose,
+                      onPressed: () => context.go(AppRoutes.addMedicine),
+                      icon: const Icon(Icons.close),
                     ),
-                  ),
-                ]),
+                    Expanded(
+                      child: Text(
+                        l10n.scanTitle,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleLarge
+                            ?.copyWith(color: AppColors.surface),
+                      ),
+                    ),
+                  ],
+                ),
                 Expanded(
                   child: Center(
                     child: message != null
                         ? Text(
                             message,
                             textAlign: TextAlign.center,
-                            style:
-                                const TextStyle(color: AppColors.surface),
+                            style: const TextStyle(color: AppColors.surface),
                           )
                         : camera != null &&
                                 camera.value.isInitialized &&

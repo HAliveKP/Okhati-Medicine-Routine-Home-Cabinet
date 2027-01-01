@@ -11,13 +11,15 @@ void main() {
     final repository = MockMedicineRepository.withSeed(clock, seedMedicines);
     final model = MedicineEntryViewModel(repository, clock);
     final before = (await repository.listMedicines()).length;
-    model.applyScanDraft(MedicinePackageDraft(
+    model.applyScanDraft(
+      MedicinePackageDraft(
         name: 'US08 sample',
-      strength: '500 mg',
-      form: 'Tablet',
-      quantity: '20',
-      expiry: DateTime(2029, 2, 28),
-    ));
+        strength: '500 mg',
+        form: 'Tablet',
+        quantity: '20',
+        expiry: DateTime(2029, 2, 28),
+      ),
+    );
     expect((await repository.listMedicines()).length, before);
     model.setQuantity('12');
     expect(await model.save(), isTrue);

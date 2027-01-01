@@ -74,12 +74,17 @@ class TodayViewModel extends StateNotifier<TodayState> {
 
   void startWatching() {
     final repository = todayRepository;
-    if (!mounted || _doseSubscription != null || repository is! LiveTodayRepository) {
+    if (!mounted ||
+        _doseSubscription != null ||
+        repository is! LiveTodayRepository) {
       return;
     }
     _doseSubscription = (repository as LiveTodayRepository).watchDoses().listen(
       (doses) {
-        if (mounted) state = state.copyWith(isLoading: false, hasError: false, doses: doses);
+        if (mounted) {
+          state =
+              state.copyWith(isLoading: false, hasError: false, doses: doses);
+        }
       },
       // Keep the last known routine visible while Firestore reconnects.
       onError: (Object error, StackTrace stackTrace) {},
@@ -116,8 +121,7 @@ class TodayViewModel extends StateNotifier<TodayState> {
     final String? uid = profileId?.call();
     if (uid == null) return;
     try {
-      final int written =
-          await service.checkAndMarkMissedDoses(profileId: uid);
+      final int written = await service.checkAndMarkMissedDoses(profileId: uid);
       if (written > 0) await _reload();
     } catch (_) {
       // Silently ignore — missed-dose check is best-effort.
@@ -206,7 +210,10 @@ class TodayViewModel extends StateNotifier<TodayState> {
     final Dose? dose = _doseById(doseId);
     await todayRepository.snooze(doseId, by);
     final String? uid = profileId?.call();
-    if (!isManaged && dose != null && notificationScheduler != null && uid != null) {
+    if (!isManaged &&
+        dose != null &&
+        notificationScheduler != null &&
+        uid != null) {
       final Medicine? medicine =
           await medicineRepository.getMedicine(dose.medicineId);
       try {

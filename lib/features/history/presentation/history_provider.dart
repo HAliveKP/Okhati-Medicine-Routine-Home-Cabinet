@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../family/presentation/active_profile_provider.dart';
-export '../../family/presentation/active_profile_provider.dart' show activeProfileIdProvider;
+export '../../family/presentation/active_profile_provider.dart'
+    show activeProfileIdProvider;
 
 import '../data/datasources/history_remote_datasource.dart';
 import '../data/repositories/history_repository_impl.dart';
@@ -18,7 +19,6 @@ final historyRepositoryProvider = Provider<DoseHistoryRepository>((ref) {
     datasource: ref.watch(historyRemoteDatasourceProvider),
   );
 });
-
 
 class DateRangeState {
   final DateTime startDate;
@@ -39,5 +39,8 @@ final doseLogsProvider = FutureProvider.autoDispose<List<DoseLog>>((ref) async {
   final dateRange = ref.watch(historyDateRangeProvider);
 
   return repository.getDoseLogs(
-      profileId, dateRange.startDate, dateRange.endDate);
+    profileId,
+    dateRange.startDate,
+    dateRange.endDate,
+  );
 });

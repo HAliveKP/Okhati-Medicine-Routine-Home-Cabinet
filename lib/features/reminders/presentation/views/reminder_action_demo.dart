@@ -31,9 +31,8 @@ class _ReminderActionDemoState extends State<ReminderActionDemo> {
     );
     if (mounted) {
       setState(
-        () => _confirmation = logged
-            ? l10n.doseMarkedTaken
-            : l10n.doseAlreadyLogged,
+        () => _confirmation =
+            logged ? l10n.doseMarkedTaken : l10n.doseAlreadyLogged,
       );
     }
   }

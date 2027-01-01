@@ -16,9 +16,12 @@ abstract interface class NotificationScheduler {
     required DoseLogRequest request,
     required DateTime snoozedUntil,
   });
+
   /// Cancels the single notification for one scheduled dose [at].
-  Future<void> cancelNotification(
-      {required String medicineId, required DateTime at});
+  Future<void> cancelNotification({
+    required String medicineId,
+    required DateTime at,
+  });
   Future<void> cancelMedicine(String medicineId);
   Future<void> cancelAll();
 }

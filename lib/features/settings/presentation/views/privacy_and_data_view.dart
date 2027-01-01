@@ -36,7 +36,9 @@ class PrivacyAndDataView extends ConsumerWidget {
                   if (context.canPop()) {
                     context.pop();
                   } else {
-                    context.go(firstRun ? AppRoutes.onboarding : AppRoutes.settings);
+                    context.go(
+                      firstRun ? AppRoutes.onboarding : AppRoutes.settings,
+                    );
                   }
                 },
               ),

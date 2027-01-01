@@ -26,7 +26,8 @@ class DoseNotificationCoordinator {
   String _key(String medicineId, DateTime at) =>
       '${medicineId}_${at.year}_${at.month}_${at.day}';
 
-  DateTime get _today => DateTime(clock.now().year, clock.now().month, clock.now().day);
+  DateTime get _today =>
+      DateTime(clock.now().year, clock.now().month, clock.now().day);
 
   /// Records a dose as taken and cancels its notification.
   Future<bool> recordTaken(DoseLogRequest request) async {

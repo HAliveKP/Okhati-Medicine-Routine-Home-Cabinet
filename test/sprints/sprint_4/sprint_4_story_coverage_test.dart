@@ -67,8 +67,10 @@ void main() {
     await medicines
         .updateMedicine(before.copyWith(reminderTimes: const ['09:15']));
     expect((await medicines.getMedicine('m2'))?.reminderTimes, ['09:15']);
-    expect(before.takenLast7Days,
-        (await medicines.getMedicine('m2'))!.takenLast7Days);
+    expect(
+      before.takenLast7Days,
+      (await medicines.getMedicine('m2'))!.takenLast7Days,
+    );
   });
 
   test('US25 different medicines keep independent schedules without clashes',
@@ -78,10 +80,13 @@ void main() {
     await medicines
         .updateMedicine(first.copyWith(reminderTimes: const ['08:00']));
     await medicines.updateMedicine(
-        second.copyWith(reminderTimes: const ['08:00', '12:00']));
+      second.copyWith(reminderTimes: const ['08:00', '12:00']),
+    );
     expect((await medicines.getMedicine('m1'))?.reminderTimes, ['08:00']);
     expect(
-        (await medicines.getMedicine('m2'))?.reminderTimes, ['08:00', '12:00']);
+      (await medicines.getMedicine('m2'))?.reminderTimes,
+      ['08:00', '12:00'],
+    );
   });
 
   test('US57 restores active schedules after restart', () async {
@@ -92,10 +97,11 @@ void main() {
     final scheduler = FakeNotificationScheduler();
     await scheduler.rescheduleAll([
       MedicineSchedule(
-          id: 'm1',
-          title: 'Cetirizine',
-          body: '10 mg',
-          dates: [DateTime(2026, 11, 23, 6, 45)]),
+        id: 'm1',
+        title: 'Cetirizine',
+        body: '10 mg',
+        dates: [DateTime(2026, 11, 23, 6, 45)],
+      ),
     ]);
     expect(scheduler.schedules['m1'], [DateTime(2026, 11, 23, 6, 45)]);
   });
@@ -104,15 +110,17 @@ void main() {
       () async {
     final scheduler = FakeNotificationScheduler();
     await scheduler.replaceSchedule(
-        medicineId: 'm1',
-        title: 'A',
-        body: '',
-        dates: [DateTime(2026, 11, 23, 8)]);
+      medicineId: 'm1',
+      title: 'A',
+      body: '',
+      dates: [DateTime(2026, 11, 23, 8)],
+    );
     await scheduler.replaceSchedule(
-        medicineId: 'm1',
-        title: 'A',
-        body: '',
-        dates: [DateTime(2026, 11, 24, 9)]);
+      medicineId: 'm1',
+      title: 'A',
+      body: '',
+      dates: [DateTime(2026, 11, 24, 9)],
+    );
     expect(scheduler.schedules['m1'], [DateTime(2026, 11, 24, 9)]);
   });
 
@@ -138,20 +146,26 @@ void main() {
     final scheduler = FakeNotificationScheduler();
     await scheduler.rescheduleAll([
       MedicineSchedule(
-          id: medicine.id,
-          title: medicine.name,
-          body: medicine.strength,
-          dates: medicine.remindersPaused
-              ? []
-              : [clock.now().add(const Duration(days: 1))]),
+        id: medicine.id,
+        title: medicine.name,
+        body: medicine.strength,
+        dates: medicine.remindersPaused
+            ? []
+            : [clock.now().add(const Duration(days: 1))],
+      ),
     ]);
     expect(scheduler.schedules[medicine.id], isEmpty);
   });
 
   test('US01 settings preferences survive repository reload', () async {
     final repository = MemoryAppPreferencesRepository();
-    await repository.save(const AppPreferences(
-        languageCode: 'ne', textScale: 1.5, highContrast: true));
+    await repository.save(
+      const AppPreferences(
+        languageCode: 'ne',
+        textScale: 1.5,
+        highContrast: true,
+      ),
+    );
     final loaded = await repository.load();
     expect(loaded.languageCode, 'ne');
     expect(loaded.textScale, 1.5);
@@ -160,8 +174,9 @@ void main() {
 
   test('US58 permission guidance is represented in both localizations', () {
     expect(
-        AppLocalizations.supportedLocales.map((locale) => locale.languageCode),
-        containsAll(['en', 'ne']));
+      AppLocalizations.supportedLocales.map((locale) => locale.languageCode),
+      containsAll(['en', 'ne']),
+    );
   });
 
   test('Sprint 4 smoke: edit and evaluate independent course schedule',
@@ -248,14 +263,18 @@ void main() {
 
     expect(
       await handler.handle(
-          action: 'taken', payload: encodeDoseRequest(request)),
+        action: 'taken',
+        payload: encodeDoseRequest(request),
+      ),
       isTrue,
     );
     expect(scheduler.schedules['m1'], isNull);
     expect(logs.quantities['m1'], 4);
     expect(
       await handler.handle(
-          action: 'taken', payload: encodeDoseRequest(request)),
+        action: 'taken',
+        payload: encodeDoseRequest(request),
+      ),
       isFalse,
     );
     expect(logs.quantities['m1'], 4);
@@ -277,7 +296,9 @@ void main() {
     );
     expect(
       await handler.handle(
-          action: 'skip', payload: encodeDoseRequest(skipRequest)),
+        action: 'skip',
+        payload: encodeDoseRequest(skipRequest),
+      ),
       isTrue,
     );
     expect(scheduler.schedules['m1'], isNull);
@@ -336,7 +357,11 @@ void main() {
     expect(coordinator.isLoggedToday('m1', yesterday), isFalse);
     await coordinator.rescheduleAll(<MedicineSchedule>[
       MedicineSchedule(
-          id: 'm1', title: 'A', body: '', dates: <DateTime>[yesterday]),
+        id: 'm1',
+        title: 'A',
+        body: '',
+        dates: <DateTime>[yesterday],
+      ),
     ]);
     expect(scheduler.schedules['m1'], [yesterday]);
   });
@@ -401,17 +426,18 @@ void main() {
   test('US59 account deletion failure enum covers every outcome', () {
     expect(AccountDeletionFailure.values, hasLength(4));
     expect(
-        AccountDeletionFailure.values,
-        containsAll(<AccountDeletionFailure>[
-          AccountDeletionFailure.signedOut,
-          AccountDeletionFailure.transferFamilyOwnership,
-          AccountDeletionFailure.reauthenticationRequired,
-          AccountDeletionFailure.failed,
-        ]));
+      AccountDeletionFailure.values,
+      containsAll(<AccountDeletionFailure>[
+        AccountDeletionFailure.signedOut,
+        AccountDeletionFailure.transferFamilyOwnership,
+        AccountDeletionFailure.reauthenticationRequired,
+        AccountDeletionFailure.failed,
+      ]),
+    );
   });
 
   test('US59 account deletion exception carries its failure', () {
-    final exception = AccountDeletionException(
+    const exception = AccountDeletionException(
       AccountDeletionFailure.transferFamilyOwnership,
     );
     expect(exception.failure, AccountDeletionFailure.transferFamilyOwnership);
@@ -420,8 +446,10 @@ void main() {
   testWidgets('US60 privacy notice is rendered in English', (tester) async {
     await pumpWidgetWithL10n(tester, const PrivacyAndDataView());
     expect(find.textContaining('Minimal data sent to AI'), findsOneWidget);
-    expect(find.textContaining('Shown at first run and in Settings'),
-        findsOneWidget);
+    expect(
+      find.textContaining('Shown at first run and in Settings'),
+      findsOneWidget,
+    );
   });
 
   test('US60 privacy notice exists in both localizations', () {

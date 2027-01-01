@@ -15,7 +15,9 @@ class FakeNotificationScheduler
   Future<void> rescheduleAll(List<MedicineSchedule> values) async {
     schedules
       ..clear()
-      ..addEntries(values.map((item) => MapEntry(item.id, List.of(item.dates))));
+      ..addEntries(
+        values.map((item) => MapEntry(item.id, List.of(item.dates))),
+      );
     snoozes.clear();
   }
 
@@ -108,7 +110,10 @@ class FakeNotificationScheduler
   }
 
   @override
-  Future<void> resumeMedicine(Medicine medicine, {required DateTime from}) async {
+  Future<void> resumeMedicine(
+    Medicine medicine, {
+    required DateTime from,
+  }) async {
     await replaceFutureReminders(medicine, from: from);
   }
 

@@ -58,29 +58,40 @@ class _Greeting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        l10n.todayGreeting,
-        style: AppTypography.body.copyWith(color: AppColors.textSecondary),
-      ),
-      Text(
-        profileName,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTypography.title.copyWith(
-          fontSize: 22,
-          height: 31 / 22,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-      Consumer(builder: (context, ref, _) {
-        if (!ref.watch(bikramSambatProvider)) return const SizedBox.shrink();
-        final date = bikramSambatDate(ref.watch(clockProvider).now(),
-            nepali: l10n.localeName == 'ne');
-        return date == null ? const SizedBox.shrink() : Text(date,
-            style: AppTypography.body.copyWith(color: AppColors.textSecondary));
-      }),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.todayGreeting,
+            style: AppTypography.body.copyWith(color: AppColors.textSecondary),
+          ),
+          Text(
+            profileName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.title.copyWith(
+              fontSize: 22,
+              height: 31 / 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Consumer(
+            builder: (context, ref, _) {
+              if (!ref.watch(bikramSambatProvider)) {
+                return const SizedBox.shrink();
+              }
+              final date = bikramSambatDate(
+                ref.watch(clockProvider).now(),
+                nepali: l10n.localeName == 'ne',
+              );
+              return date == null
+                  ? const SizedBox.shrink()
+                  : Text(
+                      date,
+                      style: AppTypography.body
+                          .copyWith(color: AppColors.textSecondary),
+                    );
+            },
+          ),
+        ],
+      );
 }

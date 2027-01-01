@@ -14,7 +14,8 @@ import '../../../../core/widgets/app_filter_chip.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../../../core/di/providers.dart';
 import '../../../family/presentation/views/profile_switcher.dart';
-import '../../../family/presentation/active_profile_provider.dart' show activeProfileProvider;
+import '../../../family/presentation/active_profile_provider.dart'
+    show activeProfileProvider;
 import '../../domain/models/history_entry.dart';
 import '../../domain/models/dose_log.dart';
 import '../history_provider.dart';
@@ -66,8 +67,12 @@ class HistoryView extends ConsumerWidget {
     );
   }
 
-  Future<void> _exportHistory(BuildContext context, WidgetRef ref,
-      AppLocalizations l10n, DateTime now) async {
+  Future<void> _exportHistory(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    DateTime now,
+  ) async {
     final today = DateTime(now.year, now.month, now.day);
     final range = await showDateRangePicker(
       context: context,
@@ -83,7 +88,8 @@ class HistoryView extends ConsumerWidget {
       final profileId = ref.read(activeProfileIdProvider);
       final end = DateTime(range.end.year, range.end.month, range.end.day + 1)
           .subtract(const Duration(milliseconds: 1));
-      final logs = await ref.read(historyRepositoryProvider)
+      final logs = await ref
+          .read(historyRepositoryProvider)
           .getDoseLogs(profileId, range.start, end);
       final bytes = await generateDoseHistoryPdf(
         profileName: ref.read(activeProfileProvider)?.name ?? l10n.profileMe,
@@ -108,8 +114,11 @@ class HistoryView extends ConsumerWidget {
         },
       );
       if (!context.mounted) return;
-      await Printing.layoutPdf(onLayout: (_) async => bytes,
-          name: 'okhati_history_${DateFormat('yyyyMMdd').format(range.start)}.pdf');
+      await Printing.layoutPdf(
+        onLayout: (_) async => bytes,
+        name:
+            'okhati_history_${DateFormat('yyyyMMdd').format(range.start)}.pdf',
+      );
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

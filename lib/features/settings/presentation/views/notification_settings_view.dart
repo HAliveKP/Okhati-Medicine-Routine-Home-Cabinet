@@ -21,10 +21,11 @@ class NotificationSettingsView extends ConsumerWidget {
       try {
         await controller.setNotificationPreferences(value);
       } catch (_) {
-        if (context.mounted)
+        if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(l.commonRetry)),
           );
+        }
       }
     }
 
@@ -32,65 +33,87 @@ class NotificationSettingsView extends ConsumerWidget {
         TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
     Future<void> pickTime(bool start) async {
       final picked = await showTimePicker(
-          context: context,
-          initialTime:
-              time(start ? prefs.quietStartMinutes : prefs.quietEndMinutes));
+        context: context,
+        initialTime:
+            time(start ? prefs.quietStartMinutes : prefs.quietEndMinutes),
+      );
       if (picked == null) return;
       final minutes = picked.hour * 60 + picked.minute;
-      await save(start
-          ? prefs.copyWith(quietStartMinutes: minutes)
-          : prefs.copyWith(quietEndMinutes: minutes));
+      await save(
+        start
+            ? prefs.copyWith(quietStartMinutes: minutes)
+            : prefs.copyWith(quietEndMinutes: minutes),
+      );
     }
 
     return Scaffold(
       appBar: AppBar(
-          title: Text(l.notificationSettingsTitle),
-          leading: BackButton(onPressed: () => context.go(AppRoutes.settings))),
-      body: ListView(children: [
-        SwitchListTile(
+        title: Text(l.notificationSettingsTitle),
+        leading: BackButton(onPressed: () => context.go(AppRoutes.settings)),
+      ),
+      body: ListView(
+        children: [
+          SwitchListTile(
             title: Text(l.notificationSettingsQuietHoursLabel),
             value: prefs.quietHoursEnabled,
             onChanged: (value) =>
-                save(prefs.copyWith(quietHoursEnabled: value))),
-        ListTile(
+                save(prefs.copyWith(quietHoursEnabled: value)),
+          ),
+          ListTile(
             title: Text(l.notificationQuietStart),
             trailing: Text(time(prefs.quietStartMinutes).format(context)),
-            onTap: () => pickTime(true)),
-        ListTile(
+            onTap: () => pickTime(true),
+          ),
+          ListTile(
             title: Text(l.notificationQuietEnd),
             trailing: Text(time(prefs.quietEndMinutes).format(context)),
-            onTap: () => pickTime(false)),
-        ListTile(title: Text(l.notificationStyleTitle)),
-        for (final style in NotificationStyle.values)
-          RadioListTile<NotificationStyle>(
-              value: style,
-              groupValue: prefs.notificationStyle,
-              title: Text(switch (style) {
-                NotificationStyle.sound => l.notificationStyleSound,
-                NotificationStyle.vibrate => l.notificationStyleVibrate,
-                NotificationStyle.silent => l.notificationStyleSilent,
-              }),
-              onChanged: (value) {
-                if (value != null)
-                  save(prefs.copyWith(notificationStyle: value));
-              }),
-        ListTile(title: Text(l.notificationMedicineToggles)),
-        if (cabinet.isLoading) const Center(child: CircularProgressIndicator()),
-        if (cabinet.hasError)
-          TextButton(
+            onTap: () => pickTime(false),
+          ),
+          ListTile(title: Text(l.notificationStyleTitle)),
+          RadioGroup<NotificationStyle>(
+            groupValue: prefs.notificationStyle,
+            onChanged: (value) {
+              if (value != null) {
+                save(prefs.copyWith(notificationStyle: value));
+              }
+            },
+            child: Column(
+              children: [
+                for (final style in NotificationStyle.values)
+                  RadioListTile<NotificationStyle>(
+                    value: style,
+                    title: Text(
+                      switch (style) {
+                        NotificationStyle.sound => l.notificationStyleSound,
+                        NotificationStyle.vibrate => l.notificationStyleVibrate,
+                        NotificationStyle.silent => l.notificationStyleSilent,
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          ListTile(title: Text(l.notificationMedicineToggles)),
+          if (cabinet.isLoading)
+            const Center(child: CircularProgressIndicator()),
+          if (cabinet.hasError)
+            TextButton(
               onPressed: () =>
                   ref.read(cabinetViewModelProvider.notifier).load(),
-              child: Text(l.commonRetry)),
-        for (final medicine in cabinet.medicines)
-          SwitchListTile(
+              child: Text(l.commonRetry),
+            ),
+          for (final medicine in cabinet.medicines)
+            SwitchListTile(
               title: Text(medicine.name),
               value: !prefs.disabledMedicineIds.contains(medicine.id),
               onChanged: (enabled) {
                 final ids = {...prefs.disabledMedicineIds};
                 enabled ? ids.remove(medicine.id) : ids.add(medicine.id);
                 save(prefs.copyWith(disabledMedicineIds: ids));
-              }),
-      ]),
+              },
+            ),
+        ],
+      ),
     );
   }
 }

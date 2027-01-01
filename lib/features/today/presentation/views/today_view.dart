@@ -47,7 +47,8 @@ class _TodayViewState extends ConsumerState<TodayView>
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(todayViewModelProvider).copyWith(
-          profileName: ref.watch(activeProfileProvider)?.name ?? ref.watch(profileNameProvider),
+          profileName: ref.watch(activeProfileProvider)?.name ??
+              ref.watch(profileNameProvider),
         );
     return TodayDashboard(
       state: state,

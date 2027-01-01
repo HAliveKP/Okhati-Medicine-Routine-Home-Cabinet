@@ -63,22 +63,27 @@ class _MedicineHistorySectionState extends ConsumerState<MedicineHistorySection>
           data: (data) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n
-                  .medicineHistoryAdherence(data.adherence.toStringAsFixed(1))),
+              Text(
+                l10n.medicineHistoryAdherence(
+                  data.adherence.toStringAsFixed(1),
+                ),
+              ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
                     tooltip: l10n.medicineHistoryPreviousMonth,
                     onPressed: () => setState(
-                        () => month = DateTime(month.year, month.month - 1)),
+                      () => month = DateTime(month.year, month.month - 1),
+                    ),
                     icon: const Icon(Icons.chevron_left),
                   ),
                   Text(DateFormat.yMMMM(l10n.localeName).format(month)),
                   IconButton(
                     tooltip: l10n.medicineHistoryNextMonth,
                     onPressed: () => setState(
-                        () => month = DateTime(month.year, month.month + 1)),
+                      () => month = DateTime(month.year, month.month + 1),
+                    ),
                     icon: const Icon(Icons.chevron_right),
                   ),
                 ],
@@ -89,9 +94,11 @@ class _MedicineHistorySectionState extends ConsumerState<MedicineHistorySection>
               for (final log in data.logs)
                 Card(
                   child: ListTile(
-                    title: Text(DateFormat.yMMMd(l10n.localeName)
-                        .add_jm()
-                        .format(log.scheduledAt.toLocal())),
+                    title: Text(
+                      DateFormat.yMMMd(l10n.localeName)
+                          .add_jm()
+                          .format(log.scheduledAt.toLocal()),
+                    ),
                     trailing: StatusChip(
                       icon: _icon(log.status),
                       label: _label(log.status, l10n),
@@ -110,8 +117,11 @@ class _MedicineHistorySectionState extends ConsumerState<MedicineHistorySection>
 }
 
 class _Heatmap extends StatelessWidget {
-  const _Heatmap(
-      {required this.month, required this.history, required this.locale});
+  const _Heatmap({
+    required this.month,
+    required this.history,
+    required this.locale,
+  });
   final DateTime month;
   final MedicineHistory history;
   final String locale;
@@ -145,7 +155,8 @@ class _Heatmap extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                      DateFormat.E(locale).format(DateTime(2024, 1, i + 1))),
+                    DateFormat.E(locale).format(DateTime(2024, 1, i + 1)),
+                  ),
                 ),
               ),
           ],

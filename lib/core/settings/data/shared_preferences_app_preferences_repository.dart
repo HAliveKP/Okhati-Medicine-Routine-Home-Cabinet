@@ -52,6 +52,8 @@ class SharedPreferencesAppPreferencesRepository
     await preferences.setInt(_quietEnd, value.quietEndMinutes);
     await preferences.setString(_style, value.notificationStyle.name);
     await preferences.setStringList(
-        _disabled, value.disabledMedicineIds.toList());
+      _disabled,
+      value.disabledMedicineIds.toList(),
+    );
   }
 }

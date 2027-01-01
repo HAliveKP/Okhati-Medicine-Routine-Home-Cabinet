@@ -31,8 +31,9 @@ class FamilyView extends ConsumerWidget {
         actions: [
           IconButton.filled(
             style: IconButton.styleFrom(
-                backgroundColor: AppColors.surface,
-                foregroundColor: AppColors.textPrimary),
+              backgroundColor: AppColors.surface,
+              foregroundColor: AppColors.textPrimary,
+            ),
             tooltip: l10n.familyFamilyAlerts,
             onPressed: () => context.push(AppRoutes.familyAlerts),
             icon: const Icon(Icons.notifications_outlined),
@@ -60,25 +61,33 @@ class FamilyView extends ConsumerWidget {
                         gradient: const LinearGradient(
                           colors: [
                             AppColors.gradientEnd,
-                            AppColors.gradientStart
+                            AppColors.gradientStart,
                           ],
                         ),
                         borderRadius: BorderRadius.circular(32),
                       ),
-                      child: Row(children: [
-                        const CircleAvatar(
+                      child: Row(
+                        children: [
+                          const CircleAvatar(
                             radius: 24,
                             backgroundColor: AppColors.surface,
-                            child: Icon(Icons.people_outline,
-                                color: AppColors.primary)),
-                        const SizedBox(width: 16),
-                        Expanded(
+                            child: Icon(
+                              Icons.people_outline,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
                             child: Text(
-                          family.name.isEmpty ? l10n.familyTitle : family.name,
-                          style: AppTypography.heading
-                              .copyWith(color: AppColors.surface),
-                        )),
-                      ]),
+                              family.name.isEmpty
+                                  ? l10n.familyTitle
+                                  : family.name,
+                              style: AppTypography.heading
+                                  .copyWith(color: AppColors.surface),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 16),
                   ],
@@ -92,21 +101,23 @@ class FamilyView extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Material(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(28),
-                          child: ListTile(
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(28)),
-                            leading: CircleAvatar(
-                              backgroundColor: AppColors.primaryTint,
-                              child: Text(_initial(profile.name)),
-                            ),
-                            title: Text(profile.name),
-                            subtitle: Text(_roleLabel(l10n, profile.role)),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () =>
-                                context.push(AppRoutes.member(profile.id)),
-                          )),
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(28),
+                        child: ListTile(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                          leading: CircleAvatar(
+                            backgroundColor: AppColors.primaryTint,
+                            child: Text(_initial(profile.name)),
+                          ),
+                          title: Text(profile.name),
+                          subtitle: Text(_roleLabel(l10n, profile.role)),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () =>
+                              context.push(AppRoutes.member(profile.id)),
+                        ),
+                      ),
                     ),
                   const SizedBox(height: AppSpacing.l),
                   FilledButton.icon(
@@ -178,8 +189,9 @@ class _ManagedProfiles extends ConsumerWidget {
     final profiles = ref.watch(managedProfilesProvider);
     final selected = ref.watch(activeProfileProvider);
     if (family == null) {
-      if (familyState.isLoading || familyState.hasError)
+      if (familyState.isLoading || familyState.hasError) {
         return const SizedBox.shrink();
+      }
       return FilledButton.icon(
         icon: const Icon(Icons.group_add_outlined),
         label: const Text('Create family'),
@@ -192,8 +204,8 @@ class _ManagedProfiles extends ConsumerWidget {
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                    content:
-                        Text('Could not create family. Please try again.')),
+                  content: Text('Could not create family. Please try again.'),
+                ),
               );
             }
           }
@@ -206,39 +218,45 @@ class _ManagedProfiles extends ConsumerWidget {
         profiles.when(
           loading: () => const LinearProgressIndicator(),
           error: (_, __) => const Text('Could not load profiles.'),
-          data: (items) => Column(children: [
-            if (selected != null)
-              TextButton(
-                onPressed: () =>
-                    ref.read(activeProfileProvider.notifier).state = null,
-                child: const Text('Switch to my profile'),
-              ),
-            for (final profile in items)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Material(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(28),
-                  child: ListTile(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28)),
-                    leading: CircleAvatar(
+          data: (items) => Column(
+            children: [
+              if (selected != null)
+                TextButton(
+                  onPressed: () =>
+                      ref.read(activeProfileProvider.notifier).state = null,
+                  child: const Text('Switch to my profile'),
+                ),
+              for (final profile in items)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Material(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(28),
+                    child: ListTile(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                      leading: CircleAvatar(
                         backgroundColor: AppColors.primaryTint,
-                        child: Text(profile.initials,
-                            style: const TextStyle(color: AppColors.primary))),
-                    title: Text(profile.name, style: AppTypography.title),
-                    subtitle:
-                        Text(profile.relationship, style: AppTypography.body),
-                    trailing: selected?.id == profile.id
-                        ? const Icon(Icons.check, color: AppColors.statusGood)
-                        : const Icon(Icons.chevron_right),
-                    onTap: () => ref
-                        .read(activeProfileProvider.notifier)
-                        .state = profile,
+                        child: Text(
+                          profile.initials,
+                          style: const TextStyle(color: AppColors.primary),
+                        ),
+                      ),
+                      title: Text(profile.name, style: AppTypography.title),
+                      subtitle:
+                          Text(profile.relationship, style: AppTypography.body),
+                      trailing: selected?.id == profile.id
+                          ? const Icon(Icons.check, color: AppColors.statusGood)
+                          : const Icon(Icons.chevron_right),
+                      onTap: () => ref
+                          .read(activeProfileProvider.notifier)
+                          .state = profile,
+                    ),
                   ),
                 ),
-              ),
-          ]),
+            ],
+          ),
         ),
         if (family.canManage)
           OutlinedButton.icon(
@@ -279,8 +297,9 @@ class _ProfileDialogState extends ConsumerState<_ProfileDialog> {
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final family = ref.read(familyContextProvider).valueOrNull;
-    if (family == null || !family.canManage || family.id != widget.family.id)
+    if (family == null || !family.canManage || family.id != widget.family.id) {
       return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -294,11 +313,12 @@ class _ProfileDialogState extends ConsumerState<_ProfileDialog> {
           );
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _saving = false;
           _error = 'Could not save profile.';
         });
+      }
     }
   }
 
@@ -308,38 +328,47 @@ class _ProfileDialogState extends ConsumerState<_ProfileDialog> {
         content: Form(
           key: _form,
           child: SingleChildScrollView(
-              child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
                   controller: _name,
                   decoration: const InputDecoration(labelText: 'Name'),
                   validator: (value) => value == null || value.trim().isEmpty
                       ? 'Enter a name'
-                      : null),
-              TextFormField(
+                      : null,
+                ),
+                TextFormField(
                   controller: _relationship,
-                  decoration: const InputDecoration(labelText: 'Relationship')),
-              DropdownButton<String>(
-                value: _avatar,
-                items: const [
-                  DropdownMenuItem(value: 'initials', child: Text('Initials')),
-                  DropdownMenuItem(value: 'person', child: Text('Person')),
-                  DropdownMenuItem(value: 'favorite', child: Text('Heart')),
-                ],
-                onChanged: (value) =>
-                    setState(() => _avatar = value ?? 'initials'),
-              ),
-              if (_error != null) Text(_error!),
-            ],
-          )),
+                  decoration: const InputDecoration(labelText: 'Relationship'),
+                ),
+                DropdownButton<String>(
+                  value: _avatar,
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'initials',
+                      child: Text('Initials'),
+                    ),
+                    DropdownMenuItem(value: 'person', child: Text('Person')),
+                    DropdownMenuItem(value: 'favorite', child: Text('Heart')),
+                  ],
+                  onChanged: (value) =>
+                      setState(() => _avatar = value ?? 'initials'),
+                ),
+                if (_error != null) Text(_error!),
+              ],
+            ),
+          ),
         ),
         actions: [
           TextButton(
-              onPressed: _saving ? null : () => Navigator.of(context).pop(),
-              child: const Text('Cancel')),
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              onPressed: _saving ? null : _save, child: const Text('Save')),
+            onPressed: _saving ? null : _save,
+            child: const Text('Save'),
+          ),
         ],
       );
 }

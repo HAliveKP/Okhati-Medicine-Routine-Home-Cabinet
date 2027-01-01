@@ -8,11 +8,20 @@ class FakeProfileRepository implements ProfileRepository {
   Stream<List<ManagedProfile>> watch(String familyId) =>
       Stream.value(profiles.where((p) => p.familyId == familyId).toList());
   @override
-  Future<ManagedProfile> create({required String familyId, required String name,
-    required String relationship, String avatar = 'initials'}) async {
+  Future<ManagedProfile> create({
+    required String familyId,
+    required String name,
+    required String relationship,
+    String avatar = 'initials',
+  }) async {
     if (name.trim().isEmpty) throw ArgumentError('name');
-    final profile = ManagedProfile(id: '${profiles.length}', familyId: familyId,
-      name: name.trim(), relationship: relationship, avatar: avatar);
+    final profile = ManagedProfile(
+      id: '${profiles.length}',
+      familyId: familyId,
+      name: name.trim(),
+      relationship: relationship,
+      avatar: avatar,
+    );
     profiles.add(profile);
     return profile;
   }
@@ -21,9 +30,15 @@ class FakeProfileRepository implements ProfileRepository {
 void main() {
   test('creates and watches a profile within its family', () async {
     final repository = FakeProfileRepository();
-    await expectLater(repository.create(familyId: 'f', name: '  ', relationship: 'Parent'),
-      throwsArgumentError);
-    final profile = await repository.create(familyId: 'f', name: ' Maya Parent ', relationship: 'Parent');
+    await expectLater(
+      repository.create(familyId: 'f', name: '  ', relationship: 'Parent'),
+      throwsArgumentError,
+    );
+    final profile = await repository.create(
+      familyId: 'f',
+      name: ' Maya Parent ',
+      relationship: 'Parent',
+    );
     expect(profile.initials, 'MP');
     expect(await repository.watch('f').first, [profile]);
     expect(await repository.watch('other').first, isEmpty);

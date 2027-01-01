@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     as flutter_l10n;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,15 +20,15 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [familyLiveRepositoryProvider.overrideWithValue(repository)],
-        child: MaterialApp(
-          localizationsDelegates: const [
+        child: const MaterialApp(
+          localizationsDelegates: [
             AppLocalizations.delegate,
-            flutter_l10n.GlobalMaterialLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
             flutter_l10n.GlobalWidgetsLocalizations.delegate,
-            flutter_l10n.GlobalCupertinoLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const MemberView(profileId: 'parent-1'),
+          home: MemberView(profileId: 'parent-1'),
         ),
       ),
     );

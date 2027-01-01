@@ -5,7 +5,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../domain/repositories/authentication_repository.dart';
-import '../../reminders/data/family_messaging.dart' show unregisterFamilyPushToken;
+import '../../reminders/data/family_messaging.dart'
+    show unregisterFamilyPushToken;
 
 class FirebaseAuthenticationRepository implements AuthenticationRepository {
   FirebaseAuthenticationRepository({

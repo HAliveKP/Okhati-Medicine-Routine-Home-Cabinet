@@ -12,7 +12,8 @@ import 'package:okhati/core/l10n/app_localizations.dart';
 import 'package:okhati/core/utils/clock.dart';
 import 'package:okhati/core/widgets/async_state_view.dart';
 import 'package:okhati/features/family/domain/models/managed_profile.dart';
-import 'package:okhati/features/history/domain/models/dose_log.dart' show DoseLog;
+import 'package:okhati/features/history/domain/models/dose_log.dart'
+    show DoseLog;
 import 'package:okhati/features/history/domain/repositories/dose_history_repository.dart';
 import 'package:okhati/features/history/presentation/history_provider.dart';
 import 'package:okhati/features/reminders/data/fake_notification_scheduler.dart';
@@ -25,7 +26,11 @@ import 'package:okhati/features/today/presentation/views/today_view.dart';
 import 'package:okhati/features/today/presentation/widgets/dose_tile.dart';
 
 const _parent = ManagedProfile(
-    id: 'parent', familyId: 'family', name: 'Parent', relationship: 'Mother');
+  id: 'parent',
+  familyId: 'family',
+  name: 'Parent',
+  relationship: 'Mother',
+);
 
 // Isolates the Today widget from Firebase in this simulated QA harness.
 class _HistoryStub implements DoseHistoryRepository {
@@ -69,13 +74,14 @@ class _RoutineSource implements TodayRepository, LiveTodayRepository {
 void main() {
   final clock = FakeClock(DateTime(2026, 11, 22, 10));
   Dose dose() => Dose(
-      id: 'd1',
-      medicineId: 'm1',
-      medicineName: 'Test medicine',
-      strength: '10 mg',
-      doseLabel: '1 tablet',
-      scheduledAt: clock.now(),
-      status: DoseStatus.due);
+        id: 'd1',
+        medicineId: 'm1',
+        medicineName: 'Test medicine',
+        strength: '10 mg',
+        doseLabel: '1 tablet',
+        scheduledAt: clock.now(),
+        status: DoseStatus.due,
+      );
 
   Widget harness(_RoutineSource source) => ProviderScope(
         overrides: [
@@ -151,4 +157,3 @@ void main() {
     expect(find.byType(AsyncStateView), findsOneWidget);
   });
 }
-

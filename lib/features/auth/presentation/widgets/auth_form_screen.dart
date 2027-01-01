@@ -160,7 +160,9 @@ class AuthFormContent extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xxl),
           AuthFormFooter(
-              createAccount: createAccount, onSwitchMode: onSwitchMode),
+            createAccount: createAccount,
+            onSwitchMode: onSwitchMode,
+          ),
         ],
       );
 }
@@ -192,21 +194,30 @@ class AuthFormHeading extends StatelessWidget {
             ),
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(40)),
           ),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const CircleAvatar(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const CircleAvatar(
                 radius: 32,
                 backgroundColor: AppColors.surface,
-                child: Icon(Icons.medication_outlined,
-                    color: AppColors.primary, size: 32)),
-            const SizedBox(height: 20),
-            Text(title,
-                style:
-                    AppTypography.display.copyWith(color: AppColors.surface)),
-            const SizedBox(height: 8),
-            Text(subtitle,
-                style: AppTypography.body.copyWith(color: AppColors.surface)),
-          ]),
+                child: Icon(
+                  Icons.medication_outlined,
+                  color: AppColors.primary,
+                  size: 32,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                title,
+                style: AppTypography.display.copyWith(color: AppColors.surface),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                subtitle,
+                style: AppTypography.body.copyWith(color: AppColors.surface),
+              ),
+            ],
+          ),
         )
       : Column(
           crossAxisAlignment: CrossAxisAlignment.start,

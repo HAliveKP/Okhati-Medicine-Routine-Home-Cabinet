@@ -5,7 +5,8 @@ import '../../di/providers.dart';
 
 final bikramSambatProvider = StateProvider<bool>((ref) {
   try {
-    return ref.watch(sharedPreferencesProvider).getBool('app.bikramSambat') ?? false;
+    return ref.watch(sharedPreferencesProvider).getBool('app.bikramSambat') ??
+        false;
   } on StateError {
     return false;
   }
@@ -13,13 +14,18 @@ final bikramSambatProvider = StateProvider<bool>((ref) {
 
 final readAloudProvider = StateProvider<bool>((ref) {
   try {
-    return ref.watch(sharedPreferencesProvider).getBool('app.readAloud') ?? true;
+    return ref.watch(sharedPreferencesProvider).getBool('app.readAloud') ??
+        true;
   } on StateError {
     return true;
   }
 });
 
-Future<void> saveDisplayPreference(WidgetRef ref, String key, bool value) async {
+Future<void> saveDisplayPreference(
+  WidgetRef ref,
+  String key,
+  bool value,
+) async {
   try {
     await ref.read(sharedPreferencesProvider).setBool(key, value);
   } on StateError {

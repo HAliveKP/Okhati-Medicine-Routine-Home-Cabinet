@@ -59,51 +59,57 @@ class _NotificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.surface,
-    borderRadius: BorderRadius.circular(AppSizes.entryCardRadius),
-    child: InkWell(
-      onTap: () => context.go(AppRoutes.alarmReminder),
-      borderRadius: BorderRadius.circular(AppSizes.entryCardRadius),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.l),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSizes.entryCardRadius),
+        child: InkWell(
+          onTap: () => context.go(AppRoutes.alarmReminder),
+          borderRadius: BorderRadius.circular(AppSizes.entryCardRadius),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.l),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.medication_outlined, color: AppColors.primary),
-                const SizedBox(width: AppSpacing.s),
-                Text(l10n.appTitle.toUpperCase(), style: AppTypography.title),
-                const Spacer(),
-                Text(l10n.lockNow, style: AppTypography.body),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.medication_outlined,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(width: AppSpacing.s),
+                    Text(
+                      l10n.appTitle.toUpperCase(),
+                      style: AppTypography.title,
+                    ),
+                    const Spacer(),
+                    Text(l10n.lockNow, style: AppTypography.body),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.l),
+                Text(l10n.lockNotificationTitle, style: AppTypography.heading),
+                const SizedBox(height: AppSpacing.s),
+                Text(l10n.lockNotificationDetails, style: AppTypography.body),
+                const SizedBox(height: AppSpacing.l),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppButton(
+                        text: l10n.alarmTaken,
+                        onPressed: () => context.go(AppRoutes.today),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.s),
+                    Expanded(
+                      child: AppButton(
+                        text: l10n.doseSnooze,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: () => context.go(AppRoutes.snoozeAt(10)),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
-            const SizedBox(height: AppSpacing.l),
-            Text(l10n.lockNotificationTitle, style: AppTypography.heading),
-            const SizedBox(height: AppSpacing.s),
-            Text(l10n.lockNotificationDetails, style: AppTypography.body),
-            const SizedBox(height: AppSpacing.l),
-            Row(
-              children: [
-                Expanded(
-                  child: AppButton(
-                    text: l10n.alarmTaken,
-                    onPressed: () => context.go(AppRoutes.today),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.s),
-                Expanded(
-                  child: AppButton(
-                    text: l10n.doseSnooze,
-                    variant: AppButtonVariant.secondary,
-                    onPressed: () => context.go(AppRoutes.snoozeAt(10)),
-                  ),
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }

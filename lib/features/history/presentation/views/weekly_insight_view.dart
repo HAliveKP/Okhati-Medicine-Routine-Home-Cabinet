@@ -46,7 +46,10 @@ class WeeklyInsightView extends ConsumerWidget {
                       l10n: l10n,
                       suggestion: review,
                       onMove: () => context.push(
-                          AppRoutes.scheduleEditorForMedicine(review.medicineId)),
+                        AppRoutes.scheduleEditorForMedicine(
+                          review.medicineId,
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -55,10 +58,12 @@ class WeeklyInsightView extends ConsumerWidget {
   }
 }
 
-final _reminderSuggestionProvider = FutureProvider.autoDispose<ReminderSuggestion?>((ref) async {
+final _reminderSuggestionProvider =
+    FutureProvider.autoDispose<ReminderSuggestion?>((ref) async {
   final now = ref.watch(clockProvider).now();
   final id = ref.watch(activeProfileIdProvider);
-  final logs = await ref.watch(historyRepositoryProvider)
+  final logs = await ref
+      .watch(historyRepositoryProvider)
       .getDoseLogs(id, now.subtract(const Duration(days: 30)), now);
   return suggestReminderReview(logs);
 });
@@ -69,12 +74,12 @@ class _WeeklyHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(l10n.weeklyTitle, style: AppTypography.heading),
-      Text(l10n.weeklyDateRange, style: AppTypography.body),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.weeklyTitle, style: AppTypography.heading),
+          Text(l10n.weeklyDateRange, style: AppTypography.body),
+        ],
+      );
 }
 
 class _WeeklyCounts extends StatelessWidget {
@@ -84,26 +89,26 @@ class _WeeklyCounts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    children: [
-      _CountCard(
-        value: '${stats.takenPercent}%',
-        label: l10n.weeklyTaken,
-        color: AppColors.statusGood,
-      ),
-      const SizedBox(width: AppSpacing.s),
-      _CountCard(
-        value: '${stats.missedCount}',
-        label: l10n.weeklyMissed,
-        color: AppColors.statusExpiring,
-      ),
-      const SizedBox(width: AppSpacing.s),
-      _CountCard(
-        value: '${stats.lowStockCount}',
-        label: l10n.weeklyLowStock,
-        color: AppColors.statusLowStock,
-      ),
-    ],
-  );
+        children: [
+          _CountCard(
+            value: '${stats.takenPercent}%',
+            label: l10n.weeklyTaken,
+            color: AppColors.statusGood,
+          ),
+          const SizedBox(width: AppSpacing.s),
+          _CountCard(
+            value: '${stats.missedCount}',
+            label: l10n.weeklyMissed,
+            color: AppColors.statusExpiring,
+          ),
+          const SizedBox(width: AppSpacing.s),
+          _CountCard(
+            value: '${stats.lowStockCount}',
+            label: l10n.weeklyLowStock,
+            color: AppColors.statusLowStock,
+          ),
+        ],
+      );
 }
 
 class _CountCard extends StatelessWidget {
@@ -118,17 +123,20 @@ class _CountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-    child: AppCard(
-      padding: const EdgeInsets.all(AppSpacing.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(value, style: AppTypography.headingLarge.copyWith(color: color)),
-          Text(label, style: AppTypography.body),
-        ],
-      ),
-    ),
-  );
+        child: AppCard(
+          padding: const EdgeInsets.all(AppSpacing.m),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                value,
+                style: AppTypography.headingLarge.copyWith(color: color),
+              ),
+              Text(label, style: AppTypography.body),
+            ],
+          ),
+        ),
+      );
 }
 
 class _DoseChart extends StatelessWidget {
@@ -158,8 +166,7 @@ class _DoseChart extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: List<Widget>.generate(stats.dailyTaken.length, (index) {
-              final double barHeight =
-                  AppSizes.weeklyChartHeight *
+              final double barHeight = AppSizes.weeklyChartHeight *
                   stats.dailyTaken[index] /
                   maximum;
               return Expanded(
@@ -197,80 +204,84 @@ class _InsightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppCard(
-    color: AppColors.primaryTint,
-    borderColor: AppColors.primaryTint,
-    padding: const EdgeInsets.all(AppSpacing.l),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+        color: AppColors.primaryTint,
+        borderColor: AppColors.primaryTint,
+        padding: const EdgeInsets.all(AppSpacing.l),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.auto_awesome, color: AppColors.primary),
-            const SizedBox(width: AppSpacing.s),
-            Text(
-              l10n.weeklyInsightTitle,
-              style: AppTypography.title.copyWith(color: AppColors.primary),
+            Row(
+              children: [
+                const Icon(Icons.auto_awesome, color: AppColors.primary),
+                const SizedBox(width: AppSpacing.s),
+                Text(
+                  l10n.weeklyInsightTitle,
+                  style: AppTypography.title.copyWith(color: AppColors.primary),
+                ),
+              ],
             ),
+            const SizedBox(height: AppSpacing.s),
+            Text(
+              l10n.localeName == 'ne'
+                  ? 'यस हप्ता लिइएका: ${stats.takenPercent}% · छुटेका: ${stats.missedCount} · कम स्टक: ${stats.lowStockCount}'
+                  : 'Taken this week: ${stats.takenPercent}% · Missed: ${stats.missedCount} · Low stock: ${stats.lowStockCount}',
+              style: AppTypography.body.copyWith(color: AppColors.textPrimary),
+            ),
+            const SizedBox(height: AppSpacing.s),
+            Text(l10n.weeklyDisclaimer, style: AppTypography.body),
           ],
         ),
-        const SizedBox(height: AppSpacing.s),
-        Text(
-          l10n.localeName == 'ne'
-              ? 'यस हप्ता लिइएका: ${stats.takenPercent}% · छुटेका: ${stats.missedCount} · कम स्टक: ${stats.lowStockCount}'
-              : 'Taken this week: ${stats.takenPercent}% · Missed: ${stats.missedCount} · Low stock: ${stats.lowStockCount}',
-          style: AppTypography.body.copyWith(color: AppColors.textPrimary),
-        ),
-        const SizedBox(height: AppSpacing.s),
-        Text(l10n.weeklyDisclaimer, style: AppTypography.body),
-      ],
-    ),
-  );
+      );
 }
 
 class _SuggestionCard extends StatelessWidget {
-  const _SuggestionCard({required this.l10n, required this.onMove, required this.suggestion});
+  const _SuggestionCard({
+    required this.l10n,
+    required this.onMove,
+    required this.suggestion,
+  });
   final AppLocalizations l10n;
   final VoidCallback onMove;
   final ReminderSuggestion suggestion;
 
   @override
   Widget build(BuildContext context) => AppCard(
-    padding: const EdgeInsets.all(AppSpacing.l),
-    borderColor: AppColors.primary,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.weeklySuggestionTitle,
-          style: AppTypography.title.copyWith(color: AppColors.primary),
-        ),
-        const SizedBox(height: AppSpacing.s),
-        Text(
-          l10n.localeName == 'ne'
-              ? '${suggestion.medicineName} को मात्रा प्रायः ${suggestion.minutesLater} मिनेट ढिलो टिपिएको छ। रिमाइन्डर समय समीक्षा गर्नुहोस्।'
-              : '${suggestion.medicineName} has often been logged about ${suggestion.minutesLater} minutes late. Review its reminder time.',
-          style: AppTypography.body.copyWith(color: AppColors.textPrimary),
-        ),
-        const SizedBox(height: AppSpacing.l),
-        Row(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        borderColor: AppColors.primary,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: AppButton(
-                text: l10n.weeklyMoveReminder,
-                onPressed: onMove,
-              ),
+            Text(
+              l10n.weeklySuggestionTitle,
+              style: AppTypography.title.copyWith(color: AppColors.primary),
             ),
-            const SizedBox(width: AppSpacing.s),
-            Expanded(
-              child: AppButton(
-                text: l10n.weeklyNotNow,
-                variant: AppButtonVariant.secondary,
-                onPressed: () => context.go(AppRoutes.today),
-              ),
+            const SizedBox(height: AppSpacing.s),
+            Text(
+              l10n.localeName == 'ne'
+                  ? '${suggestion.medicineName} को मात्रा प्रायः ${suggestion.minutesLater} मिनेट ढिलो टिपिएको छ। रिमाइन्डर समय समीक्षा गर्नुहोस्।'
+                  : '${suggestion.medicineName} has often been logged about ${suggestion.minutesLater} minutes late. Review its reminder time.',
+              style: AppTypography.body.copyWith(color: AppColors.textPrimary),
+            ),
+            const SizedBox(height: AppSpacing.l),
+            Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    text: l10n.weeklyMoveReminder,
+                    onPressed: onMove,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s),
+                Expanded(
+                  child: AppButton(
+                    text: l10n.weeklyNotNow,
+                    variant: AppButtonVariant.secondary,
+                    onPressed: () => context.go(AppRoutes.today),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
-      ],
-    ),
-  );
+      );
 }

@@ -10,24 +10,25 @@ abstract final class AppBottomSheet {
     required BuildContext context,
     required WidgetBuilder builder,
     bool isScrollControlled = true,
-  }) => showModalBottomSheet<T>(
-    context: context,
-    isScrollControlled: isScrollControlled,
-    useSafeArea: true,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppSizes.cardRadius),
-      ),
-    ),
-    builder: (BuildContext context) => Padding(
-      padding: EdgeInsets.only(
-        left: AppSpacing.l,
-        right: AppSpacing.l,
-        top: AppSpacing.m,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.l,
-      ),
-      child: builder(context),
-    ),
-  );
+  }) =>
+      showModalBottomSheet<T>(
+        context: context,
+        isScrollControlled: isScrollControlled,
+        useSafeArea: true,
+        backgroundColor: AppColors.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppSizes.cardRadius),
+          ),
+        ),
+        builder: (BuildContext context) => Padding(
+          padding: EdgeInsets.only(
+            left: AppSpacing.l,
+            right: AppSpacing.l,
+            top: AppSpacing.m,
+            bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.l,
+          ),
+          child: builder(context),
+        ),
+      );
 }

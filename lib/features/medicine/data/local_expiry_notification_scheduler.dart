@@ -12,7 +12,12 @@ typedef ExpiryNotificationText = Future<(String, String)> Function(
 );
 
 class LocalExpiryNotificationScheduler implements ExpiryNotificationScheduler {
-  LocalExpiryNotificationScheduler(this.plugin, this.text, this.preferences, {this.loadPreferences});
+  LocalExpiryNotificationScheduler(
+    this.plugin,
+    this.text,
+    this.preferences, {
+    this.loadPreferences,
+  });
 
   final FlutterLocalNotificationsPlugin plugin;
   final ExpiryNotificationText text;
@@ -56,7 +61,11 @@ class LocalExpiryNotificationScheduler implements ExpiryNotificationScheduler {
         labels.$2,
         tz.TZDateTime.from(warning.at, tz.local),
         NotificationDetails(
-          android: NotificationAppearance.forTime(warning.at, settings, channelPrefix: 'medicine_expiry'),
+          android: NotificationAppearance.forTime(
+            warning.at,
+            settings,
+            channelPrefix: 'medicine_expiry',
+          ),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:

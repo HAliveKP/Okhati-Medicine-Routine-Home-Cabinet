@@ -21,10 +21,16 @@ void main() {
   test('US09 condition tags are saved and shown from medicine metadata',
       () async {
     final medicine = (await medicines.getMedicine('m2'))!;
-    await medicines.updateMedicine(medicine.copyWith(
-        conditionTag: 'Cold', conditionTags: const ['Cold', 'Allergy']));
-    expect((await medicines.getMedicine('m2'))!.allConditionTags,
-        ['Cold', 'Allergy']);
+    await medicines.updateMedicine(
+      medicine.copyWith(
+        conditionTag: 'Cold',
+        conditionTags: const ['Cold', 'Allergy'],
+      ),
+    );
+    expect(
+      (await medicines.getMedicine('m2'))!.allConditionTags,
+      ['Cold', 'Allergy'],
+    );
   });
 
   test('US31 Low Expiring and Expired filters find each status group',
@@ -32,12 +38,13 @@ void main() {
     await cabinet.load();
     cabinet.setFilter(CabinetFilter.problems);
     expect(
-        cabinet.state.visibleMedicines.map((m) => m.status),
-        containsAll([
-          MedicineStatus.lowStock,
-          MedicineStatus.expiring,
-          MedicineStatus.expired
-        ]));
+      cabinet.state.visibleMedicines.map((m) => m.status),
+      containsAll([
+        MedicineStatus.lowStock,
+        MedicineStatus.expiring,
+        MedicineStatus.expired,
+      ]),
+    );
   });
 
   test('US32 condition filter shows only matching tagged medicines', () async {
@@ -50,8 +57,10 @@ void main() {
     final medicine = (await medicines.getMedicine('m2'))!;
     await medicines
         .updateMedicine(medicine.copyWith(imageUrl: 'mock://medicine/m2.jpg'));
-    expect((await medicines.getMedicine('m2'))?.imageUrl,
-        'mock://medicine/m2.jpg');
+    expect(
+      (await medicines.getMedicine('m2'))?.imageUrl,
+      'mock://medicine/m2.jpg',
+    );
   });
 
   test('US49 app settings support large text and high contrast', () async {
@@ -68,8 +77,10 @@ void main() {
     final medicine = (await medicines.getMedicine('m1'))!;
     await medicines
         .updateMedicine(medicine.copyWith(imageUrl: 'mock://medicine/m1.jpg'));
-    expect((await medicines.getMedicine('m1'))?.imageUrl,
-        'mock://medicine/m1.jpg');
+    expect(
+      (await medicines.getMedicine('m1'))?.imageUrl,
+      'mock://medicine/m1.jpg',
+    );
   });
 
   test('Sprint 3 smoke: filter cabinet by condition then status', () async {

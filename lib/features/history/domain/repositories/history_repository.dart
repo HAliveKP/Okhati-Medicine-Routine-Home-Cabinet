@@ -1,4 +1,4 @@
-import 'package:okhati/features/history/domain/models/history_entry.dart';
+import '../models/history_entry.dart';
 
 abstract class HistoryRepository {
   /// Lists history entries. [pageCount] indicates how many 30-day pages to

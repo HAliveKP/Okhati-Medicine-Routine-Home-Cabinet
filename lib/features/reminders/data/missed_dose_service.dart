@@ -5,7 +5,6 @@ import '../../history/domain/models/dose_log.dart' as history;
 import '../../history/domain/repositories/dose_history_repository.dart';
 import '../../medicine/domain/repositories/medicine_repository.dart';
 import '../domain/missed_dose_checker.dart';
-import '../domain/models/dose_log_request.dart';
 
 /// Orchestration service for US16: auto-marking missed doses.
 ///
@@ -41,8 +40,8 @@ class MissedDoseService {
     if (uid == null || uid != profileId) return 0;
 
     final DateTime now = DateTime.now();
-    final DateTime windowStart =
-        DateTime(now.year, now.month, now.day).subtract(const Duration(days: 90));
+    final DateTime windowStart = DateTime(now.year, now.month, now.day)
+        .subtract(const Duration(days: 90));
 
     final List<dynamic> results = await Future.wait([
       medicineRepository.listMedicines(),
@@ -66,15 +65,13 @@ class MissedDoseService {
     int written = 0;
     for (final MissableDose dose in toMark) {
       final String docId = Uri.encodeComponent(dose.doseId);
-      final DocumentReference<Map<String, dynamic>> ref =
-          logsRef.doc(docId);
+      final DocumentReference<Map<String, dynamic>> ref = logsRef.doc(docId);
       try {
         await _firestore.runTransaction<void>((transaction) async {
           final DocumentSnapshot<Map<String, dynamic>> snap =
               await transaction.get(ref);
           if (snap.exists) {
-            final String? status =
-                snap.data()?['status'] as String?;
+            final String? status = snap.data()?['status'] as String?;
             // Don't overwrite a terminal or same-status record.
             if (status == 'taken' ||
                 status == 'skipped' ||
