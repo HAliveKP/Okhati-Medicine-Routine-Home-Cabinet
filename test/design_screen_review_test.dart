@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -107,7 +109,9 @@ void main() {
       expect(tester.takeException(), isNull);
       await expectLater(
         find.byType(MaterialApp),
-        matchesGoldenFile('goldens/design_${entry.key}.png'),
+        matchesGoldenFile(
+          'goldens/${Platform.isLinux ? 'linux/' : ''}design_${entry.key}.png',
+        ),
       );
       if (entry.key == 'settings') {
         await tester.tap(find.text('नेपाली'));
