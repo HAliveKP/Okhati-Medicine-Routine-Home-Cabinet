@@ -32,7 +32,6 @@ import '../../features/settings/presentation/views/permission_help_view.dart';
 import '../../features/settings/presentation/views/reminder_help_view.dart';
 import '../../features/settings/presentation/views/delete_account_view.dart';
 import '../../features/settings/presentation/views/privacy_and_data_view.dart';
-import '../../features/family/presentation/views/family_view.dart';
 import '../../features/family/presentation/views/invite_view.dart';
 import '../../features/family/presentation/views/join_family_view.dart';
 import '../../features/family/presentation/views/member_view.dart';
@@ -218,13 +217,11 @@ class AppRouter {
           ),
           GoRoute(
             path: AppRoutes.familyAlerts,
-            builder: (context, state) =>
-                  const FamilyAlertsView(),
+            builder: (context, state) => const FamilyAlertsView(),
           ),
           GoRoute(
             path: AppRoutes.mediGuide,
-            builder: (context, state) =>
-                const MediGuideView(),
+            builder: (context, state) => const MediGuideView(),
           ),
           GoRoute(
             path: AppRoutes.settings,
@@ -272,7 +269,7 @@ class AppRouter {
         AppRoutes.signIn,
         AppRoutes.signUp,
         AppRoutes.privacyAndData,
-        AppRoutes.privacyFirstRun
+        AppRoutes.privacyFirstRun,
       };
       if (!publicRoutes.contains(path)) return AppRoutes.signIn;
       if (onboardingSeen &&
@@ -288,7 +285,9 @@ class AppRouter {
         path == AppRoutes.signIn ||
         path == AppRoutes.signUp ||
         path == AppRoutes.splash ||
-        path == AppRoutes.onboarding) return AppRoutes.today;
+        path == AppRoutes.onboarding) {
+      return AppRoutes.today;
+    }
     return null;
   }
 }

@@ -46,9 +46,9 @@ class MockHistoryRepository implements HistoryRepository {
 
   @override
   Future<WeeklyStats> loadWeeklyStats() async => const WeeklyStats(
-    takenPercent: 90,
-    missedCount: 2,
-    lowStockCount: 1,
-    dailyTaken: <int>[3, 3, 3, 2, 3, 3, 3],
-  );
+        takenPercent: 90,
+        missedCount: 2,
+        lowStockCount: 1,
+        dailyTaken: <int>[3, 3, 3, 2, 3, 3, 3],
+      );
 }

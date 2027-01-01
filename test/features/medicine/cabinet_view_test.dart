@@ -82,7 +82,9 @@ void main() {
     await tester.tap(find.byTooltip('Search'));
     await tester.pumpAndSettle();
     await tester.drag(
-        find.byType(SingleChildScrollView).last, const Offset(-900, 0));
+      find.byType(SingleChildScrollView).last,
+      const Offset(-900, 0),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Diabetes').first);
     await tester.pumpAndSettle();

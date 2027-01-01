@@ -23,29 +23,29 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: AppSizes.statusChipHeight),
-    child: Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSizes.statusChipHorizontalPadding,
-        vertical: AppSizes.statusChipVerticalPadding,
-      ),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(AppSizes.chipRadius),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: AppSizes.statusChipIcon, color: color),
-          const SizedBox(width: AppSizes.statusChipGap),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.chip.copyWith(color: color),
+        constraints: const BoxConstraints(minHeight: AppSizes.statusChipHeight),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.statusChipHorizontalPadding,
+            vertical: AppSizes.statusChipVerticalPadding,
           ),
-        ],
-      ),
-    ),
-  );
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(AppSizes.chipRadius),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: AppSizes.statusChipIcon, color: color),
+              const SizedBox(width: AppSizes.statusChipGap),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.chip.copyWith(color: color),
+              ),
+            ],
+          ),
+        ),
+      );
 }

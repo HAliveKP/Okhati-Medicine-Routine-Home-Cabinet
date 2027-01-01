@@ -31,53 +31,58 @@ class MedicineEntryField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(24),
-      border: Border.all(
-        color: error ? AppColors.statusExpiring : AppColors.line,
-      ),
-    ),
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-    child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: AppTypography.button.copyWith(
-            fontSize: 14, color: AppColors.primary,
-          )),
-          SizedBox(
-            height: maxLines == 1 ? AppSizes.inputHeight : null,
-            child: TextFormField(
-              initialValue: value,
-              onChanged: onChanged,
-              onTap: onTap,
-              readOnly: onTap != null,
-              keyboardType: keyboardType,
-              maxLines: maxLines,
-              style: AppTypography.title.copyWith(
-                color: AppColors.textPrimary, fontWeight: FontWeight.w400,
-              ),
-              decoration: InputDecoration(
-                prefixIcon: icon == null ? null : Icon(icon),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                filled: true,
-                fillColor: AppColors.surface,
-              ),
-            ),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: error ? AppColors.statusExpiring : AppColors.line,
           ),
-          if (error && errorText != null) ...[
-            const SizedBox(height: AppSpacing.xs),
+        ),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Text(
-              errorText!,
-              style:
-                  AppTypography.body.copyWith(color: AppColors.statusExpiring),
+              label,
+              style: AppTypography.button.copyWith(
+                fontSize: 14,
+                color: AppColors.primary,
+              ),
             ),
+            SizedBox(
+              height: maxLines == 1 ? AppSizes.inputHeight : null,
+              child: TextFormField(
+                initialValue: value,
+                onChanged: onChanged,
+                onTap: onTap,
+                readOnly: onTap != null,
+                keyboardType: keyboardType,
+                maxLines: maxLines,
+                style: AppTypography.title.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w400,
+                ),
+                decoration: InputDecoration(
+                  prefixIcon: icon == null ? null : Icon(icon),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: true,
+                  fillColor: AppColors.surface,
+                ),
+              ),
+            ),
+            if (error && errorText != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                errorText!,
+                style: AppTypography.body
+                    .copyWith(color: AppColors.statusExpiring),
+              ),
+            ],
           ],
-        ],
-      ),
-  );
+        ),
+      );
 }
 
 class MedicineEntryTile extends StatelessWidget {

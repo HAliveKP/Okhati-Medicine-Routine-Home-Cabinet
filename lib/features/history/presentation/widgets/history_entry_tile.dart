@@ -47,29 +47,29 @@ class HistoryEntryTile extends StatelessWidget {
   }
 
   (String, IconData, Color, Color) _status() => switch (entry.status) {
-    HistoryStatus.taken => (
-      l10n.historyStatusTaken,
-      Icons.check,
-      AppColors.statusGood,
-      AppColors.statusGoodBackground,
-    ),
-    HistoryStatus.due => (
-      l10n.historyStatusDue,
-      Icons.schedule,
-      AppColors.statusDue,
-      AppColors.statusDueBackground,
-    ),
-    HistoryStatus.missed => (
-      l10n.historyStatusMissed,
-      Icons.warning_amber_rounded,
-      AppColors.statusExpiring,
-      AppColors.statusExpiringBackground,
-    ),
-    HistoryStatus.skipped => (
-      l10n.historyStatusSkipped,
-      Icons.remove_circle_outline,
-      AppColors.statusExpired,
-      AppColors.statusExpiredBackground,
-    ),
-  };
+        HistoryStatus.taken => (
+            l10n.historyStatusTaken,
+            Icons.check,
+            AppColors.statusGood,
+            AppColors.statusGoodBackground,
+          ),
+        HistoryStatus.due => (
+            l10n.historyStatusDue,
+            Icons.schedule,
+            AppColors.statusDue,
+            AppColors.statusDueBackground,
+          ),
+        HistoryStatus.missed => (
+            l10n.historyStatusMissed,
+            Icons.warning_amber_rounded,
+            AppColors.statusExpiring,
+            AppColors.statusExpiringBackground,
+          ),
+        HistoryStatus.skipped => (
+            l10n.historyStatusSkipped,
+            Icons.remove_circle_outline,
+            AppColors.statusExpired,
+            AppColors.statusExpiredBackground,
+          ),
+      };
 }

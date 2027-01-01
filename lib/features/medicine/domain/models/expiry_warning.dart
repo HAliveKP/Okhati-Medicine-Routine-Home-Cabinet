@@ -40,12 +40,26 @@ List<ExpiryWarning> planExpiryWarnings(
     final key =
         '${medicine.id}.${expiryDay.year}-${expiryDay.month}-${expiryDay.day}.$warningDays';
     if (warningAt.isAfter(now) && warningAt.isBefore(expiredAt)) {
-      warnings.add(ExpiryWarning(medicine.id, medicine.name,
-          ExpiryWarningKind.soon, warningAt, '$key.soon'));
+      warnings.add(
+        ExpiryWarning(
+          medicine.id,
+          medicine.name,
+          ExpiryWarningKind.soon,
+          warningAt,
+          '$key.soon',
+        ),
+      );
     }
     if (expiredAt.isAfter(now)) {
-      warnings.add(ExpiryWarning(medicine.id, medicine.name,
-          ExpiryWarningKind.expired, expiredAt, '$key.expired'));
+      warnings.add(
+        ExpiryWarning(
+          medicine.id,
+          medicine.name,
+          ExpiryWarningKind.expired,
+          expiredAt,
+          '$key.expired',
+        ),
+      );
     }
   }
   return warnings..sort((a, b) => a.at.compareTo(b.at));

@@ -98,8 +98,9 @@ class OnboardingScreen extends StatelessWidget {
                               tooltip: MaterialLocalizations.of(context)
                                   .backButtonTooltip,
                               style: IconButton.styleFrom(
-                                  backgroundColor: AppColors.surface,
-                                  foregroundColor: AppColors.primary),
+                                backgroundColor: AppColors.surface,
+                                foregroundColor: AppColors.primary,
+                              ),
                               icon: const Icon(Icons.chevron_left),
                             ),
                     ),
@@ -116,14 +117,17 @@ class OnboardingScreen extends StatelessWidget {
                         padding: EdgeInsets.all(artworkSize * .16),
                         child: DecoratedBox(
                           decoration: const BoxDecoration(
-                              shape: BoxShape.circle, color: AppColors.surface),
+                            shape: BoxShape.circle,
+                            color: AppColors.surface,
+                          ),
                           child: Icon(
-                              step == 0
-                                  ? Icons.event_available_outlined
-                                  : Icons.people_outline,
-                              color: AppColors.primary,
-                              size: artworkSize * .25,
-                              semanticLabel: title),
+                            step == 0
+                                ? Icons.event_available_outlined
+                                : Icons.people_outline,
+                            color: AppColors.primary,
+                            size: artworkSize * .25,
+                            semanticLabel: title,
+                          ),
                         ),
                       ),
                     ),
@@ -133,48 +137,55 @@ class OnboardingScreen extends StatelessWidget {
             ),
             Expanded(
               child: LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints:
-                              BoxConstraints(minHeight: constraints.maxHeight),
-                          child: IntrinsicHeight(
-                              child: Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  title,
-                                  textAlign: TextAlign.start,
-                                  style: AppTypography.headingLarge.copyWith(
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  body,
-                                  textAlign: TextAlign.start,
-                                  style: AppTypography.body.copyWith(
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                                const SizedBox(height: 24),
-                                Row(children: [
-                                  _OnboardingPageIndicator(step: step),
-                                  const Spacer(),
-                                  if (showPrivacy)
-                                    TextButton(
-                                        onPressed: onPrivacy,
-                                        child: Text(privacyLabel)),
-                                ]),
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints:
+                        BoxConstraints(minHeight: constraints.maxHeight),
+                    child: IntrinsicHeight(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              title,
+                              textAlign: TextAlign.start,
+                              style: AppTypography.headingLarge.copyWith(
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              body,
+                              textAlign: TextAlign.start,
+                              style: AppTypography.body.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            Row(
+                              children: [
+                                _OnboardingPageIndicator(step: step),
                                 const Spacer(),
-                                _OnboardingAction(
-                                    label: nextLabel, onPressed: onNext),
+                                if (showPrivacy)
+                                  TextButton(
+                                    onPressed: onPrivacy,
+                                    child: Text(privacyLabel),
+                                  ),
                               ],
                             ),
-                          )),
+                            const Spacer(),
+                            _OnboardingAction(
+                              label: nextLabel,
+                              onPressed: onNext,
+                            ),
+                          ],
                         ),
-                      )),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
@@ -197,16 +208,22 @@ class _OnboardingAction extends StatelessWidget {
           onTap: onPressed,
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: Row(children: [
-              const SizedBox(width: 20),
-              Expanded(
-                  child: Text(label,
-                      style: AppTypography.button
-                          .copyWith(color: AppColors.surface))),
-              const CircleAvatar(
+            child: Row(
+              children: [
+                const SizedBox(width: 20),
+                Expanded(
+                  child: Text(
+                    label,
+                    style:
+                        AppTypography.button.copyWith(color: AppColors.surface),
+                  ),
+                ),
+                const CircleAvatar(
                   backgroundColor: AppColors.primary,
-                  child: Icon(Icons.chevron_right, color: AppColors.surface)),
-            ]),
+                  child: Icon(Icons.chevron_right, color: AppColors.surface),
+                ),
+              ],
+            ),
           ),
         ),
       );

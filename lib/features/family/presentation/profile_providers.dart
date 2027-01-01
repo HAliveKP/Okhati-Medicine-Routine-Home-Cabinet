@@ -26,8 +26,9 @@ final familyContextProvider = StreamProvider<FamilyContext?>((ref) {
       );
 });
 
-final profileRepositoryProvider = Provider<ProfileRepository>((ref) =>
-    FirebaseProfileRepository(FamilyPaths(FirebaseFirestore.instance)));
+final profileRepositoryProvider = Provider<ProfileRepository>(
+  (ref) => FirebaseProfileRepository(FamilyPaths(FirebaseFirestore.instance)),
+);
 
 final managedProfilesProvider = StreamProvider<List<ManagedProfile>>((ref) {
   final family = ref.watch(familyContextProvider).valueOrNull;

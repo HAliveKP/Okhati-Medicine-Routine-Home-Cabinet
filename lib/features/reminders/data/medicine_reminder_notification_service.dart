@@ -108,10 +108,16 @@ class MedicineReminderNotificationService {
         _notificationBody(plan.medicine),
         _scheduledTime(plan.scheduledAt),
         NotificationDetails(
-          android: NotificationAppearance.forTime(plan.scheduledAt,
-            preferences ?? AppPreferences(notificationStyle: alarmSoundEnabled
-              ? NotificationStyle.sound : NotificationStyle.vibrate),
-            channelPrefix: 'okhati_medicine_alarm_v2'),
+          android: NotificationAppearance.forTime(
+            plan.scheduledAt,
+            preferences ??
+                AppPreferences(
+                  notificationStyle: alarmSoundEnabled
+                      ? NotificationStyle.sound
+                      : NotificationStyle.vibrate,
+                ),
+            channelPrefix: 'okhati_medicine_alarm_v2',
+          ),
         ),
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,

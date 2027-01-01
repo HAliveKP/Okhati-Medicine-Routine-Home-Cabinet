@@ -22,13 +22,22 @@ class _FakeCabinet {
 }
 
 void main() {
-  const parent = ManagedProfile(id: 'parent', familyId: 'family', name: 'Parent', relationship: 'Mother');
+  const parent = ManagedProfile(
+    id: 'parent',
+    familyId: 'family',
+    name: 'Parent',
+    relationship: 'Mother',
+  );
 
-  test('switching scopes reads and writes separate cabinets and resets on sign-out', () async {
+  test(
+      'switching scopes reads and writes separate cabinets and resets on sign-out',
+      () async {
     final users = StreamController<User?>();
-    final container = ProviderContainer(overrides: [
-      authUserProvider.overrideWith((ref) => users.stream),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        authUserProvider.overrideWith((ref) => users.stream),
+      ],
+    );
     addTearDown(() async {
       container.dispose();
       await users.close();
@@ -43,7 +52,8 @@ void main() {
     users.add(_User('alice'));
     await container.read(authUserProvider.future);
     final data = <String, List<String>>{};
-    void add(String value) => data.putIfAbsent(container.read(scoped).path, () => []).add(value);
+    void add(String value) =>
+        data.putIfAbsent(container.read(scoped).path, () => []).add(value);
     List<String> read() => data[container.read(scoped).path] ?? [];
 
     add('my medicine');

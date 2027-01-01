@@ -220,9 +220,11 @@ class _DeleteAccountViewState extends ConsumerState<DeleteAccountView> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(finalConfirmation
-                ? l10n.deleteAccountConfirmAgainMessage
-                : l10n.deleteAccountPermanentMessage),
+            Text(
+              finalConfirmation
+                  ? l10n.deleteAccountConfirmAgainMessage
+                  : l10n.deleteAccountPermanentMessage,
+            ),
             if (finalConfirmation) ...[
               const SizedBox(height: 8),
               Text(

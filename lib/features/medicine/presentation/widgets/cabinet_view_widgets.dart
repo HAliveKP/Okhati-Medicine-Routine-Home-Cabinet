@@ -305,24 +305,31 @@ class CabinetHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(children: [
-                  Expanded(
-                      child: Text(l10n.cabinetTitle,
-                          style: AppTypography.headingLarge)),
-                  IconButton.filled(
-                    style: IconButton.styleFrom(
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.cabinetTitle,
+                        style: AppTypography.headingLarge,
+                      ),
+                    ),
+                    IconButton.filled(
+                      style: IconButton.styleFrom(
                         backgroundColor: AppColors.surface,
-                        foregroundColor: AppColors.textPrimary),
-                    tooltip: l10n.cabinetSearch,
-                    onPressed: onToggleSearch,
-                    icon: Icon(isSearching ? Icons.close : Icons.search),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton.filled(
+                        foregroundColor: AppColors.textPrimary,
+                      ),
+                      tooltip: l10n.cabinetSearch,
+                      onPressed: onToggleSearch,
+                      icon: Icon(isSearching ? Icons.close : Icons.search),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton.filled(
                       tooltip: l10n.cabinetAdd,
                       onPressed: onAdd,
-                      icon: const Icon(Icons.add)),
-                ]),
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
+                ),
                 if (isSearching) ...[
                   const SizedBox(height: 8),
                   CabinetSearchField(

@@ -57,7 +57,8 @@ class ConditionTagTile extends StatelessWidget {
                   Icon(Icons.circle, size: AppSpacing.l, color: option.color),
                   const SizedBox(width: AppSpacing.l),
                   Expanded(
-                      child: Text(option.label, style: AppTypography.title)),
+                    child: Text(option.label, style: AppTypography.title),
+                  ),
                   if (selected)
                     const Icon(Icons.check, color: AppColors.primary),
                 ],

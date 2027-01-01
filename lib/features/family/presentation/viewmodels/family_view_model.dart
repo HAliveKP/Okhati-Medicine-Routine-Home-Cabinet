@@ -36,13 +36,13 @@ class FamilyState {
   final bool joined;
 
   List<FamilyAlert> get visibleAlerts => alerts.where((alert) {
-    return switch (filter) {
-      FamilyAlertFilter.all => true,
-      FamilyAlertFilter.missed => alert.kind == FamilyAlertKind.missed,
-      FamilyAlertFilter.stock => alert.kind == FamilyAlertKind.lowStock,
-      FamilyAlertFilter.expired => alert.kind == FamilyAlertKind.expired,
-    };
-  }).toList(growable: false);
+        return switch (filter) {
+          FamilyAlertFilter.all => true,
+          FamilyAlertFilter.missed => alert.kind == FamilyAlertKind.missed,
+          FamilyAlertFilter.stock => alert.kind == FamilyAlertKind.lowStock,
+          FamilyAlertFilter.expired => alert.kind == FamilyAlertKind.expired,
+        };
+      }).toList(growable: false);
 
   FamilyState copyWith({
     List<FamilyMember>? members,
@@ -55,18 +55,19 @@ class FamilyState {
     bool? isLoading,
     bool? hasError,
     bool? joined,
-  }) => FamilyState(
-    members: members ?? this.members,
-    alerts: alerts ?? this.alerts,
-    inviteRole: inviteRole ?? this.inviteRole,
-    inviteCode: inviteCode ?? this.inviteCode,
-    joinCode: joinCode ?? this.joinCode,
-    filter: filter ?? this.filter,
-    privacy: privacy ?? this.privacy,
-    isLoading: isLoading ?? this.isLoading,
-    hasError: hasError ?? this.hasError,
-    joined: joined ?? this.joined,
-  );
+  }) =>
+      FamilyState(
+        members: members ?? this.members,
+        alerts: alerts ?? this.alerts,
+        inviteRole: inviteRole ?? this.inviteRole,
+        inviteCode: inviteCode ?? this.inviteCode,
+        joinCode: joinCode ?? this.joinCode,
+        filter: filter ?? this.filter,
+        privacy: privacy ?? this.privacy,
+        isLoading: isLoading ?? this.isLoading,
+        hasError: hasError ?? this.hasError,
+        joined: joined ?? this.joined,
+      );
 }
 
 class FamilyViewModel extends StateNotifier<FamilyState> {
@@ -80,15 +81,18 @@ class FamilyViewModel extends StateNotifier<FamilyState> {
         await _repository.listMembers(),
         await _repository.listAlerts(),
       );
-      state = state.copyWith(members: members, alerts: alerts, isLoading: false);
+      state =
+          state.copyWith(members: members, alerts: alerts, isLoading: false);
     } catch (_) {
       state = state.copyWith(isLoading: false, hasError: true);
     }
   }
 
-  void setInviteRole(FamilyRole role) => state = state.copyWith(inviteRole: role);
+  void setInviteRole(FamilyRole role) =>
+      state = state.copyWith(inviteRole: role);
   void setJoinCode(String code) => state = state.copyWith(joinCode: code);
-  void setFilter(FamilyAlertFilter filter) => state = state.copyWith(filter: filter);
+  void setFilter(FamilyAlertFilter filter) =>
+      state = state.copyWith(filter: filter);
 
   Future<void> createInvite() async {
     final String code = await _repository.createInvite(state.inviteRole);
@@ -107,7 +111,8 @@ class FamilyViewModel extends StateNotifier<FamilyState> {
 
   Future<void> togglePrivacy(String key, bool value) async {
     await _repository.setPrivacyOption(key, value);
-    state = state.copyWith(privacy: <String, bool>{...state.privacy, key: value});
+    state =
+        state.copyWith(privacy: <String, bool>{...state.privacy, key: value});
   }
 
   Future<void> joinFamily() async {
@@ -135,9 +140,9 @@ final familyRepositoryProvider = Provider<FamilyRepository>(
 
 final familyViewModelProvider =
     StateNotifierProvider<FamilyViewModel, FamilyState>((ref) {
-      final FamilyViewModel model = FamilyViewModel(
-        ref.watch(familyRepositoryProvider),
-      );
-      model.load();
-      return model;
-    });
+  final FamilyViewModel model = FamilyViewModel(
+    ref.watch(familyRepositoryProvider),
+  );
+  model.load();
+  return model;
+});

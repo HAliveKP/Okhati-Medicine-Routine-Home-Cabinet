@@ -24,12 +24,11 @@ class FirebaseMedicineRepository
   FirebaseMedicineRepository({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
-    Clock clock = const RealClock(),
+    this.clock = const RealClock(),
     this.warningDays = 30,
     this.profile,
   })  : firestore = firestore ?? FirebaseFirestore.instance,
-        auth = auth ?? FirebaseAuth.instance,
-        clock = clock;
+        auth = auth ?? FirebaseAuth.instance;
 
   final FirebaseFirestore firestore;
   final FirebaseAuth auth;
@@ -90,11 +89,13 @@ class FirebaseMedicineRepository
     final medicine = _collection(uid).doc(id);
     final snapshot = await medicine.get();
     if (!snapshot.exists) return;
-    if (profile == null) await MedicinePhotoService(
-      firestore: firestore,
-      storage: FirebaseStorage.instance,
-      auth: auth,
-    ).removeMedicinePhoto(medicineId: id);
+    if (profile == null) {
+      await MedicinePhotoService(
+        firestore: firestore,
+        storage: FirebaseStorage.instance,
+        auth: auth,
+      ).removeMedicinePhoto(medicineId: id);
+    }
     await medicine.delete();
   }
 
@@ -123,16 +124,20 @@ class FirebaseMedicineRepository
         'before': medicine.quantity,
         'after': quantity,
         'loggedBy': _requireUid(),
-        'recordedAt': FieldValue.serverTimestamp()
+        'recordedAt': FieldValue.serverTimestamp(),
       });
     });
   }
 
   @override
-  Future<Medicine> restock(String medicineId, int amount,
-      {String? note}) async {
-    if (amount <= 0)
+  Future<Medicine> restock(
+    String medicineId,
+    int amount, {
+    String? note,
+  }) async {
+    if (amount <= 0) {
       throw ArgumentError.value(amount, 'amount', 'Must be positive');
+    }
     final reference = _collection(_requireUid()).doc(medicineId);
     return firestore.runTransaction<Medicine>((transaction) async {
       final snapshot = await transaction.get(reference);
@@ -140,14 +145,18 @@ class FirebaseMedicineRepository
       final medicine = _fromDocument(snapshot);
       final quantity = medicine.quantity + amount;
       final updated = medicine.copyWith(
+        quantity: quantity,
+        status: statusFor(
           quantity: quantity,
-          status: statusFor(
-              quantity: quantity,
-              expiryDate: medicine.expiryDate,
-              now: clock.now(),
-              alertAt: medicine.alertAt));
+          expiryDate: medicine.expiryDate,
+          now: clock.now(),
+          alertAt: medicine.alertAt,
+        ),
+      );
       transaction.update(
-          reference, {'quantity': quantity, 'status': updated.status.name});
+        reference,
+        {'quantity': quantity, 'status': updated.status.name},
+      );
       final audit = reference.collection('inventoryEvents').doc();
       transaction.set(audit, {
         'action': 'restock',
@@ -156,7 +165,7 @@ class FirebaseMedicineRepository
         'after': quantity,
         'note': note?.trim(),
         'loggedBy': _requireUid(),
-        'recordedAt': FieldValue.serverTimestamp()
+        'recordedAt': FieldValue.serverTimestamp(),
       });
       return updated;
     });
@@ -176,11 +185,12 @@ class FirebaseMedicineRepository
       final data = doc.data();
       final timestamp = data['recordedAt'];
       return InventoryEvent(
-          action: data['action'] as String? ?? 'stock_change',
-          delta: (data['delta'] as num?)?.toInt() ?? 0,
-          before: (data['before'] as num?)?.toInt() ?? 0,
-          after: (data['after'] as num?)?.toInt() ?? 0,
-          at: timestamp is Timestamp ? timestamp.toDate() : null);
+        action: data['action'] as String? ?? 'stock_change',
+        delta: (data['delta'] as num?)?.toInt() ?? 0,
+        before: (data['before'] as num?)?.toInt() ?? 0,
+        after: (data['after'] as num?)?.toInt() ?? 0,
+        at: timestamp is Timestamp ? timestamp.toDate() : null,
+      );
     }).toList(growable: false);
   }
 

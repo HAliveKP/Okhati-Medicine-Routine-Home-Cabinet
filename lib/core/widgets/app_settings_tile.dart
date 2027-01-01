@@ -28,9 +28,8 @@ class AppSettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color foreground = destructive
-        ? AppColors.statusExpiring
-        : AppColors.textPrimary;
+    final Color foreground =
+        destructive ? AppColors.statusExpiring : AppColors.textPrimary;
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(

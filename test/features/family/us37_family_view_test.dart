@@ -26,18 +26,20 @@ void main() {
       ],
     );
     addTearDown(router.dispose);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        familyMembersProvider.overrideWith((ref) => Stream.value([])),
-        familyContextProvider.overrideWith((ref) => Stream.value(null)),
-        managedProfilesProvider.overrideWith((ref) => Stream.value([])),
-      ],
-      child: MaterialApp.router(
-        routerConfig: router,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          familyMembersProvider.overrideWith((ref) => Stream.value([])),
+          familyContextProvider.overrideWith((ref) => Stream.value(null)),
+          managedProfilesProvider.overrideWith((ref) => Stream.value([])),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     expect(find.text('Join a family'), findsOneWidget);
     expect(find.text('Invite family member'), findsOneWidget);

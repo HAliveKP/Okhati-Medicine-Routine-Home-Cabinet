@@ -41,7 +41,8 @@ class AppBottomNav extends StatelessWidget {
             children: List.generate(tabs.length, (int index) {
               final tab = tabs[index];
               final bool active = index == selected;
-              final Color color = active ? AppColors.textPrimary : AppColors.line;
+              final Color color =
+                  active ? AppColors.textPrimary : AppColors.line;
               return Expanded(
                 child: Semantics(
                   selected: active,
@@ -66,8 +67,9 @@ class AppBottomNav extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: (active
-                                ? AppTypography.navLabelActive
-                                : AppTypography.navLabel).copyWith(color: color),
+                                    ? AppTypography.navLabelActive
+                                    : AppTypography.navLabel)
+                                .copyWith(color: color),
                           ),
                         ],
                       ),

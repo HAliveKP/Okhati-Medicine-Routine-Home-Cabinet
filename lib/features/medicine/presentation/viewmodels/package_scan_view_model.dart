@@ -25,7 +25,8 @@ class PackageScanState {
 
 final packageScanProvider =
     StateNotifierProvider.autoDispose<PackageScanViewModel, PackageScanState>(
-        (ref) => PackageScanViewModel(PackageTextRecognizer()));
+  (ref) => PackageScanViewModel(PackageTextRecognizer()),
+);
 
 class PackageScanViewModel extends StateNotifier<PackageScanState> {
   PackageScanViewModel(this._recognizer)
@@ -48,16 +49,20 @@ class PackageScanViewModel extends StateNotifier<PackageScanState> {
     try {
       final cameras = await availableCameras();
       if (cameras.isEmpty) {
-        if (!_closed)
+        if (!_closed) {
           state = const PackageScanState(PackageScanStatus.unavailable);
+        }
         return;
       }
       final description = cameras.firstWhere(
         (item) => item.lensDirection == CameraLensDirection.back,
         orElse: () => cameras.first,
       );
-      next = CameraController(description, ResolutionPreset.high,
-          enableAudio: false);
+      next = CameraController(
+        description,
+        ResolutionPreset.high,
+        enableAudio: false,
+      );
       await next.initialize();
       if (_closed) {
         await next.dispose();
@@ -70,7 +75,8 @@ class PackageScanViewModel extends StateNotifier<PackageScanState> {
       if (!_closed) {
         final denied = error.code.startsWith('CameraAccessDenied');
         state = PackageScanState(
-            denied ? PackageScanStatus.denied : PackageScanStatus.error);
+          denied ? PackageScanStatus.denied : PackageScanStatus.error,
+        );
       }
     } catch (_) {
       await next?.dispose();
@@ -86,8 +92,9 @@ class PackageScanViewModel extends StateNotifier<PackageScanState> {
     try {
       final enabled = !state.flash;
       await current.setFlashMode(enabled ? FlashMode.torch : FlashMode.off);
-      if (!_closed)
+      if (!_closed) {
         state = PackageScanState(PackageScanStatus.ready, flash: enabled);
+      }
     } catch (_) {
       if (!_closed) state = const PackageScanState(PackageScanStatus.error);
     }
@@ -117,13 +124,15 @@ class PackageScanViewModel extends StateNotifier<PackageScanState> {
               draft.form.isEmpty &&
               draft.quantity.isEmpty &&
               draft.expiry == null)) {
-        if (!_closed)
+        if (!_closed) {
           state =
               PackageScanState(PackageScanStatus.noText, flash: state.flash);
+        }
         return null;
       }
-      if (!_closed)
+      if (!_closed) {
         state = PackageScanState(PackageScanStatus.ready, flash: state.flash);
+      }
       return draft;
     } catch (_) {
       if (!_closed) state = const PackageScanState(PackageScanStatus.error);

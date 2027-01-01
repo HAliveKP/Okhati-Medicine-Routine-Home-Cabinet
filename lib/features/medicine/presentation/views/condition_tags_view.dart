@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/sizes.dart';
 import '../../../../core/constants/spacing.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -49,7 +48,8 @@ class _ConditionTagsViewState extends ConsumerState<ConditionTagsView> {
     final MedicineDetailsViewModel? detailsModel = widget.medicineId == null
         ? null
         : ref.read(
-            medicineDetailsViewModelProvider(widget.medicineId!).notifier);
+            medicineDetailsViewModelProvider(widget.medicineId!).notifier,
+          );
     final Medicine? editingMedicine = detailsState?.medicine;
     if (editingMedicine != null && _editingTags == null) {
       _editingTags = List<String>.of(editingMedicine.allConditionTags);

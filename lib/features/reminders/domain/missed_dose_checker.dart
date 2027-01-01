@@ -124,14 +124,16 @@ class MissedDoseChecker {
             }
           }
 
-          result.add(MissableDose(
-            medicineId: medicine.id,
-            medicineName: medicine.name,
-            medicineStrength: medicine.strength,
-            doseId: doseId,
-            scheduledAt: scheduledAt,
-            doseAmount: medicine.doseAmount,
-          ));
+          result.add(
+            MissableDose(
+              medicineId: medicine.id,
+              medicineName: medicine.name,
+              medicineStrength: medicine.strength,
+              doseId: doseId,
+              scheduledAt: scheduledAt,
+              doseAmount: medicine.doseAmount,
+            ),
+          );
         }
       }
     }
@@ -139,8 +141,7 @@ class MissedDoseChecker {
     return result;
   }
 
-  DateTime _dayOnly(DateTime date) =>
-      DateTime(date.year, date.month, date.day);
+  DateTime _dayOnly(DateTime date) => DateTime(date.year, date.month, date.day);
 
   DateTime? _scheduledAt(DateTime day, String time) {
     final List<String> parts = time.split(':');

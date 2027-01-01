@@ -19,9 +19,8 @@ class AppFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color foreground = selected
-        ? AppColors.surface
-        : AppColors.textPrimary;
+    final Color foreground =
+        selected ? AppColors.surface : AppColors.textPrimary;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
       child: Material(

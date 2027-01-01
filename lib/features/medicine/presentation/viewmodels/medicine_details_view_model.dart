@@ -86,8 +86,9 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
   }
 
   Future<bool> restock(int amount, {String? note}) async {
-    if (amount <= 0 || state.isSaving || repository is! InventoryRepository)
+    if (amount <= 0 || state.isSaving || repository is! InventoryRepository) {
       return false;
+    }
     state = state.copyWith(isSaving: true, hasError: false);
     try {
       final updated = await (repository as InventoryRepository)
@@ -95,7 +96,10 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
       final events =
           await (repository as InventoryRepository).inventoryEvents(medicineId);
       state = state.copyWith(
-          isSaving: false, medicine: updated, inventoryEvents: events);
+        isSaving: false,
+        medicine: updated,
+        inventoryEvents: events,
+      );
       return true;
     } catch (_) {
       state = state.copyWith(isSaving: false, hasError: true);
@@ -106,14 +110,17 @@ class MedicineDetailsViewModel extends StateNotifier<MedicineDetailsState> {
   Future<bool> setAlertAt(int value) async {
     final medicine = state.medicine;
     if (medicine == null || value < 0) return false;
-    return updateMedicine(medicine.copyWith(
-      alertAt: value,
-      status: statusFor(
+    return updateMedicine(
+      medicine.copyWith(
+        alertAt: value,
+        status: statusFor(
           quantity: medicine.quantity,
           expiryDate: medicine.expiryDate,
           now: clock.now(),
-          alertAt: value),
-    ));
+          alertAt: value,
+        ),
+      ),
+    );
   }
 
   /// Decrements the quantity by one. Does nothing when no dose is left.

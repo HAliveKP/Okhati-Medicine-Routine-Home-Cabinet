@@ -32,6 +32,8 @@ abstract class DoseHistoryRepository {
 }
 
 abstract interface class UndoDoseHistoryRepository {
-  Future<bool> undoDoseAsTaken(
-      {required String profileId, required String doseId});
+  Future<bool> undoDoseAsTaken({
+    required String profileId,
+    required String doseId,
+  });
 }

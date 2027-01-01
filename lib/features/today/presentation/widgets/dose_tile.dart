@@ -183,13 +183,15 @@ class DoseTile extends StatelessWidget {
                     Flexible(
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6,
+                          horizontal: 12,
+                          vertical: 6,
                         ),
                         decoration: const BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.all(Radius.circular(24)),
                         ),
-                        child: Text('$time · ${l10n.statusDue}',
+                        child: Text(
+                          '$time · ${l10n.statusDue}',
                           style: AppTypography.button.copyWith(
                             color: AppColors.primary,
                           ),
@@ -197,31 +199,49 @@ class DoseTile extends StatelessWidget {
                       ),
                     ),
                     const Spacer(),
-                    const Icon(Icons.medication_outlined,
-                      color: Colors.white, size: 32),
+                    const Icon(
+                      Icons.medication_outlined,
+                      color: Colors.white,
+                      size: 32,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(name, style: AppTypography.heading.copyWith(
-                  color: Colors.white, fontWeight: FontWeight.bold,
-                )),
+                Text(
+                  name,
+                  style: AppTypography.heading.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(detail, style: AppTypography.body.copyWith(
-                  color: Colors.white,
-                )),
+                Text(
+                  detail,
+                  style: AppTypography.body.copyWith(
+                    color: Colors.white,
+                  ),
+                ),
                 const SizedBox(height: 16),
-                LayoutBuilder(builder: (context, constraints) {
-                  if (constraints.maxWidth < 260) {
-                    return Column(children: [
-                      taken, const SizedBox(height: 8), snooze,
-                    ]);
-                  }
-                  return Row(children: [
-                    Expanded(flex: 3, child: taken),
-                    const SizedBox(width: 8),
-                    Expanded(flex: 2, child: snooze),
-                  ]);
-                }),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    if (constraints.maxWidth < 260) {
+                      return Column(
+                        children: [
+                          taken,
+                          const SizedBox(height: 8),
+                          snooze,
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(flex: 3, child: taken),
+                        const SizedBox(width: 8),
+                        Expanded(flex: 2, child: snooze),
+                      ],
+                    );
+                  },
+                ),
               ],
             ),
           ),

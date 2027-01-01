@@ -18,7 +18,10 @@ import '../domain/repositories/today_repository.dart';
 
 /// Builds today's routine from the signed-in user's medicines and dose logs.
 class FirebaseTodayRepository
-    implements TodayRepository, InventoryUpdatingTodayRepository, LiveTodayRepository {
+    implements
+        TodayRepository,
+        InventoryUpdatingTodayRepository,
+        LiveTodayRepository {
   FirebaseTodayRepository({
     required this.clock,
     required this.medicineRepository,
@@ -27,7 +30,8 @@ class FirebaseTodayRepository
     FirebaseAuth? auth,
     this.profile,
   })  : auth = auth ?? FirebaseAuth.instance,
-        doseActions = doseActions ?? FirebaseDoseActionRepository(auth: auth, profile: profile);
+        doseActions = doseActions ??
+            FirebaseDoseActionRepository(auth: auth, profile: profile);
 
   final ManagedProfile? profile;
   final Clock clock;
@@ -44,23 +48,31 @@ class FirebaseTodayRepository
     final dayStart = DateTime(now.year, now.month, now.day);
     final root = RoutinePaths(FirebaseFirestore.instance, profile).root(uid);
     final changes = Stream<void>.multi((controller) {
-      final logs = root.collection('doseLogs')
-          .where('scheduledAt', isGreaterThanOrEqualTo: Timestamp.fromDate(dayStart))
+      final logs = root
+          .collection('doseLogs')
+          .where(
+            'scheduledAt',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(dayStart),
+          )
           .snapshots()
           .listen((_) => controller.add(null), onError: controller.addError);
-      final medicines = root.collection('medicines').snapshots()
+      final medicines = root
+          .collection('medicines')
+          .snapshots()
           .listen((_) => controller.add(null), onError: controller.addError);
       Timer? midnight;
       void scheduleMidnight() {
         final current = clock.now();
         midnight = Timer(
-          DateTime(current.year, current.month, current.day + 1).difference(current),
+          DateTime(current.year, current.month, current.day + 1)
+              .difference(current),
           () {
             controller.add(null);
             scheduleMidnight();
           },
         );
       }
+
       scheduleMidnight();
       controller.onCancel = () async {
         midnight?.cancel();
@@ -72,7 +84,8 @@ class FirebaseTodayRepository
 
   @override
   Future<List<Dose>> listDoses() async {
-    final String? profileId = auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
+    final String? profileId =
+        auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
     if (profileId == null) return const <Dose>[];
 
     final DateTime now = clock.now();
@@ -150,7 +163,8 @@ class FirebaseTodayRepository
         break;
       }
     }
-    final String? profileId = auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
+    final String? profileId =
+        auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
     if (dose == null || profileId == null || dose.status == DoseStatus.taken) {
       return false;
     }
@@ -174,7 +188,8 @@ class FirebaseTodayRepository
 
   @override
   Future<bool> undoTaken(String doseId) async {
-    final String? profileId = auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
+    final String? profileId =
+        auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
     if (profileId == null) return false;
     final List<Dose> doses = await listDoses();
     Dose? dose;
@@ -201,7 +216,8 @@ class FirebaseTodayRepository
 
   @override
   Future<void> snooze(String doseId, Duration by) async {
-    final String? profileId = auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
+    final String? profileId =
+        auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
     if (profileId == null) throw StateError('Sign in to snooze a dose.');
     final List<Dose> doses = await listDoses();
     Dose? dose;

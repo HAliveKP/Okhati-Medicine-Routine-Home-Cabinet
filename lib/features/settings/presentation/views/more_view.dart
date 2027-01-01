@@ -38,58 +38,76 @@ class MoreView extends ConsumerWidget {
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(28),
               ),
-              child: Row(children: [
-                CircleAvatar(
+              child: Row(
+                children: [
+                  CircleAvatar(
                     backgroundColor: AppColors.primaryTint,
-                    child: Text(name.isEmpty ? '?' : name[0].toUpperCase())),
-                const SizedBox(width: AppSpacing.m),
-                Expanded(
+                    child: Text(name.isEmpty ? '?' : name[0].toUpperCase()),
+                  ),
+                  const SizedBox(width: AppSpacing.m),
+                  Expanded(
                     child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text(name.isEmpty ? l10n.moreTitle : name,
-                          style: AppTypography.title),
-                      Text(email.isEmpty ? l10n.settingsSignedIn : email,
-                          style: AppTypography.body),
-                    ])),
-              ]),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name.isEmpty ? l10n.moreTitle : name,
+                          style: AppTypography.title,
+                        ),
+                        Text(
+                          email.isEmpty ? l10n.settingsSignedIn : email,
+                          style: AppTypography.body,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.m),
             _MoreLink(
-                icon: Icons.history,
-                label: l10n.moreHistory,
-                subtitle: l10n.moreHistoryDescription,
-                onTap: () => context.push(AppRoutes.history)),
+              icon: Icons.history,
+              label: l10n.moreHistory,
+              subtitle: l10n.moreHistoryDescription,
+              onTap: () => context.push(AppRoutes.history),
+            ),
             _MoreLink(
-                icon: Icons.chat_bubble_outline,
-                label: l10n.moreMediGuide,
-                subtitle: l10n.moreMediGuideDescription,
-                onTap: () => context.push(AppRoutes.mediGuide)),
+              icon: Icons.chat_bubble_outline,
+              label: l10n.moreMediGuide,
+              subtitle: l10n.moreMediGuideDescription,
+              onTap: () => context.push(AppRoutes.mediGuide),
+            ),
             _MoreLink(
-                icon: Icons.notifications_outlined,
-                label: l10n.moreNotificationSettings,
-                subtitle: l10n.moreNotificationDescription,
-                onTap: () => context.push(AppRoutes.notificationSettings)),
+              icon: Icons.notifications_outlined,
+              label: l10n.moreNotificationSettings,
+              subtitle: l10n.moreNotificationDescription,
+              onTap: () => context.push(AppRoutes.notificationSettings),
+            ),
             _MoreLink(
-                icon: Icons.tune,
-                label: l10n.moreSettings,
-                subtitle: l10n.moreSettingsDescription,
-                onTap: () => context.push(AppRoutes.settings)),
+              icon: Icons.tune,
+              label: l10n.moreSettings,
+              subtitle: l10n.moreSettingsDescription,
+              onTap: () => context.push(AppRoutes.settings),
+            ),
             _MoreLink(
-                icon: Icons.shield_outlined,
-                label: l10n.morePrivacyAndData,
-                subtitle: l10n.morePrivacyDescription,
-                onTap: () => context.push(AppRoutes.privacyAndData)),
+              icon: Icons.shield_outlined,
+              label: l10n.morePrivacyAndData,
+              subtitle: l10n.morePrivacyDescription,
+              onTap: () => context.push(AppRoutes.privacyAndData),
+            ),
             _MoreLink(
-                icon: Icons.language,
-                label: l10n.moreLanguage,
-                onTap: settings.toggleLocale,
-                subtitle: locale.languageCode == 'ne'
-                    ? l10n.moreNepali
-                    : l10n.moreEnglish),
+              icon: Icons.language,
+              label: l10n.moreLanguage,
+              onTap: settings.toggleLocale,
+              subtitle: locale.languageCode == 'ne'
+                  ? l10n.moreNepali
+                  : l10n.moreEnglish,
+            ),
             const SizedBox(height: AppSpacing.xl),
-            Text(l10n.moreVersion,
-                textAlign: TextAlign.center, style: AppTypography.meta),
+            Text(
+              l10n.moreVersion,
+              textAlign: TextAlign.center,
+              style: AppTypography.meta,
+            ),
           ],
         ),
       ),
@@ -97,27 +115,42 @@ class MoreView extends ConsumerWidget {
   }
 
   static Future<void> confirmSignOut(
-      BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
     final confirmed = await showModalBottomSheet<bool>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.pageInset),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(l10n.settingsLogOutConfirmTitle, style: AppTypography.heading),
-            const SizedBox(height: AppSpacing.s),
-            Text(l10n.settingsLogOutConfirmBody,
-                textAlign: TextAlign.center, style: AppTypography.body),
-            const SizedBox(height: AppSpacing.l),
-            SizedBox(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.settingsLogOutConfirmTitle,
+                style: AppTypography.heading,
+              ),
+              const SizedBox(height: AppSpacing.s),
+              Text(
+                l10n.settingsLogOutConfirmBody,
+                textAlign: TextAlign.center,
+                style: AppTypography.body,
+              ),
+              const SizedBox(height: AppSpacing.l),
+              SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                    onPressed: () => Navigator.pop(sheetContext, true),
-                    child: Text(l10n.settingsLogOut))),
-            TextButton(
+                  onPressed: () => Navigator.pop(sheetContext, true),
+                  child: Text(l10n.settingsLogOut),
+                ),
+              ),
+              TextButton(
                 onPressed: () => Navigator.pop(sheetContext, false),
-                child: Text(l10n.commonCancel)),
-          ]),
+                child: Text(l10n.commonCancel),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -135,11 +168,12 @@ class MoreView extends ConsumerWidget {
 }
 
 class _MoreLink extends StatelessWidget {
-  const _MoreLink(
-      {required this.icon,
-      required this.label,
-      required this.onTap,
-      this.subtitle});
+  const _MoreLink({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.subtitle,
+  });
   final IconData icon;
   final String label;
   final String? subtitle;
@@ -151,20 +185,25 @@ class _MoreLink extends StatelessWidget {
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(28),
           child: ListTile(
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(28)),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              leading: CircleAvatar(
-                  backgroundColor: AppColors.primaryTint,
-                  child: Icon(icon, color: AppColors.primary)),
-              title: Text(label, style: AppTypography.title),
-              subtitle: subtitle == null
-                  ? null
-                  : Text(subtitle!, style: AppTypography.body),
-              trailing: const Icon(Icons.chevron_right,
-                  color: AppColors.textSecondary),
-              onTap: onTap),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+            ),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            leading: CircleAvatar(
+              backgroundColor: AppColors.primaryTint,
+              child: Icon(icon, color: AppColors.primary),
+            ),
+            title: Text(label, style: AppTypography.title),
+            subtitle: subtitle == null
+                ? null
+                : Text(subtitle!, style: AppTypography.body),
+            trailing: const Icon(
+              Icons.chevron_right,
+              color: AppColors.textSecondary,
+            ),
+            onTap: onTap,
+          ),
         ),
       );
 }

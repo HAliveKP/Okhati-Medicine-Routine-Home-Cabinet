@@ -117,8 +117,7 @@ class FirebaseAccountDeletionRepository implements AccountDeletionRepository {
             AccountDeletionFailure.reauthenticationRequired,
           );
         }
-        final GoogleSignInAuthentication tokens =
-            await account.authentication;
+        final GoogleSignInAuthentication tokens = await account.authentication;
         await user.reauthenticateWithCredential(
           GoogleAuthProvider.credential(
             idToken: tokens.idToken,

@@ -17,8 +17,10 @@ class ReminderActionHandler {
   final NotificationScheduler scheduler;
   final Clock clock;
 
-  Future<bool> handle(
-      {required String action, required String? payload}) async {
+  Future<bool> handle({
+    required String action,
+    required String? payload,
+  }) async {
     if (payload == null || payload.isEmpty) return false;
     final DoseLogRequest request = decodeDoseRequest(payload);
     if (action == 'taken' || action == 'skip') {
@@ -69,7 +71,7 @@ int? _snoozeMinutes(String action) => switch (action) {
 DoseLogRequest decodeDoseRequest(String payload) {
   final List<String> parts = payload.split('|');
   if (parts.length != 6 && parts.length != 8) {
-    throw FormatException('Invalid reminder payload');
+    throw const FormatException('Invalid reminder payload');
   }
   return DoseLogRequest(
     medicineId: Uri.decodeComponent(parts[0]),
@@ -78,10 +80,8 @@ DoseLogRequest decodeDoseRequest(String payload) {
     scheduledAt: DateTime.parse(parts[3]),
     doseAmount: int.parse(parts[4]),
     loggedBy: Uri.decodeComponent(parts[5]),
-    notificationTitle:
-        parts.length == 8 ? Uri.decodeComponent(parts[6]) : null,
-    notificationBody:
-        parts.length == 8 ? Uri.decodeComponent(parts[7]) : null,
+    notificationTitle: parts.length == 8 ? Uri.decodeComponent(parts[6]) : null,
+    notificationBody: parts.length == 8 ? Uri.decodeComponent(parts[7]) : null,
   );
 }
 

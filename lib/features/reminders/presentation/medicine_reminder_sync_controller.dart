@@ -157,8 +157,11 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
           ),
     );
     final Set<String> finalDoseIds = logs
-        .where((DoseLog log) =>
-            log.status == DoseStatus.taken || log.status == DoseStatus.skipped)
+        .where(
+          (DoseLog log) =>
+              log.status == DoseStatus.taken ||
+              log.status == DoseStatus.skipped,
+        )
         .map((DoseLog log) => log.doseId)
         .whereType<String>()
         .toSet();
@@ -173,8 +176,10 @@ class MedicineReminderSyncController with WidgetsBindingObserver {
           medicine.isScheduleActiveAt(log.scheduledAt);
     }).toList(growable: false);
     final Set<String> activeSnoozeDoseIds = activeSnoozes
-        .map((DoseLog log) =>
-            log.doseId ?? doseScheduleId(log.medicineId, log.scheduledAt))
+        .map(
+          (DoseLog log) =>
+              log.doseId ?? doseScheduleId(log.medicineId, log.scheduledAt),
+        )
         .toSet();
 
     final List<MedicineSchedule> schedules = <MedicineSchedule>[];

@@ -92,19 +92,19 @@ class _AlarmSnoozeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: double.infinity,
-    height: AppSizes.buttonHeight,
-    child: OutlinedButton.icon(
-      onPressed: onPressed,
-      icon: const Icon(Icons.schedule),
-      label: Text(label),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.surface,
-        side: const BorderSide(color: AppColors.surface),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
+        width: double.infinity,
+        height: AppSizes.buttonHeight,
+        child: OutlinedButton.icon(
+          onPressed: onPressed,
+          icon: const Icon(Icons.schedule),
+          label: Text(label),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.surface,
+            side: const BorderSide(color: AppColors.surface),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }

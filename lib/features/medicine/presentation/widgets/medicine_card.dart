@@ -152,9 +152,9 @@ class _MedicinePhotoPlaceholder extends StatelessWidget {
   const _MedicinePhotoPlaceholder();
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
+  Widget build(BuildContext context) => const ColoredBox(
         color: AppColors.primaryTint,
-        child: const Center(
+        child: Center(
           child: Icon(
             Icons.medication_outlined,
             size: AppSizes.medicineThumbIcon,

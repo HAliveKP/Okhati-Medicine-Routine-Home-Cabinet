@@ -35,25 +35,25 @@ class AppButton extends StatelessWidget {
       BorderSide border,
     ) = switch (variant) {
       AppButtonVariant.primary => (
-        AppColors.primary,
-        AppColors.surface,
-        BorderSide.none,
-      ),
+          AppColors.primary,
+          AppColors.surface,
+          BorderSide.none,
+        ),
       AppButtonVariant.secondary => (
-        AppColors.primaryTint,
-        AppColors.primary,
-        BorderSide.none,
-      ),
+          AppColors.primaryTint,
+          AppColors.primary,
+          BorderSide.none,
+        ),
       AppButtonVariant.danger => (
-        AppColors.statusExpiring,
-        AppColors.surface,
-        BorderSide.none,
-      ),
+          AppColors.statusExpiring,
+          AppColors.surface,
+          BorderSide.none,
+        ),
       AppButtonVariant.outline => (
-        Colors.transparent,
-        AppColors.primary,
-        const BorderSide(color: AppColors.primary, width: 1.5),
-      ),
+          Colors.transparent,
+          AppColors.primary,
+          const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
     };
 
     final Widget label = Row(
@@ -77,7 +77,8 @@ class AppButton extends StatelessWidget {
     );
     final bool highContrast =
         Theme.of(context).colorScheme.primary == AppColors.textPrimary;
-    final bool clayPrimary = variant == AppButtonVariant.primary && !highContrast;
+    final bool clayPrimary =
+        variant == AppButtonVariant.primary && !highContrast;
 
     return Opacity(
       opacity: enabled ? 1 : 0.5,
