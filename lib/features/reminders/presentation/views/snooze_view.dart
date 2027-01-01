@@ -110,9 +110,8 @@ class _SnoozeViewState extends ConsumerState<SnoozeView> {
         _request?.notificationTitle?.trim().isNotEmpty == true
             ? _request!.notificationTitle!.trim()
             : l10n.alarmMedicine;
-    final String scheduledTime = _request != null
-        ? _formatTime(_request!.scheduledAt)
-        : l10n.alarmTime;
+    final String scheduledTime =
+        _request != null ? _formatTime(_request!.scheduledAt) : l10n.alarmTime;
 
     return Scaffold(
       backgroundColor: AppColors.textPrimary,

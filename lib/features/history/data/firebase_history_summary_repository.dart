@@ -30,13 +30,13 @@ class FirebaseHistorySummaryRepository implements HistoryRepository {
 
   @override
   Future<List<HistoryEntry>> listEntries({int pageCount = 1}) async {
-    final String? profileId = auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
+    final String? profileId =
+        auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
     if (profileId == null) return const <HistoryEntry>[];
     final DateTime now = clock.now();
     final DateTime today = DateTime(now.year, now.month, now.day);
     // Each page covers 30 days; pageCount=1 gives 30 days, pageCount=2 gives 60…
-    final DateTime startDate =
-        today.subtract(Duration(days: 30 * pageCount));
+    final DateTime startDate = today.subtract(Duration(days: 30 * pageCount));
     final List<DoseLog> logs = await doseHistoryRepository.getDoseLogs(
       profileId,
       startDate,
@@ -62,7 +62,8 @@ class FirebaseHistorySummaryRepository implements HistoryRepository {
 
   @override
   Future<WeeklyStats> loadWeeklyStats() async {
-    final String? profileId = auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
+    final String? profileId =
+        auth.currentUser == null ? null : profile?.id ?? auth.currentUser!.uid;
     if (profileId == null) {
       return const WeeklyStats(
         takenPercent: 0,
@@ -88,15 +89,19 @@ class FirebaseHistorySummaryRepository implements HistoryRepository {
         countedLogs.where((log) => log.status == DoseStatus.taken).length;
     final List<Medicine> medicines = await medicineRepository.listMedicines();
     final MedicineStats medicineStats = MedicineStats.fromMedicines(medicines);
-    final List<int> dailyTaken = List<int>.generate(7, (index) {
-      final DateTime day = weekStart.add(Duration(days: index));
-      return countedLogs.where((log) {
-        return log.status == DoseStatus.taken &&
-            log.scheduledAt.year == day.year &&
-            log.scheduledAt.month == day.month &&
-            log.scheduledAt.day == day.day;
-      }).length;
-    }, growable: false);
+    final List<int> dailyTaken = List<int>.generate(
+      7,
+      (index) {
+        final DateTime day = weekStart.add(Duration(days: index));
+        return countedLogs.where((log) {
+          return log.status == DoseStatus.taken &&
+              log.scheduledAt.year == day.year &&
+              log.scheduledAt.month == day.month &&
+              log.scheduledAt.day == day.day;
+        }).length;
+      },
+      growable: false,
+    );
 
     return WeeklyStats(
       takenPercent: countedLogs.isEmpty

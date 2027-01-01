@@ -99,9 +99,8 @@ class AppTextField extends StatelessWidget {
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppSizes.cardRadius),
                 borderSide: BorderSide(
-                  color: error == null
-                      ? AppColors.line
-                      : AppColors.statusExpiring,
+                  color:
+                      error == null ? AppColors.line : AppColors.statusExpiring,
                 ),
               ),
               focusedBorder: OutlineInputBorder(

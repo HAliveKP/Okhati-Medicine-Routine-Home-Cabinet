@@ -18,37 +18,46 @@ void main() {
         scheduledAt: DateTime(2026, 5, day),
         status: status,
       );
-  final history = MedicineHistory([
-    log(1, DoseStatus.taken),
-    log(2, DoseStatus.missed),
-    log(3, DoseStatus.skipped),
-    log(4, DoseStatus.snoozed),
-    log(5, DoseStatus.taken, medicine: 'other'),
-  ], 'm');
+  final history = MedicineHistory(
+    [
+      log(1, DoseStatus.taken),
+      log(2, DoseStatus.missed),
+      log(3, DoseStatus.skipped),
+      log(4, DoseStatus.snoozed),
+      log(5, DoseStatus.taken, medicine: 'other'),
+    ],
+    'm',
+  );
 
   test('US35 filters and sorts logs and counts only final statuses', () {
     expect(history.logs.map((e) => e.scheduledAt.day), [3, 2, 1]);
     expect(history.adherence, closeTo(100 / 3, 0.001));
     expect(
-        history.onDay(DateTime(2026, 5, 2)).single.status, DoseStatus.missed);
+      history.onDay(DateTime(2026, 5, 2)).single.status,
+      DoseStatus.missed,
+    );
     expect(MedicineHistory([], 'm').adherence, 0);
   });
 
   testWidgets('US35 displays history and navigates the month heatmap',
       (tester) async {
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        clockProvider.overrideWithValue(FakeClock(DateTime(2026, 5, 10))),
-        medicineHistoryProvider('m').overrideWith((ref) async => history),
-      ],
-      child: const MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          clockProvider.overrideWithValue(FakeClock(DateTime(2026, 5, 10))),
+          medicineHistoryProvider('m').overrideWith((ref) async => history),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
             body: SingleChildScrollView(
-                child: MedicineHistorySection(medicineId: 'm'))),
+              child: MedicineHistorySection(medicineId: 'm'),
+            ),
+          ),
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     expect(find.text('Adherence: 33.3%'), findsOneWidget);
     expect(find.text('Taken'), findsOneWidget);

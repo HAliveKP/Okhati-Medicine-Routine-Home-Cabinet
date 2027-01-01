@@ -25,27 +25,33 @@ class _ManageMembersViewState extends ConsumerState<ManageMembersView> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(action == 'leave'
-            ? l10n.manageLeaveConfirmTitle
-            : action == 'transfer'
-                ? 'Transfer ownership?'
-                : action == 'role'
-                    ? 'Change access role?'
-                    : l10n.manageRemove),
-        content: Text(action == 'leave'
-            ? l10n.manageLeaveConfirmBody
-            : action == 'transfer'
-                ? 'The new owner will manage members. You will become an editor.'
-                : action == 'role'
-                    ? 'This changes the member’s access to shared profiles.'
-                    : 'This member will immediately lose access to the family.'),
+        title: Text(
+          action == 'leave'
+              ? l10n.manageLeaveConfirmTitle
+              : action == 'transfer'
+                  ? 'Transfer ownership?'
+                  : action == 'role'
+                      ? 'Change access role?'
+                      : l10n.manageRemove,
+        ),
+        content: Text(
+          action == 'leave'
+              ? l10n.manageLeaveConfirmBody
+              : action == 'transfer'
+                  ? 'The new owner will manage members. You will become an editor.'
+                  : action == 'role'
+                      ? 'This changes the member’s access to shared profiles.'
+                      : 'This member will immediately lose access to the family.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.commonCancel)),
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.commonCancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Confirm')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirm'),
+          ),
         ],
       ),
     );
@@ -70,7 +76,8 @@ class _ManageMembersViewState extends ConsumerState<ManageMembersView> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-              content: Text('Could not update the family. Please try again.')),
+            content: Text('Could not update the family. Please try again.'),
+          ),
         );
       }
     } finally {
@@ -94,44 +101,55 @@ class _ManageMembersViewState extends ConsumerState<ManageMembersView> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(l10n.manageMembersMembers,
-                  style: Theme.of(context).textTheme.titleSmall),
+              Text(
+                l10n.manageMembersMembers,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
               for (final member in family.members)
                 Card(
                   child: ListTile(
                     leading:
                         const CircleAvatar(child: Icon(Icons.person_outline)),
                     title: Text(member.name),
-                    subtitle: Text(switch (member.role) {
-                      FamilyRole.owner => l10n.familyRoleOwner,
-                      FamilyRole.editor => l10n.familyRoleEditor,
-                      FamilyRole.viewer => l10n.familyRoleViewer,
-                    }),
+                    subtitle: Text(
+                      switch (member.role) {
+                        FamilyRole.owner => l10n.familyRoleOwner,
+                        FamilyRole.editor => l10n.familyRoleEditor,
+                        FamilyRole.viewer => l10n.familyRoleViewer,
+                      },
+                    ),
                     trailing: owner && member.role != FamilyRole.owner
                         ? PopupMenuButton<String>(
                             enabled: !_busy,
                             tooltip: l10n.familyManageMembers,
                             onSelected: (value) {
                               if (value == 'editor' || value == 'viewer') {
-                                _perform('role',
-                                    memberId: member.id, role: value);
+                                _perform(
+                                  'role',
+                                  memberId: member.id,
+                                  role: value,
+                                );
                               } else {
                                 _perform(value, memberId: member.id);
                               }
                             },
                             itemBuilder: (_) => [
                               PopupMenuItem(
-                                  value: 'editor',
-                                  child: Text(l10n.familyRoleEditor)),
+                                value: 'editor',
+                                child: Text(l10n.familyRoleEditor),
+                              ),
                               PopupMenuItem(
-                                  value: 'viewer',
-                                  child: Text(l10n.familyRoleViewer)),
+                                value: 'viewer',
+                                child: Text(l10n.familyRoleViewer),
+                              ),
                               const PopupMenuItem(
-                                  value: 'transfer',
-                                  child: Text('Transfer ownership')),
+                                value: 'transfer',
+                                child: Text('Transfer ownership'),
+                              ),
                               PopupMenuItem(
-                                  value: 'remove',
-                                  child: Text(l10n.manageRemove)),
+                                value: 'remove',
+                                child: Text(l10n.manageRemove),
+                              ),
                             ],
                           )
                         : null,
@@ -140,7 +158,8 @@ class _ManageMembersViewState extends ConsumerState<ManageMembersView> {
               const SizedBox(height: 16),
               if (owner)
                 const Text(
-                    'Transfer ownership to another member before leaving the family.')
+                  'Transfer ownership to another member before leaving the family.',
+                )
               else
                 OutlinedButton.icon(
                   onPressed: _busy ? null : () => _perform('leave'),

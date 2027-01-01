@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:okhati/core/constants/app_assets.dart';
@@ -46,7 +48,11 @@ void main() {
     await pumpWidgetWithL10n(tester, const ComponentGallery());
     await expectLater(
       find.byType(ComponentGallery),
-      matchesGoldenFile('goldens/component_gallery.png'),
+      matchesGoldenFile(
+        Platform.isLinux
+            ? 'goldens/linux/component_gallery.png'
+            : 'goldens/component_gallery.png',
+      ),
     );
   });
 

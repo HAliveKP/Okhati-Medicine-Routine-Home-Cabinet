@@ -91,7 +91,8 @@ class InviteView extends ConsumerWidget {
               child: TextButton.icon(
                 onPressed: () async {
                   await Clipboard.setData(
-                      ClipboardData(text: state.invite!.code));
+                    ClipboardData(text: state.invite!.code),
+                  );
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(l10n.inviteCopied)),

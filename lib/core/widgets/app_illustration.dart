@@ -24,11 +24,11 @@ class AppIllustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppImage(
-    asset: asset,
-    semanticLabel: semanticLabel,
-    excludeFromSemantics: excludeFromSemantics,
-    width: width,
-    height: height,
-    fit: fit,
-  );
+        asset: asset,
+        semanticLabel: semanticLabel,
+        excludeFromSemantics: excludeFromSemantics,
+        width: width,
+        height: height,
+        fit: fit,
+      );
 }

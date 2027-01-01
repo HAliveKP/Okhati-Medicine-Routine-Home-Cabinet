@@ -27,8 +27,11 @@ class _MediGuideViewState extends State<MediGuideView> {
   void _scrollDown() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
-        _scroll.animateTo(_scroll.position.maxScrollExtent,
-            duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+        _scroll.animateTo(
+          _scroll.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
       }
     });
   }
@@ -66,8 +69,8 @@ class _MediGuideViewState extends State<MediGuideView> {
   String _localHelp(String message) {
     final text = message.toLowerCase();
     if (RegExp(
-            r'diagnos|dos(e|age|ing)|symptom|interact|prescri|should i|how much|side effect|overdose|treat|cure|औषधि कति|कति खाने')
-        .hasMatch(text)) {
+      r'diagnos|dos(e|age|ing)|symptom|interact|prescri|should i|how much|side effect|overdose|treat|cure|औषधि कति|कति खाने',
+    ).hasMatch(text)) {
       return 'Please ask a doctor or pharmacist about symptoms, doses and medicine interactions. MediGuide can help with app navigation.';
     }
     if (text.contains('remind') || text.contains('schedule')) {
@@ -90,96 +93,111 @@ class _MediGuideViewState extends State<MediGuideView> {
     return Scaffold(
       appBar: AppBar(title: const Text('MediGuide')),
       body: SafeArea(
-        child: Column(children: [
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.primaryTint,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Row(children: [
-              Icon(Icons.health_and_safety_outlined),
-              SizedBox(width: 10),
-              Expanded(
-                  child: Text(
-                      'Help with Okhati. For medical advice, contact your doctor or pharmacist. Messages may be sent to the assistant service.')),
-            ]),
-          ),
-          Expanded(
-            child: ListView(
-              controller: _scroll,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: EdgeInsets.all(10),
-                    child: Text('What would you like help with today?'),
-                  ),
-                ),
-                if (_messages.isEmpty)
-                  Wrap(spacing: 8, children: [
-                    for (final prompt in const [
-                      'How do I add a medicine?',
-                      'How do I set reminders?',
-                      'Where is my history?',
-                    ])
-                      ActionChip(
-                          label: Text(prompt), onPressed: () => _send(prompt)),
-                  ]),
-                for (final message in _messages)
-                  Align(
-                    alignment: message.user
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
-                    child: Container(
-                      constraints: BoxConstraints(
-                          maxWidth: MediaQuery.sizeOf(context).width * .82),
-                      margin: const EdgeInsets.symmetric(vertical: 6),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color:
-                            message.user ? AppColors.primaryTint : Colors.white,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Text(message.text),
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.primaryTint,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.health_and_safety_outlined),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Help with Okhati. For medical advice, contact your doctor or pharmacist. Messages may be sent to the assistant service.',
                     ),
                   ),
-                if (_sending)
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Text('MediGuide is replying…'),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(children: [
-              Expanded(
-                child: TextField(
-                  controller: _input,
-                  maxLength: 1000,
-                  maxLines: 3,
-                  minLines: 1,
-                  decoration: const InputDecoration(
-                    hintText: 'Ask about Okhati',
-                    counterText: '',
-                    border: OutlineInputBorder(),
+            Expanded(
+              child: ListView(
+                controller: _scroll,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: EdgeInsets.all(10),
+                      child: Text('What would you like help with today?'),
+                    ),
                   ),
-                ),
+                  if (_messages.isEmpty)
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final prompt in const [
+                          'How do I add a medicine?',
+                          'How do I set reminders?',
+                          'Where is my history?',
+                        ])
+                          ActionChip(
+                            label: Text(prompt),
+                            onPressed: () => _send(prompt),
+                          ),
+                      ],
+                    ),
+                  for (final message in _messages)
+                    Align(
+                      alignment: message.user
+                          ? Alignment.centerRight
+                          : Alignment.centerLeft,
+                      child: Container(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.sizeOf(context).width * .82,
+                        ),
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: message.user
+                              ? AppColors.primaryTint
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Text(message.text),
+                      ),
+                    ),
+                  if (_sending)
+                    const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Text('MediGuide is replying…'),
+                    ),
+                ],
               ),
-              const SizedBox(width: 8),
-              IconButton.filled(
-                tooltip: 'Send message',
-                onPressed: _sending ? null : () => _send(_input.text),
-                icon: const Icon(Icons.send),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _input,
+                      maxLength: 1000,
+                      maxLines: 3,
+                      minLines: 1,
+                      decoration: const InputDecoration(
+                        hintText: 'Ask about Okhati',
+                        counterText: '',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    tooltip: 'Send message',
+                    onPressed: _sending ? null : () => _send(_input.text),
+                    icon: const Icon(Icons.send),
+                  ),
+                ],
               ),
-            ]),
-          ),
-        ]),
+            ),
+          ],
+        ),
       ),
     );
   }

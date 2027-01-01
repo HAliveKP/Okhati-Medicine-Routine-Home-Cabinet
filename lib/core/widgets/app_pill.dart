@@ -33,9 +33,8 @@ class AppPill extends StatelessWidget {
       color: background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(999),
-        side: filled
-            ? BorderSide.none
-            : const BorderSide(color: AppColors.line),
+        side:
+            filled ? BorderSide.none : const BorderSide(color: AppColors.line),
       ),
       child: InkWell(
         onTap: onTap,

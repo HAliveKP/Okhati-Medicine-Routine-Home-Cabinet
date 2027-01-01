@@ -1,17 +1,23 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:okhati/features/history/domain/models/dose_log.dart';
 import 'package:okhati/features/history/domain/repositories/dose_history_repository.dart';
 import 'package:okhati/features/history/presentation/history_provider.dart';
 import 'package:okhati/features/history/presentation/history_screen.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:okhati/l10n/app_localizations.dart';
 
 class MockHistoryRepository implements DoseHistoryRepository {
   @override
   Future<List<DoseLog>> getDoseLogs(
-      String profileId, DateTime startDate, DateTime endDate) async {
+    String profileId,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
     return [
       DoseLog(
         id: '1',
@@ -63,15 +69,15 @@ void main() {
           historyRepositoryProvider.overrideWithValue(MockHistoryRepository()),
           activeProfileIdProvider.overrideWith((ref) => 'profile-1'),
         ],
-        child: MaterialApp(
-          localizationsDelegates: const [
+        child: const MaterialApp(
+          localizationsDelegates: [
             AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const HistoryScreen(),
+          home: HistoryScreen(),
         ),
       ),
     );

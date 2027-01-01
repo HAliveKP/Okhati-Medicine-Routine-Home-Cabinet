@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
-import 'package:okhati/l10n/app_localizations.dart';
-import 'package:okhati/features/history/domain/models/dose_log.dart';
-import 'package:okhati/features/history/presentation/history_provider.dart';
-import 'package:okhati/features/history/presentation/widgets/pdf_generator.dart';
+import '../../../l10n/app_localizations.dart';
+import '../domain/models/dose_log.dart';
+import 'history_provider.dart';
+import 'widgets/pdf_generator.dart';
 
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key});
@@ -38,8 +38,14 @@ class HistoryScreen extends ConsumerWidget {
                 ref.read(historyDateRangeProvider.notifier).state =
                     DateRangeState(
                   startDate: pickedRange.start,
-                  endDate: DateTime(pickedRange.end.year, pickedRange.end.month,
-                      pickedRange.end.day, 23, 59, 59),
+                  endDate: DateTime(
+                    pickedRange.end.year,
+                    pickedRange.end.month,
+                    pickedRange.end.day,
+                    23,
+                    59,
+                    59,
+                  ),
                 );
 
                 final repository = ref.read(historyRepositoryProvider);
@@ -47,8 +53,14 @@ class HistoryScreen extends ConsumerWidget {
                 final logs = await repository.getDoseLogs(
                   profileId,
                   pickedRange.start,
-                  DateTime(pickedRange.end.year, pickedRange.end.month,
-                      pickedRange.end.day, 23, 59, 59),
+                  DateTime(
+                    pickedRange.end.year,
+                    pickedRange.end.month,
+                    pickedRange.end.day,
+                    23,
+                    59,
+                    59,
+                  ),
                 );
 
                 final adherence = calculateAdherence(logs);
@@ -114,12 +126,13 @@ class HistoryScreen extends ConsumerWidget {
                           DateRangeState(
                         startDate: pickedRange.start,
                         endDate: DateTime(
-                            pickedRange.end.year,
-                            pickedRange.end.month,
-                            pickedRange.end.day,
-                            23,
-                            59,
-                            59),
+                          pickedRange.end.year,
+                          pickedRange.end.month,
+                          pickedRange.end.day,
+                          23,
+                          59,
+                          59,
+                        ),
                       );
                     }
                   },
@@ -156,14 +169,16 @@ class HistoryScreen extends ConsumerWidget {
                       color: Theme.of(context)
                           .colorScheme
                           .surfaceContainerHighest
-                          .withOpacity(0.5),
+                          .withValues(alpha: 0.5),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
                             '${t.adherenceLabel}: ${adherence.toStringAsFixed(1)}%',
                             style: const TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.bold),
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ],
                       ),
@@ -204,10 +219,11 @@ class HistoryScreen extends ConsumerWidget {
                                       : Colors.red,
                             ),
                             title: Text(log.medicineName),
-                            subtitle: Text(actualStr == null ||
-                                    actualStr == dateStr
-                                ? dateStr
-                                : '$dateStr · ${t.statusTaken}: $actualStr'),
+                            subtitle: Text(
+                              actualStr == null || actualStr == dateStr
+                                  ? dateStr
+                                  : '$dateStr · ${t.statusTaken}: $actualStr',
+                            ),
                             trailing: Text(
                               statusText,
                               style: TextStyle(

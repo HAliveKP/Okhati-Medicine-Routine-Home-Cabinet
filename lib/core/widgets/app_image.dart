@@ -16,9 +16,10 @@ class AppImage extends StatelessWidget {
     this.fit = BoxFit.contain,
     this.borderRadius,
   }) : assert(
-         excludeFromSemantics || (semanticLabel != null && semanticLabel != ''),
-         'Provide a semantic label or exclude the image from semantics.',
-       );
+          excludeFromSemantics ||
+              (semanticLabel != null && semanticLabel != ''),
+          'Provide a semantic label or exclude the image from semantics.',
+        );
 
   final AppAsset asset;
   final String? semanticLabel;

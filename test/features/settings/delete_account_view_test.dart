@@ -81,7 +81,9 @@ Future<void> _confirmAndDelete(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('Given settings, when opening account deletion, then the flow opens', (tester) async {
+  testWidgets(
+      'Given settings, when opening account deletion, then the flow opens',
+      (tester) async {
     final _FakeAccountDeletionRepository repository =
         _FakeAccountDeletionRepository();
     await tester.pumpWidget(
@@ -99,7 +101,9 @@ void main() {
     expect(repository.deleteCalls, 0);
   });
 
-  testWidgets('Given acknowledgement, when confirming twice, then the account is deleted', (
+  testWidgets(
+      'Given acknowledgement, when confirming twice, then the account is deleted',
+      (
     tester,
   ) async {
     final _FakeAccountDeletionRepository repository =

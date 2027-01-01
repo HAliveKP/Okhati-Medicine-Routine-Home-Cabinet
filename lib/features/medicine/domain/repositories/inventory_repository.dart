@@ -1,12 +1,13 @@
 import '../models/medicine.dart';
 
 class InventoryEvent {
-  const InventoryEvent(
-      {required this.action,
-      required this.delta,
-      required this.before,
-      required this.after,
-      required this.at});
+  const InventoryEvent({
+    required this.action,
+    required this.delta,
+    required this.before,
+    required this.after,
+    required this.at,
+  });
   final String action;
   final int delta;
   final int before;

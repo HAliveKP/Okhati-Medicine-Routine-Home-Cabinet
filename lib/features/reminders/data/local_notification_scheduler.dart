@@ -96,7 +96,12 @@ class LocalNotificationScheduler
     String? profileId,
   }) async {
     await cancelMedicine(medicineId);
-    if ((await loadPreferences?.call())?.disabledMedicineIds.contains(medicineId) == true) return;
+    if ((await loadPreferences?.call())
+            ?.disabledMedicineIds
+            .contains(medicineId) ==
+        true) {
+      return;
+    }
     final ids = <int>{};
     for (final date in dates.where((date) => date.isAfter(clock.now()))) {
       final id = stableRegularId(medicineId, date);
@@ -125,7 +130,12 @@ class LocalNotificationScheduler
     required DoseLogRequest request,
     required DateTime snoozedUntil,
   }) async {
-    if ((await loadPreferences?.call())?.disabledMedicineIds.contains(request.medicineId) == true) return;
+    if ((await loadPreferences?.call())
+            ?.disabledMedicineIds
+            .contains(request.medicineId) ==
+        true) {
+      return;
+    }
     if (!snoozedUntil.isAfter(clock.now())) {
       throw ArgumentError.value(snoozedUntil, 'snoozedUntil', 'Must be future');
     }
@@ -160,9 +170,12 @@ class LocalNotificationScheduler
   }) async {
     final labels = await actionLabels?.call() ?? ('Taken', 'Snooze', 'Skip');
     final preferences = await loadPreferences?.call() ?? const AppPreferences();
-    if (payload != null && preferences.disabledMedicineIds.contains(
-      Uri.decodeComponent(payload.split('|').first),
-    )) return;
+    if (payload != null &&
+        preferences.disabledMedicineIds.contains(
+          Uri.decodeComponent(payload.split('|').first),
+        )) {
+      return;
+    }
     await plugin.zonedSchedule(
       id,
       title,
@@ -170,7 +183,8 @@ class LocalNotificationScheduler
       tz.TZDateTime.from(at, tz.local),
       NotificationDetails(
         android: NotificationAppearance.forTime(
-          at, preferences,
+          at,
+          preferences,
           actions: <AndroidNotificationAction>[
             AndroidNotificationAction(
               'taken',

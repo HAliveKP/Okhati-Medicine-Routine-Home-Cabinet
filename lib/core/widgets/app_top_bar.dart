@@ -21,29 +21,29 @@ class AppTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: AppSizes.topBarHeight,
-    child: Row(
-      children: [
-        IconButton(
-          tooltip: backLabel,
-          onPressed: onBack,
-          icon: const Icon(Icons.arrow_back_ios_new),
-          color: AppColors.textPrimary,
-          constraints: const BoxConstraints(
-            minWidth: AppSizes.minTouch,
-            minHeight: AppSizes.minTouch,
-          ),
+        height: AppSizes.topBarHeight,
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: backLabel,
+              onPressed: onBack,
+              icon: const Icon(Icons.arrow_back_ios_new),
+              color: AppColors.textPrimary,
+              constraints: const BoxConstraints(
+                minWidth: AppSizes.minTouch,
+                minHeight: AppSizes.minTouch,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.heading,
+              ),
+            ),
+            ...actions,
+          ],
         ),
-        Expanded(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.heading,
-          ),
-        ),
-        ...actions,
-      ],
-    ),
-  );
+      );
 }

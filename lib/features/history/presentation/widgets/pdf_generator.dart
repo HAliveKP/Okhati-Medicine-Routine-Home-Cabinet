@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:okhati/features/history/domain/models/dose_log.dart';
+import '../../domain/models/dose_log.dart';
 
 Future<Uint8List> generateDoseHistoryPdf({
   required String profileName,
@@ -47,11 +47,16 @@ Future<Uint8List> generateDoseHistoryPdf({
             children: [
               pw.Text(
                 titleText,
-                style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: PdfColors.teal800),
+                style: const pw.TextStyle(
+                  fontSize: 22,
+                  fontWeight: pw.FontWeight.bold,
+                  color: PdfColors.teal800,
+                ),
               ),
               pw.Text(
                 'Okhati',
-                style: pw.TextStyle(fontSize: 16, color: PdfColors.grey700),
+                style:
+                    const pw.TextStyle(fontSize: 16, color: PdfColors.grey700),
               ),
             ],
           ),
@@ -70,21 +75,32 @@ Future<Uint8List> generateDoseHistoryPdf({
             children: [
               pw.Row(
                 children: [
-                  pw.Text('$profileLabel: ', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                  pw.Text(
+                    '$profileLabel: ',
+                    style: const pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                  ),
                   pw.Text(profileName),
                 ],
               ),
               pw.SizedBox(height: 4),
               pw.Row(
                 children: [
-                  pw.Text('$dateRangeLabel: ', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-                  pw.Text('${dateFormat.format(startDate)} to ${dateFormat.format(endDate)}'),
+                  pw.Text(
+                    '$dateRangeLabel: ',
+                    style: const pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                  ),
+                  pw.Text(
+                    '${dateFormat.format(startDate)} to ${dateFormat.format(endDate)}',
+                  ),
                 ],
               ),
               pw.SizedBox(height: 4),
               pw.Row(
                 children: [
-                  pw.Text('$adherenceLabel: ', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                  pw.Text(
+                    '$adherenceLabel: ',
+                    style: const pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                  ),
                   pw.Text('${adherencePercentage.toStringAsFixed(1)}%'),
                 ],
               ),
@@ -101,8 +117,13 @@ Future<Uint8List> generateDoseHistoryPdf({
                   child: pw.Text('No logs available for this range.'),
                 ),
               )
-            : pw.Table.fromTextArray(
-                headers: [tableDateHeader, tableTimeHeader, tableMedicineHeader, tableStatusHeader],
+            : pw.TableHelper.fromTextArray(
+                headers: [
+                  tableDateHeader,
+                  tableTimeHeader,
+                  tableMedicineHeader,
+                  tableStatusHeader,
+                ],
                 data: logs.map((log) {
                   return [
                     dateFormat.format(log.scheduledAt),
@@ -111,9 +132,20 @@ Future<Uint8List> generateDoseHistoryPdf({
                     statusLabels[log.status] ?? log.status.name,
                   ];
                 }).toList(),
-                headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-                headerDecoration: const pw.BoxDecoration(color: PdfColors.teal700),
-                rowDecoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: PdfColors.grey300, width: 0.5))),
+                headerStyle: const pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  color: PdfColors.white,
+                ),
+                headerDecoration:
+                    const pw.BoxDecoration(color: PdfColors.teal700),
+                rowDecoration: const pw.BoxDecoration(
+                  border: pw.Border(
+                    bottom: pw.BorderSide(
+                      color: PdfColors.grey300,
+                      width: 0.5,
+                    ),
+                  ),
+                ),
                 cellAlignment: pw.Alignment.centerLeft,
                 cellPadding: const pw.EdgeInsets.all(6),
               ),

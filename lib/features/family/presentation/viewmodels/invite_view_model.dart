@@ -76,4 +76,5 @@ class InviteViewModel extends StateNotifier<InviteState> {
 
 final inviteViewModelProvider =
     StateNotifierProvider<InviteViewModel, InviteState>(
-        (ref) => InviteViewModel(ref.watch(inviteRepositoryProvider)));
+  (ref) => InviteViewModel(ref.watch(inviteRepositoryProvider)),
+);

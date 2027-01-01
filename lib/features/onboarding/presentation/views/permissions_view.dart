@@ -21,60 +21,74 @@ class PermissionsView extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: LayoutBuilder(builder: (context, constraints) {
-          final compact = constraints.maxHeight < 720;
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.pageInset,
-              AppSpacing.s,
-              AppSpacing.pageInset,
-              AppSpacing.l,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.permissionsTitle,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compact = constraints.maxHeight < 720;
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pageInset,
+                AppSpacing.s,
+                AppSpacing.pageInset,
+                AppSpacing.l,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.permissionsTitle,
                     textAlign: TextAlign.start,
-                    style: AppTypography.headingLarge),
-                const SizedBox(height: AppSpacing.s),
-                Text(l10n.permissionsSubtitle,
+                    style: AppTypography.headingLarge,
+                  ),
+                  const SizedBox(height: AppSpacing.s),
+                  Text(
+                    l10n.permissionsSubtitle,
                     textAlign: TextAlign.start,
                     style: AppTypography.body
-                        .copyWith(color: AppColors.textSecondary)),
-                SizedBox(height: compact ? AppSpacing.m : AppSpacing.l),
-                _PermissionTile(
+                        .copyWith(color: AppColors.textSecondary),
+                  ),
+                  SizedBox(height: compact ? AppSpacing.m : AppSpacing.l),
+                  _PermissionTile(
                     icon: Icons.notifications_none,
                     title: l10n.permissionsNotifications,
-                    body: l10n.permissionsNotificationsBody),
-                const SizedBox(height: AppSpacing.s),
-                _PermissionTile(
+                    body: l10n.permissionsNotificationsBody,
+                  ),
+                  const SizedBox(height: AppSpacing.s),
+                  _PermissionTile(
                     icon: Icons.alarm,
                     title: l10n.permissionsAlarms,
-                    body: l10n.permissionsAlarmsBody),
-                const SizedBox(height: AppSpacing.s),
-                _PermissionTile(
+                    body: l10n.permissionsAlarmsBody,
+                  ),
+                  const SizedBox(height: AppSpacing.s),
+                  _PermissionTile(
                     icon: Icons.camera_alt_outlined,
                     title: l10n.permissionsCamera,
-                    body: l10n.permissionsCameraBody),
-                SizedBox(height: compact ? AppSpacing.m : AppSpacing.l),
-                AppButton(
+                    body: l10n.permissionsCameraBody,
+                  ),
+                  SizedBox(height: compact ? AppSpacing.m : AppSpacing.l),
+                  AppButton(
                     text: l10n.permissionsAllowContinue,
-                    onPressed: () => _allowNotifications(context, ref, l10n)),
-                const SizedBox(height: AppSpacing.s),
-                AppButton(
+                    onPressed: () => _allowNotifications(context, ref, l10n),
+                  ),
+                  const SizedBox(height: AppSpacing.s),
+                  AppButton(
                     text: l10n.permissionsNotNow,
                     variant: AppButtonVariant.secondary,
-                    onPressed: () => _finish(context, ref)),
-              ],
-            ),
-          );
-        }),
+                    onPressed: () => _finish(context, ref),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 
   Future<void> _allowNotifications(
-      BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
     try {
       final bool granted = await ref
               .read(medicineReminderSyncControllerProvider)
@@ -108,8 +122,11 @@ class PermissionsView extends ConsumerWidget {
 }
 
 class _PermissionTile extends StatelessWidget {
-  const _PermissionTile(
-      {required this.icon, required this.title, required this.body});
+  const _PermissionTile({
+    required this.icon,
+    required this.title,
+    required this.body,
+  });
   final IconData icon;
   final String title;
   final String body;
@@ -123,23 +140,30 @@ class _PermissionTile extends StatelessWidget {
           border: Border.all(color: AppColors.line),
           borderRadius: BorderRadius.circular(AppSizes.entryCardRadius),
         ),
-        child: Row(children: [
-          Container(
+        child: Row(
+          children: [
+            Container(
               width: 48,
               height: 48,
               decoration: const BoxDecoration(
-                  color: AppColors.primaryTint, shape: BoxShape.circle),
-              child: Icon(icon, color: AppColors.primary)),
-          const SizedBox(width: AppSpacing.m),
-          Expanded(
+                color: AppColors.primaryTint,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: AppColors.primary),
+            ),
+            const SizedBox(width: AppSpacing.m),
+            Expanded(
               child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                Text(title, style: AppTypography.title),
-                const SizedBox(height: AppSpacing.xs),
-                Text(body, style: AppTypography.body),
-              ])),
-        ]),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(title, style: AppTypography.title),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(body, style: AppTypography.body),
+                ],
+              ),
+            ),
+          ],
+        ),
       );
 }

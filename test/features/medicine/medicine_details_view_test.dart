@@ -28,7 +28,8 @@ void main() {
       overrides: <Override>[
         medicineRepositoryProvider.overrideWithValue(repository),
         clockProvider.overrideWithValue(clock),
-        notificationSchedulerProvider.overrideWithValue(FakeNotificationScheduler()),
+        notificationSchedulerProvider
+            .overrideWithValue(FakeNotificationScheduler()),
       ],
       child: MaterialApp(
         locale: locale,
@@ -92,7 +93,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final action = find.text('Mark dose as taken');
-    await tester.scrollUntilVisible(action, 300, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(
+      action,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.ensureVisible(action);
     await tester.pumpAndSettle();
     await tester.tap(action);

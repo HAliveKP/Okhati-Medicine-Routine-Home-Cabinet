@@ -52,8 +52,11 @@ class MedicinePackageParser {
         .where((line) => line.isNotEmpty)
         .toList();
     String? field(String labels) {
-      final pattern = RegExp('^(?:$labels)(?:\\s*[:：=]\\s*|\\s+)(.+)\$',
-          caseSensitive: false, unicode: true);
+      final pattern = RegExp(
+        '^(?:$labels)(?:\\s*[:：=]\\s*|\\s+)(.+)\$',
+        caseSensitive: false,
+        unicode: true,
+      );
       for (final line in lines) {
         final match = pattern.firstMatch(line);
         if (match != null) return match.group(1)!.trim();
@@ -61,11 +64,13 @@ class MedicinePackageParser {
       return null;
     }
 
-    final usable = lines.where((line) => !RegExp(
-          r'^(?:mfg|mfd|manufactur\w*|batch|lot|निर्माण|उत्पादन)',
-          caseSensitive: false,
-          unicode: true,
-        ).hasMatch(line));
+    final usable = lines.where(
+      (line) => !RegExp(
+        r'^(?:mfg|mfd|manufactur\w*|batch|lot|निर्माण|उत्पादन)',
+        caseSensitive: false,
+        unicode: true,
+      ).hasMatch(line),
+    );
     final strengths = <String, String>{};
     for (final match in _strengthPattern.allMatches(
       field(_strength) ?? usable.join(' '),
@@ -77,9 +82,10 @@ class MedicinePackageParser {
     final formText = (field(_form) ?? usable.join(' ')).toLowerCase();
     final forms = <String>{};
     for (final entry in _forms.entries) {
-      if (RegExp('(?:^|\\s)${RegExp.escape(entry.key)}(?:\$|\\s|[.,])',
-              unicode: true)
-          .hasMatch(formText)) {
+      if (RegExp(
+        '(?:^|\\s)${RegExp.escape(entry.key)}(?:\$|\\s|[.,])',
+        unicode: true,
+      ).hasMatch(formText)) {
         forms.add(entry.value);
       }
     }
@@ -144,6 +150,10 @@ class MedicinePackageParser {
     return DateTime(year, month, day ?? lastDay);
   }
 
-  String _digits(String text) => String.fromCharCodes(text.runes.map(
-      (rune) => rune >= 0x0966 && rune <= 0x096F ? rune - 0x0966 + 48 : rune));
+  String _digits(String text) => String.fromCharCodes(
+        text.runes.map(
+          (rune) =>
+              rune >= 0x0966 && rune <= 0x096F ? rune - 0x0966 + 48 : rune,
+        ),
+      );
 }

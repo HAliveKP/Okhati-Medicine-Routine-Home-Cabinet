@@ -35,23 +35,25 @@ class FirebaseFamilyLiveRepository implements FamilyLiveRepository {
             .doc(rawFamilyId)
             .collection('members')
             .snapshots()
-            .map((QuerySnapshot<Map<String, dynamic>> snapshot) =>
-                snapshot.docs.map((doc) {
-                  final Map<String, dynamic> data = doc.data();
-                  final String roleName = data['role'] as String? ?? 'viewer';
-                  final FamilyRole role = FamilyRole.values.firstWhere(
-                    (FamilyRole value) => value.name == roleName,
-                    orElse: () => FamilyRole.viewer,
-                  );
-                  return FamilyProfile(
-                    id: doc.id,
-                    name: (data['displayName'] as String?)?.trim().isNotEmpty ==
-                            true
-                        ? (data['displayName'] as String).trim()
-                        : 'Okhati member',
-                    role: role,
-                  );
-                }).toList(growable: false));
+            .map(
+              (QuerySnapshot<Map<String, dynamic>> snapshot) =>
+                  snapshot.docs.map((doc) {
+                final Map<String, dynamic> data = doc.data();
+                final String roleName = data['role'] as String? ?? 'viewer';
+                final FamilyRole role = FamilyRole.values.firstWhere(
+                  (FamilyRole value) => value.name == roleName,
+                  orElse: () => FamilyRole.viewer,
+                );
+                return FamilyProfile(
+                  id: doc.id,
+                  name: (data['displayName'] as String?)?.trim().isNotEmpty ==
+                          true
+                      ? (data['displayName'] as String).trim()
+                      : 'Okhati member',
+                  role: role,
+                );
+              }).toList(growable: false),
+            );
       },
     );
   }
@@ -82,7 +84,12 @@ class FirebaseFamilyLiveRepository implements FamilyLiveRepository {
           (QuerySnapshot<Map<String, dynamic>> snapshot) {
             medicinesSnapshot = snapshot;
             _emitToday(
-                controller, medicinesSnapshot, logsSnapshot, start, _now());
+              controller,
+              medicinesSnapshot,
+              logsSnapshot,
+              start,
+              _now(),
+            );
           },
           onError: controller.addError,
         );
@@ -90,14 +97,24 @@ class FirebaseFamilyLiveRepository implements FamilyLiveRepository {
           (QuerySnapshot<Map<String, dynamic>> snapshot) {
             logsSnapshot = snapshot;
             _emitToday(
-                controller, medicinesSnapshot, logsSnapshot, start, _now());
+              controller,
+              medicinesSnapshot,
+              logsSnapshot,
+              start,
+              _now(),
+            );
           },
           onError: controller.addError,
         );
         statusRefresh = Timer.periodic(
           const Duration(minutes: 1),
           (_) => _emitToday(
-              controller, medicinesSnapshot, logsSnapshot, start, _now()),
+            controller,
+            medicinesSnapshot,
+            logsSnapshot,
+            start,
+            _now(),
+          ),
         );
       },
       onCancel: () async {
@@ -143,10 +160,13 @@ class FirebaseFamilyLiveRepository implements FamilyLiveRepository {
               .toList(growable: false);
       final DateTime? courseStart = _readDate(medicine['courseStartDate']);
       final DateTime? courseEnd = _readDate(medicine['courseEndDate']);
-      if (courseStart != null && _dayOnly(day).isBefore(_dayOnly(courseStart)))
+      if (courseStart != null &&
+          _dayOnly(day).isBefore(_dayOnly(courseStart))) {
         continue;
-      if (courseEnd != null && _dayOnly(day).isAfter(_dayOnly(courseEnd)))
+      }
+      if (courseEnd != null && _dayOnly(day).isAfter(_dayOnly(courseEnd))) {
         continue;
+      }
       if (weekdays.isNotEmpty && !weekdays.contains(day.weekday - 1)) continue;
       final List<String> times =
           (medicine['reminderTimes'] as List<dynamic>? ?? const [])
@@ -158,8 +178,9 @@ class FirebaseFamilyLiveRepository implements FamilyLiveRepository {
         if (pieces.length != 2) continue;
         final int? hour = int.tryParse(pieces[0]);
         final int? minute = int.tryParse(pieces[1]);
-        if (hour == null || minute == null || hour > 23 || minute > 59)
+        if (hour == null || minute == null || hour > 23 || minute > 59) {
           continue;
+        }
         final DateTime scheduledAt =
             DateTime(day.year, day.month, day.day, hour, minute);
         final String doseId = _doseId(medicineDoc.id, scheduledAt);
@@ -176,23 +197,28 @@ class FirebaseFamilyLiveRepository implements FamilyLiveRepository {
                   ? MemberDoseStatus.missed
                   : MemberDoseStatus.pending,
         };
-        doses.add(MemberDose(
-          id: doseId,
-          medicineId: medicineDoc.id,
-          medicineName: medicine['name'] as String? ?? '',
-          strength: medicine['strength'] as String? ?? '',
-          scheduledAt: scheduledAt,
-          status: doseStatus,
-        ));
+        doses.add(
+          MemberDose(
+            id: doseId,
+            medicineId: medicineDoc.id,
+            medicineName: medicine['name'] as String? ?? '',
+            strength: medicine['strength'] as String? ?? '',
+            scheduledAt: scheduledAt,
+            status: doseStatus,
+          ),
+        );
       }
     }
     doses.sort(
-        (MemberDose a, MemberDose b) => a.scheduledAt.compareTo(b.scheduledAt));
-    controller.add(MemberTodaySnapshot(
-      doses: List<MemberDose>.unmodifiable(doses),
-      isFromCache: medicinesSnapshot.metadata.isFromCache ||
-          logsSnapshot.metadata.isFromCache,
-    ));
+      (MemberDose a, MemberDose b) => a.scheduledAt.compareTo(b.scheduledAt),
+    );
+    controller.add(
+      MemberTodaySnapshot(
+        doses: List<MemberDose>.unmodifiable(doses),
+        isFromCache: medicinesSnapshot.metadata.isFromCache ||
+            logsSnapshot.metadata.isFromCache,
+      ),
+    );
   }
 
   String _doseId(String medicineId, DateTime at) =>

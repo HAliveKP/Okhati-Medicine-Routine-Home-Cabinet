@@ -16,9 +16,12 @@ final familyMessengerKey = GlobalKey<ScaffoldMessengerState>();
 /// Push registration is scoped to the current signed-in account.
 final familyMessagingProvider = Provider<void>((ref) {
   final uid = ref.watch(authUserProvider).valueOrNull?.uid;
-  if (uid == null || kIsWeb ||
+  if (uid == null ||
+      kIsWeb ||
       (defaultTargetPlatform != TargetPlatform.android &&
-       defaultTargetPlatform != TargetPlatform.iOS)) return;
+          defaultTargetPlatform != TargetPlatform.iOS)) {
+    return;
+  }
   final messaging = FirebaseMessaging.instance;
   StreamSubscription<String>? tokenSubscription;
   StreamSubscription<RemoteMessage>? foreground;
@@ -26,17 +29,28 @@ final familyMessagingProvider = Provider<void>((ref) {
   bool disposed = false;
 
   Future<void> register(String token) async {
-    if (disposed || FirebaseAuth.instance.currentUser?.uid != uid || token.contains('/')) return;
-    await FirebaseFirestore.instance.collection('users').doc(uid)
-        .collection('pushTokens').doc(token)
+    if (disposed ||
+        FirebaseAuth.instance.currentUser?.uid != uid ||
+        token.contains('/')) {
+      return;
+    }
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('pushTokens')
+        .doc(token)
         .set({'token': token, 'updatedAt': FieldValue.serverTimestamp()});
   }
 
   Future<void> start() async {
     try {
       final settings = await messaging.getNotificationSettings();
-      if (disposed || (settings.authorizationStatus != AuthorizationStatus.authorized &&
-          settings.authorizationStatus != AuthorizationStatus.provisional)) return;
+      if (disposed ||
+          (settings.authorizationStatus != AuthorizationStatus.authorized &&
+              settings.authorizationStatus !=
+                  AuthorizationStatus.provisional)) {
+        return;
+      }
       final token = await messaging.getToken();
       if (token != null) await register(token);
       if (disposed) return;
@@ -48,12 +62,18 @@ final familyMessagingProvider = Provider<void>((ref) {
           ref.read(appRouterProvider).go(AppRoutes.familyAlerts);
         }
       }
+
       foreground = FirebaseMessaging.onMessage.listen((message) {
         if (message.data['type'] != 'family_alert') return;
-        familyMessengerKey.currentState?.showSnackBar(SnackBar(
-          content: Text(message.notification?.body ?? 'A family alert is available.'),
-          action: SnackBarAction(label: 'View', onPressed: () => open(message)),
-        ));
+        familyMessengerKey.currentState?.showSnackBar(
+          SnackBar(
+            content: Text(
+              message.notification?.body ?? 'A family alert is available.',
+            ),
+            action:
+                SnackBarAction(label: 'View', onPressed: () => open(message)),
+          ),
+        );
       });
       opened = FirebaseMessaging.onMessageOpenedApp.listen(open);
       final initial = await messaging.getInitialMessage();
@@ -62,6 +82,7 @@ final familyMessagingProvider = Provider<void>((ref) {
       // Messaging is optional on devices without a configured push service.
     }
   }
+
   unawaited(start());
   ref.onDispose(() {
     disposed = true;
@@ -73,18 +94,28 @@ final familyMessagingProvider = Provider<void>((ref) {
 
 /// Remove this device's token while the user is still authenticated.
 Future<void> unregisterFamilyPushToken() async {
-  if (kIsWeb || (defaultTargetPlatform != TargetPlatform.android &&
-      defaultTargetPlatform != TargetPlatform.iOS)) return;
+  if (kIsWeb ||
+      (defaultTargetPlatform != TargetPlatform.android &&
+          defaultTargetPlatform != TargetPlatform.iOS)) {
+    return;
+  }
   try {
     final uid = FirebaseAuth.instance.currentUser?.uid;
-    final token = await FirebaseMessaging.instance.getToken()
+    final token = await FirebaseMessaging.instance
+        .getToken()
         .timeout(const Duration(seconds: 3));
     if (uid != null && token != null && !token.contains('/')) {
-      await FirebaseFirestore.instance.collection('users').doc(uid)
-          .collection('pushTokens').doc(token).delete()
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .collection('pushTokens')
+          .doc(token)
+          .delete()
           .timeout(const Duration(seconds: 3));
     }
-    await FirebaseMessaging.instance.deleteToken().timeout(const Duration(seconds: 3));
+    await FirebaseMessaging.instance
+        .deleteToken()
+        .timeout(const Duration(seconds: 3));
   } catch (_) {
     // Sign-out must still work if the push service is unavailable.
   }

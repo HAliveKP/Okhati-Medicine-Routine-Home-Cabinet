@@ -92,38 +92,47 @@ class MockMedicineRepository
       ),
     );
     _events.putIfAbsent(id, () => <InventoryEvent>[]).insert(
-        0,
-        InventoryEvent(
+          0,
+          InventoryEvent(
             action: 'dose_taken',
             delta: -1,
             before: m.quantity,
             after: m.quantity - 1,
-            at: _clock.now()));
+            at: _clock.now(),
+          ),
+        );
     _controller.add(_medicines.values.toList());
   }
 
   @override
-  Future<Medicine> restock(String medicineId, int amount,
-      {String? note}) async {
+  Future<Medicine> restock(
+    String medicineId,
+    int amount, {
+    String? note,
+  }) async {
     if (amount <= 0) throw ArgumentError.value(amount, 'amount');
     final m = _medicines[medicineId];
     if (m == null) throw StateError('Medicine not found: $medicineId');
     final updated = m.copyWith(
+      quantity: m.quantity + amount,
+      status: statusFor(
         quantity: m.quantity + amount,
-        status: statusFor(
-            quantity: m.quantity + amount,
-            expiryDate: m.expiryDate,
-            now: _clock.now(),
-            alertAt: m.alertAt));
+        expiryDate: m.expiryDate,
+        now: _clock.now(),
+        alertAt: m.alertAt,
+      ),
+    );
     _medicines[medicineId] = updated;
     _events.putIfAbsent(medicineId, () => <InventoryEvent>[]).insert(
-        0,
-        InventoryEvent(
+          0,
+          InventoryEvent(
             action: 'restock',
             delta: amount,
             before: m.quantity,
             after: updated.quantity,
-            at: _clock.now()));
+            at: _clock.now(),
+          ),
+        );
     _controller.add(_medicines.values.toList());
     return updated;
   }
@@ -156,10 +165,11 @@ class MockMedicineRepository
   Future<void> addMedicine(Medicine medicine) async {
     _medicines[medicine.id] = medicine.copyWith(
       status: statusFor(
-          quantity: medicine.quantity,
-          expiryDate: medicine.expiryDate,
-          now: _clock.now(),
-          alertAt: medicine.alertAt),
+        quantity: medicine.quantity,
+        expiryDate: medicine.expiryDate,
+        now: _clock.now(),
+        alertAt: medicine.alertAt,
+      ),
     );
     _controller.add(_medicines.values.toList());
   }

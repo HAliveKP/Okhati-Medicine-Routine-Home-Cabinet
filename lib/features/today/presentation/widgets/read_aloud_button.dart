@@ -31,14 +31,19 @@ class _ReadAloudButtonState extends ConsumerState<ReadAloudButton> {
         throw StateError('Speech language unavailable');
       }
       await _speech.setLanguage(language);
-      final text = widget.doses.map((dose) =>
-          '${dose.timeLabel}. ${dose.medicineName}. ${dose.strength}. ${dose.doseLabel}.')
+      final text = widget.doses
+          .map(
+            (dose) =>
+                '${dose.timeLabel}. ${dose.medicineName}. ${dose.strength}. ${dose.doseLabel}.',
+          )
           .join(' ');
       await _speech.speak(text);
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.commonErrorBody)),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l.commonErrorBody)),
+        );
+      }
     } finally {
       if (mounted) setState(() => _starting = false);
     }

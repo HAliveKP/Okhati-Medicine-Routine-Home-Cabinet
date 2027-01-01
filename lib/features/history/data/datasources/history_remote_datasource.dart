@@ -13,8 +13,11 @@ class HistoryRemoteDatasource {
 
   final ManagedProfile? profile;
 
-  HistoryRemoteDatasource({FirebaseFirestore? firestore, FirebaseAuth? auth, this.profile})
-      : firestore = firestore ?? FirebaseFirestore.instance,
+  HistoryRemoteDatasource({
+    FirebaseFirestore? firestore,
+    FirebaseAuth? auth,
+    this.profile,
+  })  : firestore = firestore ?? FirebaseFirestore.instance,
         auth = auth ?? FirebaseAuth.instance;
 
   String? get _uid => auth.currentUser?.uid;
@@ -23,7 +26,10 @@ class HistoryRemoteDatasource {
       RoutinePaths(firestore, profile).root(uid).collection('doseLogs');
 
   Future<List<DoseLog>> getDoseLogs(
-      String profileId, DateTime startDate, DateTime endDate) async {
+    String profileId,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
     final uid = _uid;
     if (uid == null) return const <DoseLog>[];
     final snapshot = await _logs(uid)
@@ -64,7 +70,8 @@ class HistoryRemoteDatasource {
       throw StateError('Sign in to record a dose.');
     }
     final logRef = _logs(uid).doc(_documentId(doseId));
-    final medicineRef = RoutinePaths(firestore, profile).root(uid)
+    final medicineRef = RoutinePaths(firestore, profile)
+        .root(uid)
         .collection('medicines')
         .doc(medicineId);
     return firestore.runTransaction<bool>((transaction) async {
@@ -144,10 +151,12 @@ class HistoryRemoteDatasource {
       }
       final before = (medicine['quantity'] as num?)?.toInt() ?? 0;
       final amount = (log?['doseAmount'] as num?)?.toInt() ??
-          (medicine['doseAmount'] as num?)?.toInt() ?? 1;
+          (medicine['doseAmount'] as num?)?.toInt() ??
+          1;
       final after = before + amount;
       final expiryRaw = medicine['expiryDate'];
-      final expiry = expiryRaw is Timestamp ? expiryRaw.toDate() : DateTime.now();
+      final expiry =
+          expiryRaw is Timestamp ? expiryRaw.toDate() : DateTime.now();
       transaction.update(medicineRef, {
         'quantity': after,
         'status': statusFor(

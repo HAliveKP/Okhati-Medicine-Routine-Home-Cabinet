@@ -88,36 +88,46 @@ class TodayDoseContent extends StatelessWidget {
                   color: AppColors.primaryTint,
                   borderRadius: BorderRadius.circular(24),
                 ),
-                child: Column(children: [
-                  Image.asset('assets/illustrations/onboarding_dose.png',
-                      height: 116, fit: BoxFit.contain),
-                  const SizedBox(height: 8),
-                  Text(l10n.todayEmptyTitle,
+                child: Column(
+                  children: [
+                    Image.asset(
+                      'assets/illustrations/onboarding_dose.png',
+                      height: 116,
+                      fit: BoxFit.contain,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.todayEmptyTitle,
                       style: Theme.of(context).textTheme.titleLarge,
-                      textAlign: TextAlign.center),
-                  const SizedBox(height: 8),
-                  Text(l10n.todayEmptyBody, textAlign: TextAlign.center),
-                  const SizedBox(height: 16),
-                  SizedBox(
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(l10n.todayEmptyBody, textAlign: TextAlign.center),
+                    const SizedBox(height: 16),
+                    SizedBox(
                       width: double.infinity,
                       child: FilledButton.icon(
                         onPressed: () => context.push(AppRoutes.scan),
                         icon: const Icon(Icons.photo_camera_outlined),
                         label: Text(l10n.todayScan),
-                      )),
-                  const SizedBox(height: 8),
-                  SizedBox(
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
                       width: double.infinity,
                       child: OutlinedButton(
                         onPressed: () => context.push(AppRoutes.addMedicine),
                         child: Text(l10n.todayAdd),
-                      )),
-                ]),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               CabinetSummaryCard(
-                  stats: state.stats,
-                  onTap: () => context.go(AppRoutes.cabinet)),
+                stats: state.stats,
+                onTap: () => context.go(AppRoutes.cabinet),
+              ),
               const SizedBox(height: 12),
               _TodayQuickActions(labels: l10n),
             ],
@@ -133,38 +143,51 @@ class TodayDoseContent extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                    colors: [AppColors.amberTint, AppColors.coralTint]),
+                  colors: [AppColors.amberTint, AppColors.coralTint],
+                ),
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: const [
                   BoxShadow(
-                      color: AppColors.shadow,
-                      blurRadius: 14,
-                      offset: Offset(0, 6))
+                    color: AppColors.shadow,
+                    blurRadius: 14,
+                    offset: Offset(0, 6),
+                  ),
                 ],
               ),
-              child: Column(children: [
-                Image.asset('assets/illustrations/onboarding_dose.png',
-                    height: 116, fit: BoxFit.contain),
-                const SizedBox(height: 8),
-                Text(l10n.todayEmptyTitle,
+              child: Column(
+                children: [
+                  Image.asset(
+                    'assets/illustrations/onboarding_dose.png',
+                    height: 116,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.todayEmptyTitle,
                     style: Theme.of(context).textTheme.titleLarge,
-                    textAlign: TextAlign.center),
-                const SizedBox(height: 8),
-                Text(l10n.todayEmptyBody, textAlign: TextAlign.center),
-                const SizedBox(height: 12),
-                SizedBox(
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(l10n.todayEmptyBody, textAlign: TextAlign.center),
+                  const SizedBox(height: 12),
+                  SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                        onPressed: () => context.push(AppRoutes.scan),
-                        icon: const Icon(Icons.photo_camera_outlined),
-                        label: Text(l10n.todayScan))),
-                const SizedBox(height: 8),
-                SizedBox(
+                      onPressed: () => context.push(AppRoutes.scan),
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      label: Text(l10n.todayScan),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
                     width: double.infinity,
                     child: OutlinedButton(
-                        onPressed: () => context.push(AppRoutes.addMedicine),
-                        child: Text(l10n.todayAdd))),
-              ]),
+                      onPressed: () => context.push(AppRoutes.addMedicine),
+                      child: Text(l10n.todayAdd),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             CabinetSummaryCard(
@@ -207,9 +230,10 @@ class TodayDoseList extends StatelessWidget {
           children: [
             Expanded(child: SectionLabel(l10n.todayLabel)),
             ReadAloudButton(
-                doses: state.doses
-                    .where((dose) => dose.status == DoseStatus.due)
-                    .toList()),
+              doses: state.doses
+                  .where((dose) => dose.status == DoseStatus.due)
+                  .toList(),
+            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -341,16 +365,18 @@ class _ActualDoseDateTimeDialogState extends State<_ActualDoseDateTimeDialog> {
                 lastDate: widget.initial.add(const Duration(days: 1)),
               );
               if (date == null || !mounted) return;
-              setState(() => _selected = DateTime(
-                    date.year,
-                    date.month,
-                    date.day,
-                    _selected.hour,
-                    _selected.minute,
-                  ));
+              setState(
+                () => _selected = DateTime(
+                  date.year,
+                  date.month,
+                  date.day,
+                  _selected.hour,
+                  _selected.minute,
+                ),
+              );
             },
             icon: const Icon(Icons.calendar_today),
-            label: Text('Date'),
+            label: const Text('Date'),
           ),
           OutlinedButton.icon(
             onPressed: () async {
@@ -359,16 +385,18 @@ class _ActualDoseDateTimeDialogState extends State<_ActualDoseDateTimeDialog> {
                 initialTime: TimeOfDay.fromDateTime(_selected),
               );
               if (time == null || !mounted) return;
-              setState(() => _selected = DateTime(
-                    _selected.year,
-                    _selected.month,
-                    _selected.day,
-                    time.hour,
-                    time.minute,
-                  ));
+              setState(
+                () => _selected = DateTime(
+                  _selected.year,
+                  _selected.month,
+                  _selected.day,
+                  time.hour,
+                  time.minute,
+                ),
+              );
             },
             icon: const Icon(Icons.schedule),
-            label: Text('Time'),
+            label: const Text('Time'),
           ),
         ],
       ),
@@ -379,7 +407,7 @@ class _ActualDoseDateTimeDialogState extends State<_ActualDoseDateTimeDialog> {
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_selected),
-          child: Text('Save'),
+          child: const Text('Save'),
         ),
       ],
     );
@@ -413,7 +441,7 @@ class _MissedBanner extends StatelessWidget {
                   children: [
                     Text(
                       l10n.missedBannerTitle,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppColors.statusExpiring,
                         fontWeight: FontWeight.w600,
                         fontSize: 13,

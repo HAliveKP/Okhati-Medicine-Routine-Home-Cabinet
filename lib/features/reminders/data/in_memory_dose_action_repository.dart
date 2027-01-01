@@ -76,8 +76,7 @@ class InMemoryDoseActionRepository implements DoseActionRepository {
         'profileId': request.profileId,
         'scheduledAt': request.scheduledAt,
         'doseAmount': request.doseAmount,
-        if (status == 'taken')
-          'actualAt': request.takenAt ?? DateTime.now(),
+        if (status == 'taken') 'actualAt': request.takenAt ?? DateTime.now(),
         'status': status,
         'loggedAt': DateTime.now(),
         'loggedBy': request.loggedBy,

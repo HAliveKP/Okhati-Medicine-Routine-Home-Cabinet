@@ -19,10 +19,10 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppImage(
-    asset: AppAssets.logo,
-    semanticLabel: semanticLabel,
-    excludeFromSemantics: excludeFromSemantics,
-    width: size,
-    height: size,
-  );
+        asset: AppAssets.logo,
+        semanticLabel: semanticLabel,
+        excludeFromSemantics: excludeFromSemantics,
+        width: size,
+        height: size,
+      );
 }

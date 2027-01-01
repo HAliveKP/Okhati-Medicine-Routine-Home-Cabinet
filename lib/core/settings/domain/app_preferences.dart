@@ -26,17 +26,18 @@ class AppPreferences {
   final NotificationStyle notificationStyle;
   final Set<String> disabledMedicineIds;
 
-  AppPreferences copyWith(
-          {String? languageCode,
-          double? textScale,
-          bool? highContrast,
-          bool? alarmSoundEnabled,
-          int? expiryWarningDays,
-          bool? quietHoursEnabled,
-          int? quietStartMinutes,
-          int? quietEndMinutes,
-          NotificationStyle? notificationStyle,
-          Set<String>? disabledMedicineIds}) =>
+  AppPreferences copyWith({
+    String? languageCode,
+    double? textScale,
+    bool? highContrast,
+    bool? alarmSoundEnabled,
+    int? expiryWarningDays,
+    bool? quietHoursEnabled,
+    int? quietStartMinutes,
+    int? quietEndMinutes,
+    NotificationStyle? notificationStyle,
+    Set<String>? disabledMedicineIds,
+  }) =>
       AppPreferences(
         languageCode: languageCode ?? this.languageCode,
         textScale: textScale ?? this.textScale,

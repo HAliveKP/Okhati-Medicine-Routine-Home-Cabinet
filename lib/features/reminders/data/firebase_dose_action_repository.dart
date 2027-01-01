@@ -69,8 +69,10 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
     final String? current = auth.currentUser?.uid;
     if (current != null) return current;
     try {
-      final User? restored =
-          await auth.authStateChanges().first.timeout(const Duration(seconds: 2));
+      final User? restored = await auth
+          .authStateChanges()
+          .first
+          .timeout(const Duration(seconds: 2));
       return restored?.uid;
     } catch (_) {
       return auth.currentUser?.uid;
@@ -91,32 +93,32 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
 
     try {
       return await firestore.runTransaction<bool>((transaction) async {
-      final logSnapshot = await transaction.get(logRef);
-      if (logSnapshot.data()?['status'] != 'taken') return false;
-      final medicineSnapshot = await transaction.get(medicineRef);
-      final medicine = medicineSnapshot.data();
-      if (!medicineSnapshot.exists || medicine == null) {
-        throw StateError('Medicine no longer exists.');
-      }
-      final quantity = (medicine['quantity'] as num?)?.toInt() ?? 0;
-      final int restoredAmount =
-          (logSnapshot.data()?['doseAmount'] as num?)?.toInt() ??
-              request.doseAmount;
-      final int updatedQuantity = quantity + restoredAmount;
-      transaction.update(medicineRef, <String, Object?>{
-        'quantity': updatedQuantity,
-        'status': _statusFor(updatedQuantity, medicine).name,
-      });
-      await _appendInventoryEvent(
-        transaction: transaction,
-        medicineRef: medicineRef,
-        action: 'dose_undo',
-        delta: restoredAmount,
-        before: quantity,
-        after: updatedQuantity,
-      );
-      transaction.delete(logRef);
-      return true;
+        final logSnapshot = await transaction.get(logRef);
+        if (logSnapshot.data()?['status'] != 'taken') return false;
+        final medicineSnapshot = await transaction.get(medicineRef);
+        final medicine = medicineSnapshot.data();
+        if (!medicineSnapshot.exists || medicine == null) {
+          throw StateError('Medicine no longer exists.');
+        }
+        final quantity = (medicine['quantity'] as num?)?.toInt() ?? 0;
+        final int restoredAmount =
+            (logSnapshot.data()?['doseAmount'] as num?)?.toInt() ??
+                request.doseAmount;
+        final int updatedQuantity = quantity + restoredAmount;
+        transaction.update(medicineRef, <String, Object?>{
+          'quantity': updatedQuantity,
+          'status': _statusFor(updatedQuantity, medicine).name,
+        });
+        await _appendInventoryEvent(
+          transaction: transaction,
+          medicineRef: medicineRef,
+          action: 'dose_undo',
+          delta: restoredAmount,
+          before: quantity,
+          after: updatedQuantity,
+        );
+        transaction.delete(logRef);
+        return true;
       });
     } on FirebaseException catch (error) {
       if (!_isNetworkFailure(error.code)) rethrow;
@@ -133,7 +135,8 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
     required DocumentReference<Map<String, dynamic>> medicineRef,
     required DocumentReference<Map<String, dynamic>> logRef,
   }) async {
-    final logSnapshot = await logRef.get(const GetOptions(source: Source.cache));
+    final logSnapshot =
+        await logRef.get(const GetOptions(source: Source.cache));
     if (logSnapshot.data()?['status'] != 'taken') return false;
     final medicineSnapshot = await medicineRef.get(
       const GetOptions(source: Source.cache),
@@ -361,8 +364,7 @@ class FirebaseDoseActionRepository implements DoseActionRepository {
       status == 'taken' || status == 'skipped';
 
   bool _isPausedOrDisabled(Map<String, dynamic> medicine) =>
-      medicine['remindersPaused'] == true ||
-      medicine['alarmEnabled'] == false;
+      medicine['remindersPaused'] == true || medicine['alarmEnabled'] == false;
 
   bool _isNetworkFailure(String code) =>
       code == 'unavailable' ||

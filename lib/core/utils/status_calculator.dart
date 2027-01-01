@@ -1,5 +1,5 @@
-import 'package:okhati/core/constants/app_constants.dart';
-import 'package:okhati/core/constants/medicine_status.dart';
+import '../constants/app_constants.dart';
+import '../constants/medicine_status.dart';
 
 /// Pure function so it is easy to unit test (no Firebase, no Flutter).
 /// Priority: expired > expiring > lowStock > due > good.

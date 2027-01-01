@@ -13,9 +13,11 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     final repository = SharedPreferencesAppPreferencesRepository(preferences);
     expect((await repository.load()).expiryWarningDays, 30);
-    final container = ProviderContainer(overrides: [
-      appPreferencesRepositoryProvider.overrideWithValue(repository),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        appPreferencesRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
     addTearDown(container.dispose);
     final settings = container.read(appSettingsControllerProvider);
     settings.setExpiryWarningDays(14);

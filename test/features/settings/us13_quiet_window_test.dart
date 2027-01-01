@@ -19,7 +19,9 @@ void main() {
   });
   test('US13 quiet hours use a separate silent channel', () {
     const prefs = AppPreferences(
-        quietHoursEnabled: true, notificationStyle: NotificationStyle.sound);
+      quietHoursEnabled: true,
+      notificationStyle: NotificationStyle.sound,
+    );
     final quiet =
         NotificationAppearance.forTime(DateTime(2026, 1, 1, 23), prefs);
     final loud =

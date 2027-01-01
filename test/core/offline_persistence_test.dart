@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// project.
 void main() {
   test('Offline Firestore persistence is enabled via settings', () {
-    final settings = const Settings(persistenceEnabled: true);
+    const settings = Settings(persistenceEnabled: true);
     expect(settings.persistenceEnabled, isTrue);
   });
 }
